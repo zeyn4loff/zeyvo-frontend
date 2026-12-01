@@ -1625,4 +1625,13 @@ export const ruUiTextCatalog: Record<string, string> = {
   "Xidmət adına görə axtarış...": "Поиск по названию услуги...",
   "Uyğun xidmət tapılmadı": "Подходящая услуга не найдена",
   "Bu ustaya xidmət təyin edilməyib": "Этому мастеру не назначены услуги",
+  "Siyahıdan müştəri seçin": "Выберите клиента из списка",
+  "Ad və ya telefon nömrəsi ilə axtarın": "Найдите клиента по имени или телефону",
+  "Ad və ya telefonla axtarış...": "Поиск по имени или телефону...",
+  "Xidmətin qiyməti və statusu": "Стоимость услуги и статус",
+  "Xidmətin qiyməti (₼) *": "Стоимость услуги (₼) *",
+  "Qəbulun statusu": "Статус записи",
+  "Bu ön ödəniş deyil. Ödəniş xidmət tamamlandıqdan sonra qeyd olunur.": "Это не предоплата. Оплата регистрируется после выполнения услуги.",
+  "Xidməti bitir və ödənişi qəbul et": "Завершить услугу и принять оплату",
+  "Xidmət tamamlandıqda ödəniş üsulunu seçin.": "Выберите способ оплаты после выполнения услуги.",
 };

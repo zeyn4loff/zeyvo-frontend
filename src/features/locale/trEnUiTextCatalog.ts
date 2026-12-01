@@ -1624,4 +1624,13 @@ export const trEnUiTextCatalog: Record<string, [string, string]> = {
   "Xidmət adına görə axtarış...": ["Hizmet adına göre ara...", "Search services by name..."],
   "Uyğun xidmət tapılmadı": ["Uygun hizmet bulunamadı", "No matching service found"],
   "Bu ustaya xidmət təyin edilməyib": ["Bu uzmana hizmet atanmadı", "No services assigned to this specialist"],
+  "Siyahıdan müştəri seçin": ["Listeden müşteri seçin", "Select a customer from the list"],
+  "Ad və ya telefon nömrəsi ilə axtarın": ["İsim veya telefon numarasıyla arayın", "Find a customer by name or phone"],
+  "Ad və ya telefonla axtarış...": ["İsim veya telefonla ara...", "Search by name or phone..."],
+  "Xidmətin qiyməti və statusu": ["Hizmet ücreti ve durumu", "Service price and status"],
+  "Xidmətin qiyməti (₼) *": ["Hizmet ücreti (₼) *", "Service price (₼) *"],
+  "Qəbulun statusu": ["Randevu durumu", "Appointment status"],
+  "Bu ön ödəniş deyil. Ödəniş xidmət tamamlandıqdan sonra qeyd olunur.": ["Bu ön ödeme değildir. Ödeme hizmet tamamlandıktan sonra kaydedilir.", "This is not a prepayment. Payment is recorded after the service is completed."],
+  "Xidməti bitir və ödənişi qəbul et": ["Hizmeti tamamla ve ödeme al", "Complete service and take payment"],
+  "Xidmət tamamlandıqda ödəniş üsulunu seçin.": ["Hizmet tamamlandığında ödeme yöntemini seçin.", "Choose a payment method when the service is completed."],
 };
