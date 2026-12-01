@@ -1504,6 +1504,7 @@ export const trEnUiTextCatalog: Record<string, [string, string]> = {
   "Usta saxlanıldı.": ["Uzman kaydedildi.", "Specialist saved."],
   "Vəzifə saxlanıldı.": ["Pozisyon kaydedildi.", "Role saved."],
   "Yeni onlayn müraciət gəldi.": ["Yeni bir çevrimiçi başvuru geldi.", "A new online application has arrived."],
+  "Yeni onlayn müraciət": ["Yeni çevrimiçi randevu", "New online booking"],
   "Dəvət qəbul edildi.": ["Davet kabul edildi.", "The invitation was accepted."],
   "Dəvət rədd edildi.": ["Davet reddedildi.", "The invitation was declined."],
   "Dəvəti yeniləmək mümkün olmadı.": ["Davetiye güncellenemedi.", "The invitation could not be updated."],

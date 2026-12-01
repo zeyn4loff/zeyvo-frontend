@@ -1504,6 +1504,7 @@ export const ruUiTextCatalog: Record<string, string> = {
   "Usta saxlanıldı.": "Мастер сохранён.",
   "Vəzifə saxlanıldı.": "Должность сохранена.",
   "Yeni onlayn müraciət gəldi.": "Поступила новая онлайн-заявка.",
+  "Yeni onlayn müraciət": "Новая онлайн-запись",
   "Dəvət qəbul edildi.": "Приглашение было принято.",
   "Dəvət rədd edildi.": "Приглашение было отклонено.",
   "Dəvəti yeniləmək mümkün olmadı.": "Не удалось обновить приглашение.",
