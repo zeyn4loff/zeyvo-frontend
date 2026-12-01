@@ -1,6 +1,7 @@
 import { useCurrencySymbol } from "../finance/businessCurrency";
 import { CalendarDays, Check, Pencil, Star, Trash2, UserMinus, X } from "lucide-react";
 import type { StaffMember } from "./staff";
+import StaffAvatar from "./StaffAvatar";
 import BusinessStatusBadge from "../components/BusinessStatusBadge";
 import LocalizedText from "@/features/locale/LocalizedText";
 import { useCustomerText } from "@/features/locale/customerText";
@@ -26,10 +27,9 @@ export default function StaffTable({ members, today, roleName, serviceCount, onE
       <thead className="bg-slate-50 text-slate-600"><tr>{["Usta", "Vəzifə və ixtisas", "Əlaqə", "Status və növbə", "Xidmətlər", "Əməkhaqqı / Faiz", "Onlayn", "Əməliyyatlar"].map((title) => <th key={title} scope="col" className="px-3 py-4 font-bold first:pl-5"><LocalizedText value={title} /></th>)}</tr></thead>
       <tbody className="divide-y divide-slate-100">{members.map((member) => {
         const working = member.status === "active" && member.schedule[today].enabled;
-        const initials = member.name.split(" ").map((part) => part[0]).join("").slice(0, 2).toLocaleUpperCase("az-AZ");
         const salary = member.fixedSalary ? `${member.fixedSalary} ${currencySign} + ${member.serviceCommission}%` : `${member.serviceCommission}% ${translateUi("faiz")}`;
         return <tr key={member.id} className="hover:bg-slate-50/60">
-          <td className="px-3 py-4 pl-5"><div className="flex items-center gap-2"><span className="flex size-10 shrink-0 items-center justify-center rounded-xl text-xs font-bold text-white" style={{ backgroundColor: member.color }}>{initials}</span><span className="min-w-0"><strong className="block max-w-28 leading-tight">{member.name}</strong>{member.rating != null && <span className="mt-1 flex items-center gap-1 whitespace-nowrap text-[11px] text-amber-500"><Star size={12} fill="currentColor" />{member.rating.toFixed(2)} <span className="text-slate-400">({member.reviewsCount ?? 0})</span></span>}</span></div></td>
+          <td className="px-3 py-4 pl-5"><div className="flex items-center gap-2"><StaffAvatar member={member} /><span className="min-w-0"><strong className="block max-w-28 leading-tight">{member.name}</strong>{member.rating != null && <span className="mt-1 flex items-center gap-1 whitespace-nowrap text-[11px] text-amber-500"><Star size={12} fill="currentColor" />{member.rating.toFixed(2)} <span className="text-slate-400">({member.reviewsCount ?? 0})</span></span>}</span></div></td>
           <td className="px-3 py-4"><strong className="block">{roleName(member.roleId)}</strong><span className="mt-1 block max-w-32 text-[11px] text-slate-400">{member.specialization}</span></td>
           <td className="px-3 py-4"><a href={`tel:${member.phone.replace(/[^+\d]/g, "")}`} className="block whitespace-nowrap hover:underline">{member.phone}</a><span className="mt-1 block text-[11px] text-slate-400">{member.email}</span></td>
           <td className="px-3 py-4"><BusinessStatusBadge tone={member.status === "dismissed" ? "danger" : working ? "success" : "neutral"}>{member.status === "dismissed" ? translateUi("İşdən ayrılıb") : member.status === "vacation" ? translateUi("Məzuniyyət") : member.status === "inactive" ? translateUi("Qeyri-aktiv") : working ? `${translateUi("Növbədə")} (${member.schedule[today].start})` : translateUi("İstirahət günü")}</BusinessStatusBadge></td>

@@ -1,5 +1,6 @@
 import { Pencil, Trash2 } from "lucide-react";
 import type { StaffMember } from "./staff";
+import StaffAvatar from "./StaffAvatar";
 import BusinessStatusBadge from "../components/BusinessStatusBadge";
 import LocalizedText from "@/features/locale/LocalizedText";
 import { useCustomerText } from "@/features/locale/customerText";
@@ -38,11 +39,10 @@ function CardActions({ name, onEdit, onDelete, className }: { name: string; onEd
 export default function StaffMemberCard({ member, roleName, branchName, serviceCount, onEdit, onDelete, onOnline, onServices, onSchedule, onPay, onEmployment, onHistory }: Props) {
   const translateUi = useCustomerText();
   const active = member.status === "active";
-  const initials = member.name.split(" ").map((part) => part[0]).join("").slice(0, 2).toLocaleUpperCase("az-AZ");
   return (
     <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
       <div className="flex min-w-0 items-start gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white" style={{ backgroundColor: member.color }}>{initials}</span>
+        <StaffAvatar member={member} className="size-11 rounded-xl" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="break-words font-bold">{member.name}</h3>
