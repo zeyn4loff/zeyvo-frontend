@@ -1633,4 +1633,6 @@ export const trEnUiTextCatalog: Record<string, [string, string]> = {
   "Bu ön ödəniş deyil. Ödəniş xidmət tamamlandıqdan sonra qeyd olunur.": ["Bu ön ödeme değildir. Ödeme hizmet tamamlandıktan sonra kaydedilir.", "This is not a prepayment. Payment is recorded after the service is completed."],
   "Xidməti bitir və ödənişi qəbul et": ["Hizmeti tamamla ve ödeme al", "Complete service and take payment"],
   "Xidmət tamamlandıqda ödəniş üsulunu seçin.": ["Hizmet tamamlandığında ödeme yöntemini seçin.", "Choose a payment method when the service is completed."],
+  "Əvvəlcə xidmət seçin": ["Önce hizmet seçin", "Select a service first"],
+  "Müddət xidmətə görə avtomatik doldurulur; lazım olsa dəyişə bilərsiniz.": ["Süre hizmete göre otomatik doldurulur; gerekirse değiştirebilirsiniz.", "Duration is filled from the service; you can change it if needed."],
 };

@@ -1634,4 +1634,6 @@ export const ruUiTextCatalog: Record<string, string> = {
   "Bu ön ödəniş deyil. Ödəniş xidmət tamamlandıqdan sonra qeyd olunur.": "Это не предоплата. Оплата регистрируется после выполнения услуги.",
   "Xidməti bitir və ödənişi qəbul et": "Завершить услугу и принять оплату",
   "Xidmət tamamlandıqda ödəniş üsulunu seçin.": "Выберите способ оплаты после выполнения услуги.",
+  "Əvvəlcə xidmət seçin": "Сначала выберите услугу",
+  "Müddət xidmətə görə avtomatik doldurulur; lazım olsa dəyişə bilərsiniz.": "Длительность подставляется из услуги. При необходимости её можно изменить.",
 };

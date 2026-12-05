@@ -113,6 +113,7 @@ export const uiTextCatalog: Record<string, [string, string, string, string]> = {
   "Endirim": ["Endirim", "Скидка", "İndirim", "Discount"],
   "Yeni hədiyyə kartı": ["Yeni hədiyyə kartı", "Новая подарочная карта", "Yeni hediye kartı", "New gift card"],
   "Yeni Kart / Qayda": ["Yeni Kart / Qayda", "Новая карта / правило", "Yeni kart / kural", "New card / rule"],
+  "Yeni kart / qayda": ["Yeni kart / qayda", "Новая карта / правило", "Yeni kart / kural", "New card / rule"],
   "Yeni abunəlik": ["Yeni abunəlik", "Новый абонемент", "Yeni abonelik", "New subscription"],
   "Kartı / Qaydanı Redaktə Et": ["Kartı / Qaydanı Redaktə Et", "Редактировать карту / правило", "Kartı / kuralı düzenle", "Edit card / rule"],
   "Hədiyyə kartını redaktə et": ["Hədiyyə kartını redaktə et", "Редактировать подарочную карту", "Hediye kartını düzenle", "Edit gift card"],
