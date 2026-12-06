@@ -87,7 +87,7 @@ export default function BusinessCalendar({ session }: { session: BusinessSession
       const branchId = activeBusiness.type === "individual"
         ? readBusinesses(session).find((item) => item.id === activeBusiness.businessId)?.primaryBranchId ?? activeBusiness.branchId
         : activeBusiness.branchId;
-      const saved = await saveBookingRecord(activeBusiness.businessId, { ...next, branchId, status: completed ? previous?.status ?? "Təsdiqləndi" : next.status }, Boolean(previous));
+      const saved = await saveBookingRecord(activeBusiness.businessId, { ...next, branchId: previous?.paymentMethod ? previous.branchId : branchId, status: completed ? previous?.status ?? "Təsdiqləndi" : next.status }, Boolean(previous));
       await refreshBookings();
       if (completed) { setCheckoutMethod(method); setPendingCheckout(saved); setEditing(null); return null; }
       setEditing(null); setDate(saved.date); showToast(t(previous ? "Qəbul yeniləndi." : "Qəbul əlavə edildi."));

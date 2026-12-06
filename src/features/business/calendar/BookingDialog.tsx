@@ -65,8 +65,16 @@ export default function BookingDialog({ initial, businessId, branchId, date, tim
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (confirmDelete || busy) return;
-    if (!serviceId || (!initial && !availableServices.some((service) => service.id === serviceId))) { setError(translateUi("Bu ustanın xidmətini seçin.")); return; }
     const data = new FormData(event.currentTarget);
+    if (initial?.paymentMethod) {
+      setBusy(true);
+      try {
+        const issue = await onSave({ ...initial, note: String(data.get("note") ?? "").trim() });
+        if (issue) setError(issue);
+      } finally { setBusy(false); }
+      return;
+    }
+    if (!serviceId || (!initial && !availableServices.some((service) => service.id === serviceId))) { setError(translateUi("Bu ustanın xidmətini seçin.")); return; }
     const booking: Booking = {
       businessId: initial?.businessId ?? businessId,
       branchId: initial?.branchId ?? branchId,
@@ -94,6 +102,20 @@ export default function BookingDialog({ initial, businessId, branchId, date, tim
       if (validationError) setError(validationError);
     } finally { setBusy(false); }
   }
+
+  if (initial?.paymentMethod) return <BusinessFormDialog title={translateUi("Qəbul məlumatları və idarəetmə")} description={`${initial.clientName} • ${initial.date} ${initial.time}`} onClose={onClose} size="large">
+    <form onSubmit={submit} className="space-y-4 text-sm">
+      <p>{initial.service} · {initial.masterName} · {initial.price.toFixed(2)} ₼</p>
+      <label className={businessLabelClass}>
+        <LocalizedText value="Qeyd" />
+        <textarea name="note" className={textareaClass} defaultValue={initial.note} maxLength={2000} rows={3} />
+      </label>
+      {error && <p role="alert" className="text-red-700">{error}</p>}
+      <button type="submit" disabled={busy} className="min-h-11 rounded-xl bg-brand-primary px-4 font-bold disabled:opacity-50">
+        <LocalizedText value={busy ? "Saxlanır…" : "Yadda saxla"} />
+      </button>
+    </form>
+  </BusinessFormDialog>;
 
   return <BusinessFormDialog title={initial ? translateUi("Qəbul məlumatları və idarəetmə") : translateUi("Yeni qəbul əlavə et")} description={initial ? `${initial.clientName} • ${initial.date}` : translateUi("Müştəri, xidmət və vaxt detallarını daxil edin")} onClose={onClose} size="large">
     <form onSubmit={submit} className="space-y-4 text-sm">

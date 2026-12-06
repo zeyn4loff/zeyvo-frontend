@@ -116,11 +116,11 @@ export default function AppRouter() {
                 <Route path="master/:id" element={<MasterPage />} />
                 <Route path="masters/:id" element={<MasterPage />} />
                 <Route path="cities" element={<LegacyCitiesRedirect />} />
-                <Route path="terms" element={<LegalPage />} />
-                <Route path="privacy" element={<LegalPage />} />
                 <Route path="for-business" element={<LegacyForBusinessRedirect />} />
                 <Route path="*" element={<StatusPage />} />
                 </Route>
+                <Route path="terms" element={<LegalPage />} />
+                <Route path="privacy" element={<LegalPage />} />
               </Route>
             </Routes>
           </Suspense>
