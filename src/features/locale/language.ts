@@ -3,11 +3,11 @@ import { useSyncExternalStore } from "react";
 export type Language = "az" | "ru" | "tr" | "en";
 const storageKey = "zeyvo_customer_language";
 const eventName = "zeyvo-language-change";
-export const languageOptions: { code: Language; label: string; flag: string }[] = [
-  { code: "az", label: "Azərbaycan", flag: "🇦🇿" },
-  { code: "ru", label: "Русский", flag: "🇷🇺" },
-  { code: "tr", label: "Türkçe", flag: "🇹🇷" },
-  { code: "en", label: "English", flag: "🇬🇧" },
+export const languageOptions: { code: Language; label: string; flagUrl: string }[] = [
+  { code: "az", label: "Azərbaycan", flagUrl: "/az-flag.svg" },
+  { code: "ru", label: "Русский", flagUrl: "/ru-flag.svg" },
+  { code: "tr", label: "Türkçe", flagUrl: "/tr-flag.svg" },
+  { code: "en", label: "English", flagUrl: "/gb-flag.svg" },
 ];
 
 function readLanguage(): Language {

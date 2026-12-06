@@ -1,17 +1,30 @@
-import { ChevronDown } from "lucide-react";
 import { useEffect } from "react";
-import { languageOptions, useLanguage, type Language } from "@/features/locale/language";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
+import { languageOptions, useLanguage } from "@/features/locale/language";
+
+const flagClass = "h-3 w-[18px] shrink-0 rounded-sm object-fill";
 
 export default function LanguageIndicator() {
   const { language, setLanguage } = useLanguage();
   useEffect(() => { document.documentElement.lang = language; }, [language]);
   const current = languageOptions.find((item) => item.code === language)!;
-  return <label className="relative flex h-9 shrink-0 items-center gap-1 rounded-xl px-1.5 text-xs font-semibold text-primary transition hover:bg-black/10 focus-within:ring-2 focus-within:ring-black/30 sm:px-2.5">
-    <span aria-hidden="true" className="text-base leading-none">{current.flag}</span>
-    <span aria-hidden="true">{language.toUpperCase()}</span>
-    <ChevronDown aria-hidden="true" size={12} />
-    <select aria-label="Dil / Язык / Language" value={language} onChange={(event) => setLanguage(event.target.value as Language)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0">
-      {languageOptions.map((item) => <option key={item.code} value={item.code}>{item.flag} {item.label} ({item.code.toUpperCase()})</option>)}
-    </select>
-  </label>;
+  return (
+    <Select value={language} onValueChange={(value) => { if (value) setLanguage(value); }}>
+      <SelectTrigger
+        aria-label={`Dil / Язык / Language: ${current.label}`}
+        className="h-9 shrink-0 cursor-pointer gap-1 rounded-xl border-0 px-1.5 text-xs font-semibold text-primary hover:bg-black/10 focus-visible:ring-2 focus-visible:ring-black/30 data-[size=default]:h-9 sm:px-2.5"
+      >
+        <img src={current.flagUrl} alt="" className={flagClass} />
+        {language.toUpperCase()}
+      </SelectTrigger>
+      <SelectContent align="end" alignItemWithTrigger={false} className="min-w-40">
+        {languageOptions.map(({ code, label, flagUrl }) => (
+          <SelectItem key={code} value={code}>
+            <img src={flagUrl} alt="" className={flagClass} />
+            {label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
 }
