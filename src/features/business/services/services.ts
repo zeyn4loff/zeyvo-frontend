@@ -5,7 +5,8 @@ export type PriceType = "fixed" | "from" | "range";
 export type ServiceFormat = "individual" | "combo" | "group";
 export interface ServiceCategory { id: string; name: string; description: string; icon?: string }
 export interface ServiceComboItem { serviceId: string; price: number; duration: number }
-export interface ServiceOnlineSettings { minAdvanceHours: number; maxAdvanceDays: number; reminderEnabled: boolean; reminderHours: number; reminderText: string; onlineTitle?: string; imageUrls?: string[]; depositType?: "none" | "fixed" | "percent"; depositValue?: number; cancellationRule?: "free_2h" | "free_12h" | "free_24h" | "free_any" | "strict"; clientNote?: string; reviewRequestEnabled?: boolean; reviewRequestDays?: number; reviewRequestText?: string; repeatReminderEnabled?: boolean; repeatReminderDays?: number; repeatReminderText?: string }
+export interface ServiceWorkPhoto { url: string; staffId: string }
+export interface ServiceOnlineSettings { minAdvanceHours: number; maxAdvanceDays: number; reminderEnabled: boolean; reminderHours: number; reminderText: string; onlineTitle?: string; imageUrls?: string[]; workPhotos?: ServiceWorkPhoto[]; depositType?: "none" | "fixed" | "percent"; depositValue?: number; cancellationRule?: "free_2h" | "free_12h" | "free_24h" | "free_any" | "strict"; clientNote?: string; reviewRequestEnabled?: boolean; reviewRequestDays?: number; reviewRequestText?: string; repeatReminderEnabled?: boolean; repeatReminderDays?: number; repeatReminderText?: string }
 export interface ServiceMaterialItem { productId: string; quantity: number }
 export interface ServiceStaffOverride { price?: number; duration?: number; useCustomMaterials?: boolean; techCardId?: string; materials?: ServiceMaterialItem[] }
 export interface ServiceTranslation { name: string; description: string }

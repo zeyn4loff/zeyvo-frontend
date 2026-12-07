@@ -5,7 +5,7 @@ let marketplaceRevision = 0;
 interface CatalogBusiness {
   id: string; type: "business" | "individual"; name: string; description: string; rating: number; reviewsCount: number;
   branches: { id: string; name: string; city: string; address: string; description: string; category: string; amenities: string[]; scheduleDays: Record<string, { isOff: boolean; open: string; close: string }>; hours: string; phone: string; logo: string; photos: string[]; whatsapp: string; instagram: string; facebook: string }[];
-  services: { id: string; name: string; category: string; price: number; duration: number; staffIds: string[] }[];
+  services: { id: string; name: string; category: string; price: number; duration: number; staffIds: string[]; workPhotos?: { url: string; staffId: string }[] }[];
   staff: { id: string; branchId: string | null; name: string; specialization: string; bio: string; avatar: string; rating: number; reviewsCount: number }[];
 }
 let serverBusinesses: CatalogBusiness[] = [];
@@ -64,10 +64,11 @@ export function getPublicSalons(): Salon[] {
       id: stableId(`server:${member.id}`), partnerStaffId: member.id, partnerBranchId: member.branchId ?? branch?.id,
       topCategory: category, name: member.name, title: member.specialization || "Usta", salonName: business.name,
       salonId: id, rating: member.rating, photo: member.avatar || personalAvatar(member.name), bio: member.bio,
+      portfolio: business.services.flatMap((service) => (service.workPhotos ?? []).filter((photo) => photo.staffId === member.id).map((photo) => ({ src: photo.url, label: `${member.name} · ${service.name}`, type: "works" as const }))),
       services: business.services.filter((service) => service.staffIds.includes(member.id)).map((service) => services.find((item) => item.partnerServiceId === service.id)!).filter(Boolean),
     }));
     const specialists = business.type === "individual"
-      ? [{ id: stableId(`server:${business.id}:individual`), topCategory: category, name: business.name, title: "Fərdi usta", salonName: "", salonId: id, rating: business.rating, photo: branch?.logo || personalAvatar(business.name), bio: business.description, services }]
+      ? [{ id: stableId(`server:${business.id}:individual`), topCategory: category, name: business.name, title: "Fərdi usta", salonName: "", salonId: id, rating: business.rating, photo: branch?.logo || personalAvatar(business.name), bio: business.description, services, portfolio: publicStaff.flatMap((member) => member.portfolio ?? []) }]
       : publicStaff;
     return {
       id, isIndividual: business.type === "individual", partner: { ownerId: "server", businessId: business.id },

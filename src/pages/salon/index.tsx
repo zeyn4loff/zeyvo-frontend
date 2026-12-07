@@ -31,7 +31,8 @@ export default function SalonPage() {
   const branches = getPublicBranches(salon);
   const selectedBranch = branches.find((branch) => branch.id === branchId) || branches[0];
   const specialists = getPublicSpecialists().filter((item) => item.salonId === salon.id && (!item.partnerBranchId || item.partnerBranchId === selectedBranch.id));
-  const gallery = selectedBranch.photos?.length ? selectedBranch.photos.map((src, index) => ({ src, label: `${selectedBranch.name} · ${ct("İnteryer")} ${index + 1}`, type: "interior" as const })) : salon.gallery ?? [];
+  const interior = selectedBranch.photos?.length ? selectedBranch.photos.map((src, index) => ({ src, label: `${selectedBranch.name} · ${ct("İnteryer")} ${index + 1}`, type: "interior" as const })) : salon.gallery ?? [];
+  const gallery = [...interior, ...specialists.flatMap((member) => member.portfolio ?? [])];
   const book = (service?: (typeof salon.services)[number]) => openBooking(salon, undefined, service, undefined, selectedBranch);
 
   return (

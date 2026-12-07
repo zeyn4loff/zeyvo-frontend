@@ -20,9 +20,10 @@ export async function deleteServiceCategory(businessId: string, id: string): Pro
 export async function saveBusinessService(businessId: string, service: Service, existing: boolean): Promise<void> {
   const uploaded: string[] = [];
   const imageUrls: string[] = [];
+  const workPhotos: { url: string; staffId: string }[] = [];
   try {
-    for (const imageUrl of service.onlineSettings?.imageUrls ?? []) {
-      if (!imageUrl.startsWith("data:")) { imageUrls.push(imageUrl); continue; }
+    async function uploadImage(imageUrl: string): Promise<string> {
+      if (!imageUrl.startsWith("data:")) return imageUrl;
       let image: { url: string; filename: string };
       try {
         const [header, encoded] = imageUrl.split(",", 2);
@@ -43,7 +44,11 @@ export async function saveBusinessService(businessId: string, service: Service, 
         throw new Error("Şəkilləri yükləmək mümkün olmadı. İnternet bağlantısını yoxlayıb yenidən cəhd edin.", { cause });
       }
       uploaded.push(image.filename);
-      imageUrls.push(image.url);
+      return image.url;
+    }
+    for (const imageUrl of service.onlineSettings?.imageUrls ?? []) imageUrls.push(await uploadImage(imageUrl));
+    for (const photo of service.onlineSettings?.workPhotos ?? []) {
+      workPhotos.push({ staffId: photo.staffId, url: await uploadImage(photo.url) });
     }
     await saveRecord(base(businessId), existing ? service.id : null, {
     name: service.name,
@@ -64,7 +69,7 @@ export async function saveBusinessService(businessId: string, service: Service, 
     staffIds: service.staffIds,
     staffOverrides: service.staffOverrides ?? {},
     staffProductIds: service.staffProductIds ?? {},
-    onlineSettings: service.onlineSettings ? { ...service.onlineSettings, imageUrls } : null,
+    onlineSettings: service.onlineSettings ? { ...service.onlineSettings, imageUrls, workPhotos } : null,
     resourceIds: service.resourceIds,
     materialItems: (service.materialItems ?? []).map((item) => ({ ...item, productId: item.productId.split("@")[0] })),
     comboItems: service.comboItems ?? [],

@@ -1,6 +1,13 @@
 // Static interface copy shared by the customer and partner applications.
 // Keep the Azerbaijani source as the key; the other locales are reviewed here.
 export const uiTextCatalog: Record<string, [string, string, string, string]> = {
+  "Ustaların iş nümunələri": ["Ustaların iş nümunələri", "Примеры работ мастеров", "Uzmanların iş örnekleri", "Specialists’ work examples"],
+  "Şəkillər müştəri tərəfində bu ustanın adı ilə göstəriləcək.": ["Şəkillər müştəri tərəfində bu ustanın adı ilə göstəriləcək.", "Клиенты увидят эти фото с именем мастера.", "Müşteriler bu fotoğrafları uzmanın adıyla görecek.", "Clients will see these photos with the specialist’s name."],
+  "Bu ustanın iş nümunələri": ["Bu ustanın iş nümunələri", "Работы этого мастера", "Bu uzmanın çalışmaları", "This specialist’s work"],
+  "Şəkil əlavə et": ["Şəkil əlavə et", "Добавить фото", "Fotoğraf ekle", "Add photo"],
+  "Şəkli sil": ["Şəkli sil", "Удалить фото", "Fotoğrafı sil", "Delete photo"],
+  "PNG, JPG və ya WebP seçin (maksimum 5 MB).": ["PNG, JPG və ya WebP seçin (maksimum 5 MB).", "Выберите PNG, JPG или WebP до 5 МБ.", "En fazla 5 MB boyutunda PNG, JPG veya WebP seçin.", "Choose a PNG, JPG, or WebP image up to 5 MB."],
+  "Hər usta üçün ən çox 8, xidmət üçün cəmi 20 şəkil əlavə etmək olar.": ["Hər usta üçün ən çox 8, xidmət üçün cəmi 20 şəkil əlavə etmək olar.", "Можно добавить до 8 фото на мастера и до 20 на услугу.", "Uzman başına en fazla 8, hizmet başına toplam 20 fotoğraf eklenebilir.", "Add up to 8 photos per specialist and 20 per service."],
   "Rəylərim": ["Rəylərim", "Мои отзывы", "Yorumlarım", "My reviews"],
   "Təsdiq gözləyən rəylər": ["Təsdiq gözləyən rəylər", "Отзывы на подтверждении", "Onay bekleyen yorumlar", "Reviews awaiting approval"],
   "Yoxlanılmalı rəylər": ["Yoxlanılmalı rəylər", "Отзывы для проверки", "İncelenecek yorumlar", "Reviews to check"],
