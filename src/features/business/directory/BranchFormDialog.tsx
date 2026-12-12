@@ -15,6 +15,7 @@ import { useProfileLocations, type ProfileCountry } from "../profile/useProfileL
 import GoogleLocationPicker from "./GoogleLocationPicker";
 import LocalizedText from "@/features/locale/LocalizedText";
 import { useCustomerText } from "@/features/locale/customerText";
+import { countryFlagUrl } from "@/features/locale/language";
 
 type Tab = "main" | "address" | "interior" | "schedule" | "messengers" | "socials";
 type Draft = Omit<Branch, "id"> & { phones: string[]; categories: string[]; photos: string[]; scheduleDays: Record<string, BranchDay>; amenities: string[] };
@@ -81,10 +82,22 @@ function MainPane({ draft, patch, upload, error, individual, server }: { draft: 
 function AddressPane({ draft, patch, error, individual, countries, status }: { draft: Draft; patch: (value: Partial<Draft>) => void; error: string; individual: boolean; countries: ProfileCountry[]; status: "loading" | "ready" | "error" }) {
   const translateUi = useCustomerText();
   const country = countries.find((item) => item.code === draft.countryCode);
+  const flagUrl = country && countryFlagUrl(country.code);
   const cities = country?.cities ?? [];
   const selectedCityId = draft.cityId ?? cities.find((item) => item.canonicalName === draft.city)?.id ?? "";
   const selectedCity = cities.find((item) => item.id === Number(selectedCityId));
-  return <div className="space-y-4"><div className="grid gap-3 min-[430px]:grid-cols-2"><label className={labelClass}><LocalizedText value={"Ölkə"} /><select value={draft.countryCode ?? ""} onChange={(event) => patch({ countryCode: event.target.value, cityId: null, city: "", latitude: null, longitude: null })} className={fieldClass} disabled={status !== "ready"}>{!country && <option value={draft.countryCode ?? ""}>{status === "loading" ? translateUi("Yüklənir...") : draft.countryCode || translateUi("Ölkə seçin")}</option>}{countries.map((item) => <option key={item.code} value={item.code}>{item.flag ? `${item.flag} ` : ""}{item.name}</option>)}</select></label><label className={labelClass}><LocalizedText value={"Şəhər *"} /><select value={selectedCityId} onChange={(event) => { const city = cities.find((item) => item.id === Number(event.target.value)); patch({ cityId: city?.id ?? null, city: city?.canonicalName ?? "", latitude: null, longitude: null }); }} className={fieldClass} disabled={status !== "ready" || !country}><option value="">{translateUi("Şəhər seçin")}</option>{cities.map((city) => <option key={city.id} value={city.id}>{city.name}</option>)}</select></label></div>{status === "error" && <p role="alert" className="text-xs text-red-600"><LocalizedText value={"Ölkə və şəhərləri yükləmək mümkün olmadı."} /></p>}{error === "city" && <p role="alert" className="text-xs text-red-600"><LocalizedText value={"Şəhər seçin."} /></p>}
+  return <div className="space-y-4"><div className="grid gap-3 min-[430px]:grid-cols-2"><label className={labelClass}>
+          <LocalizedText value={"Ölkə"} />
+          <span className="relative block">
+            {flagUrl && <img src={flagUrl} alt="" className="pointer-events-none absolute top-[calc(50%+3px)] left-3.5 h-3.5 w-5 -translate-y-1/2 object-contain" />}
+            <select value={draft.countryCode ?? ""}
+              onChange={(event) => patch({ countryCode: event.target.value, cityId: null, city: "", latitude: null, longitude: null })}
+              className={flagUrl ? `${fieldClass} pl-10!` : fieldClass} disabled={status !== "ready"}>
+              {!country && <option value={draft.countryCode ?? ""}>{status === "loading" ? translateUi("Yüklənir...") : draft.countryCode || translateUi("Ölkə seçin")}</option>}
+              {countries.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+            </select>
+          </span>
+        </label><label className={labelClass}><LocalizedText value={"Şəhər *"} /><select value={selectedCityId} onChange={(event) => { const city = cities.find((item) => item.id === Number(event.target.value)); patch({ cityId: city?.id ?? null, city: city?.canonicalName ?? "", latitude: null, longitude: null }); }} className={fieldClass} disabled={status !== "ready" || !country}><option value="">{translateUi("Şəhər seçin")}</option>{cities.map((city) => <option key={city.id} value={city.id}>{city.name}</option>)}</select></label></div>{status === "error" && <p role="alert" className="text-xs text-red-600"><LocalizedText value={"Ölkə və şəhərləri yükləmək mümkün olmadı."} /></p>}{error === "city" && <p role="alert" className="text-xs text-red-600"><LocalizedText value={"Şəhər seçin."} /></p>}
     {selectedCity && <p className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600"><LocalizedText value={"Biznesin valyutası:"} /> {country?.currencyCode}{country?.currencySymbol ? ` (${country.currencySymbol})` : ""} <LocalizedText value={"· Filialın saat qurşağı:"} /> {selectedCity.timeZone ?? country?.timeZone}</p>}
     <TextField label={translateUi("Dəqiq ünvan (küçə, bina)")} required value={draft.address} onChange={(address) => patch({ address, latitude: null, longitude: null })} placeholder={translateUi("Məs: Nizami küç. 45")} />{error === "address" && <p role="alert" className="text-xs text-red-600">{individual ? translateUi("Ustanın iş ünvanını daxil edin.") : translateUi("Filialın dəqiq ünvanını daxil edin.")}</p>}
     <GoogleLocationPicker address={draft.address} city={draft.city} country={country?.name ?? ""} latitude={draft.latitude} longitude={draft.longitude} onSelect={({ lat, lng, address }) => patch({ latitude: lat, longitude: lng, ...(address ? { address } : {}) })} />

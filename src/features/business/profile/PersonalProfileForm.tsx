@@ -3,14 +3,16 @@ import { businessControlClass } from "../components/BusinessField";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useProfileLocations } from "./useProfileLocations";
 import type { BusinessProfile } from "./profile";
-import { useLanguage } from "@/features/locale/language";
-import { useCustomerText } from "@/features/locale/customerText";
+import { countryFlagUrl, languageOptions, useLanguage } from "@/features/locale/language";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import LocalizedText from "@/features/locale/LocalizedText";
 
 
 
 const field = businessControlClass;
 const label = businessLabelClass;
+const flagClass = "h-3.5 w-5 shrink-0 object-contain";
+const selectField = `${field} h-11 justify-start gap-2 data-[size=default]:h-11 [&>svg:last-child]:ml-auto`;
 
 interface Props {
   name: string;
@@ -29,11 +31,12 @@ const labels = {
 };
 
 export default function PersonalProfileForm({ name, phone, draft, onNameChange, onChange, onSubmit }: Props) {
-  const translateUi = useCustomerText();
   const { language, setLanguage } = useLanguage();
   const text = labels[language];
   const { status, countries } = useProfileLocations();
   const selectedCountry = countries.find((country) => country.code === draft.country);
+  const selectedLanguage = languageOptions.find((item) => item.code === language)!;
+  const selectedCountryFlag = selectedCountry && countryFlagUrl(selectedCountry.code);
   const [regionId, setRegionId] = useState<number | null>(null);
   const regions = selectedCountry?.regions ?? [];
   const currentCity = selectedCountry?.cities.find((city) => city.id === draft.cityId || city.canonicalName === draft.city);
@@ -51,6 +54,17 @@ export default function PersonalProfileForm({ name, phone, draft, onNameChange, 
     }
   }, [status, countries, draft.country, draft.city, draft.cityId, availableCities, onChange]);
   const unavailable = status === "error" ? { az: "Ölkə və şəhərləri yükləmək mümkün olmadı.", ru: "Не удалось загрузить страны и города.", tr: "Ülkeler ve şehirler yüklenemedi.", en: "Could not load countries and cities." }[language] : "";
+
+  function changeCountry(code: string | null) {
+    const country = countries.find((item) => item.code === code);
+    if (!country) return;
+    const firstRegion = country.regions?.[0];
+    const firstCity = country.cities.find((city) => !firstRegion || city.regionId === firstRegion.id);
+    setRegionId(firstRegion?.id ?? null);
+    onChange("country", country.code);
+    onChange("city", firstCity?.canonicalName ?? "");
+    onChange("cityId", firstCity?.id ?? null);
+  }
   return <form onSubmit={onSubmit} className="space-y-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
     <div className="border-b border-slate-100 pb-4">
       <h3 className="text-sm font-bold text-slate-900"><LocalizedText value={text.title} /></h3>
@@ -70,11 +84,46 @@ export default function PersonalProfileForm({ name, phone, draft, onNameChange, 
       <label className={label}>{text.name} *<input value={name} onChange={(event) => onNameChange(event.target.value)} className={field} required minLength={2} autoComplete="name" /></label>
       <div className={label}>{text.phone}
         <div className={`${field} flex items-center bg-slate-100 text-slate-700`} aria-label={`${text.phone}: +994 ${phone}`}>
-          <span aria-hidden="true">🇦🇿</span><span className="ml-2">+994 {phone}</span>
+          <img src={countryFlagUrl("AZ")} alt="" className={flagClass} /><span className="ml-2">+994 {phone}</span>
         </div>
       </div>
-      <label className={label}>{text.language}<select value={language} onChange={(event) => { const next = event.target.value as BusinessProfile["language"]; onChange("language", next); setLanguage(next); }} className={field}><option value="az">{translateUi("Azərbaycan dili (AZ)")}</option><option value="ru">Русский (RU)</option><option value="tr">{translateUi("Türkçe (TR)")}</option><option value="en">English (EN)</option></select></label>
-      <label className={label}>{text.country}<select value={selectedCountry?.code ?? ""} onChange={(event) => { const country = countries.find((item) => item.code === event.target.value); const firstRegion = country?.regions?.[0]; const firstCity = country?.cities.find((city) => !firstRegion || city.regionId === firstRegion.id); setRegionId(firstRegion?.id ?? null); onChange("country", country?.code ?? ""); onChange("city", firstCity?.canonicalName ?? ""); onChange("cityId", firstCity?.id ?? null); }} className={field} disabled={status !== "ready"} required><option value="">{status === "loading" ? "…" : "—"}</option>{countries.map((country) => <option key={country.code} value={country.code}>{country.flag ? `${country.flag} ` : ""}{country.name}</option>)}</select></label>
+      <div className={label}>
+        <span>{text.language}</span>
+        <Select value={language} onValueChange={(next) => {
+          if (!next) return;
+          onChange("language", next);
+          setLanguage(next);
+        }}>
+          <SelectTrigger aria-label={text.language} className={selectField}>
+            <img src={selectedLanguage.flagUrl} alt="" className={flagClass} />
+            <span className="min-w-0 truncate">{selectedLanguage.label} ({language.toUpperCase()})</span>
+          </SelectTrigger>
+          <SelectContent align="start" alignItemWithTrigger={false}>
+            {languageOptions.map(({ code, label: name, flagUrl }) => (
+              <SelectItem key={code} value={code}>
+                <img src={flagUrl} alt="" className={flagClass} />{name} ({code.toUpperCase()})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className={label}>
+        <span>{text.country}</span>
+        <Select value={selectedCountry?.code ?? null} onValueChange={changeCountry} disabled={status !== "ready"} required>
+          <SelectTrigger aria-label={text.country} className={selectField}>
+            {selectedCountryFlag && <img src={selectedCountryFlag} alt="" className={flagClass} />}
+            <span className="min-w-0 truncate">{selectedCountry?.name ?? (status === "loading" ? "…" : "—")}</span>
+          </SelectTrigger>
+          <SelectContent align="start" alignItemWithTrigger={false}>
+            {countries.map(({ code, name }) => {
+              const flagUrl = countryFlagUrl(code);
+              return <SelectItem key={code} value={code}>
+                {flagUrl && <img src={flagUrl} alt="" className={flagClass} />}{name}
+              </SelectItem>;
+            })}
+          </SelectContent>
+        </Select>
+      </div>
       {regions.length > 0 && <label className={label}>{text.region}<select value={selectedRegionId ?? ""} onChange={(event) => { const nextId = Number(event.target.value); setRegionId(nextId); const firstCity = selectedCountry?.cities.find((city) => city.regionId === nextId); onChange("city", firstCity?.canonicalName ?? ""); onChange("cityId", firstCity?.id ?? null); }} className={field} required>{regions.map((region) => <option key={region.id} value={region.id}>{region.name}</option>)}</select></label>}
       <label className={label}>{text.city}<select value={availableCities.some((city) => city.canonicalName === draft.city) ? draft.city : ""} onChange={(event) => { onChange("city", event.target.value); onChange("cityId", availableCities.find((city) => city.canonicalName === event.target.value)?.id ?? null); }} className={field} disabled={status !== "ready" || !selectedCountry} required><option value="">—</option>{availableCities.map((city) => <option key={city.id} value={city.canonicalName}>{city.name}</option>)}</select></label>
       <label className={`${label} sm:col-span-2`}>{text.about}<textarea rows={3} value={draft.bio} onChange={(event) => onChange("bio", event.target.value)} className={`${field} h-auto min-h-24 resize-y py-3`} /></label>

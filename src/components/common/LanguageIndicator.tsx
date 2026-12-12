@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { languageOptions, useLanguage } from "@/features/locale/language";
 
-const flagClass = "h-3 w-[18px] shrink-0 rounded-sm object-fill";
+const flagClass = "h-3.5 w-5 shrink-0 object-contain";
 
 export default function LanguageIndicator() {
   const { language, setLanguage } = useLanguage();

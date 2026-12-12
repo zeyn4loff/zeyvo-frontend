@@ -2,6 +2,7 @@ import EmptyState from "../../components/common/EmptyState";
 import { groupServices, type Service, type Specialist } from "@/features/marketplace/data";
 import { formatPhone } from "./formatPhone";
 import { useCustomerText } from "@/features/locale/customerText";
+import { countryFlagUrl } from "@/features/locale/language";
 
 export function BookingServiceStep({ services, selected, onSelect }: { services: Service[]; selected: string; onSelect: (name: string) => void }) {
   const ct = useCustomerText();
@@ -62,7 +63,7 @@ export function BookingContactStep({ service, price, specialist, date, time, nam
       <div className="border-t border-slate-200 pt-2 sm:col-span-2"><dt className="text-xs text-slate-500">{ct("Xidmətin qiyməti")}</dt><dd className="text-base font-bold">{price} ₼</dd></div>
     </dl>
     <label className="block space-y-1 text-sm font-semibold">{ct("Adınız və soyadınız")}<input autoComplete="name" value={name} onChange={(event) => onName(event.target.value)} placeholder={ct("Adınız və soyadınız")} className="h-12 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal outline-none focus:border-brand-primary" /></label>
-    <label className="block space-y-1 text-sm font-semibold">{ct("Mobil nömrə")}<span className="flex h-12 overflow-hidden rounded-xl border border-slate-200 focus-within:border-brand-primary"><span className="flex shrink-0 items-center gap-2 border-r border-slate-200 bg-slate-50 px-3 text-sm font-bold">🇦🇿 +994</span><input type="tel" inputMode="numeric" autoComplete="tel-national" value={phone} onChange={(event) => onPhone(formatPhone(event.target.value))} placeholder="(50) 000-00-00" className="min-w-0 flex-1 px-3 text-sm font-normal outline-none" /></span></label>
+    <label className="block space-y-1 text-sm font-semibold">{ct("Mobil nömrə")}<span className="flex h-12 overflow-hidden rounded-xl border border-slate-200 focus-within:border-brand-primary"><span className="flex shrink-0 items-center gap-2 border-r border-slate-200 bg-slate-50 px-3 text-sm font-bold"><img src={countryFlagUrl("AZ")} alt="" className="h-3.5 w-5 object-contain" />+994</span><input type="tel" inputMode="numeric" autoComplete="tel-national" value={phone} onChange={(event) => onPhone(formatPhone(event.target.value))} placeholder="(50) 000-00-00" className="min-w-0 flex-1 px-3 text-sm font-normal outline-none" /></span></label>
     <p className="text-xs text-slate-500">{ct("Məkan təsdiqləyənədək müraciət gözləmə statusunda qalacaq.")}</p>
   </fieldset>;
 }
