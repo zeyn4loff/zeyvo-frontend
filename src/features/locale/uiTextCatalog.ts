@@ -1,6 +1,7 @@
 // Static interface copy shared by the customer and partner applications.
 // Keep the Azerbaijani source as the key; the other locales are reviewed here.
 export const uiTextCatalog: Record<string, [string, string, string, string]> = {
+  "Filial": ["Filial", "Филиал", "Şube", "Branch"],
   "Dövriyyə, ustalar və xidmətlər üzrə nəticələr": ["Dövriyyə, ustalar və xidmətlər üzrə nəticələr","Выручка, мастера и услуги","Ciro, uzman ve hizmet sonuçları","Revenue, specialist and service results"],
   "Hesabat dövrü": ["Hesabat dövrü","Период отчёта","Rapor dönemi","Reporting period"],
   "Bu gün": ["Bu gün","Сегодня","Bugün","Today"],

@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
-import { CalendarCheck, Package, Scissors } from "lucide-react";
+import { CalendarCheck, CalendarDays, Package, Scissors } from "lucide-react";
 import { useCustomerText } from "@/features/locale/customerText";
+import { useLanguage } from "@/features/locale/language";
 import { businessPath, partnerGet } from "../api/client";
 import type { BusinessSession } from "../auth/businessSession";
 import BusinessDatePicker from "../components/BusinessDatePicker";
 import { businessControlClass } from "../components/BusinessField";
 import BusinessHeaderPortal from "../components/BusinessHeaderPortal";
 import BusinessMetricCard from "../components/BusinessMetricCard";
+import { BusinessTabRail } from "../components/BusinessTabs";
+import { businessTabClass } from "../components/businessTabStyles";
 import { useActiveBusinessContext } from "../directory/activeContext";
 import { readBusinesses } from "../directory/businesses";
 import { useFormatMoney } from "../finance/businessCurrency";
@@ -88,6 +91,7 @@ function RevenueChart({ points }: { points: RevenuePoint[] }) {
 
 export default function BusinessReports({ session }: { session: BusinessSession }) {
   const t = useCustomerText();
+  const { language } = useLanguage();
   const money = useFormatMoney();
   const active = useActiveBusinessContext(session);
   const business = readBusinesses(session).find((item) => item.id === active?.businessId);
@@ -116,31 +120,37 @@ export default function BusinessReports({ session }: { session: BusinessSession 
 
   const current = result?.key === key ? result : undefined;
   const report = current && "report" in current ? current.report : undefined;
+  const dateFormat = new Intl.DateTimeFormat(language, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const startDate = new Date(`${from}T00:00:00Z`);
+  const endDate = new Date(`${to}T00:00:00Z`);
+  const periodLabel = validPeriod && (from === to ? dateFormat.format(startDate) : dateFormat.formatRange(startDate, endDate));
 
   return <main className="mx-auto w-full max-w-7xl space-y-4 px-4 py-5 sm:px-7 sm:py-7">
     <BusinessHeaderPortal slot="subtitle">{t("Dövriyyə, ustalar və xidmətlər üzrə nəticələr")}</BusinessHeaderPortal>
-    <section className={`${panel} space-y-3`}>
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t("Hesabat dövrü")}>
-        {presets.map((option) => <button key={option} type="button" aria-pressed={preset === option}
-          className={`min-h-11 rounded-xl px-3 text-sm font-semibold ${preset === option ? "bg-brand-primary text-slate-900" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
-          onClick={() => setPreset(option)}>{t(option)}</button>)}
-      </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        {preset === "Tarix aralığı" && <>
-          <div><p className="mb-1 text-xs font-semibold">{t("Başlanğıc tarixi")}</p><BusinessDatePicker label={t("Başlanğıc tarixi")} value={from} onChange={(date) => setCustom((period) => ({ ...period, from: date }))} /></div>
-          <div><p className="mb-1 text-xs font-semibold">{t("Bitmə tarixi")}</p><BusinessDatePicker label={t("Bitmə tarixi")} value={to} onChange={(date) => setCustom((period) => ({ ...period, to: date }))} /></div>
-        </>}
-        <label className="min-w-0 text-xs font-semibold">
-          <span className="mb-1 block">{t("Filial")}</span>
-          <select className={businessControlClass} value={branchId} onChange={(event) => {
+    <section aria-label={t("Hesabat dövrü")} className="space-y-3 border-b border-slate-100 pb-3">
+      <div className="flex flex-wrap items-center gap-2 sm:justify-between">
+        <div className="min-w-0 max-w-full overflow-x-auto" role="group" aria-label={t("Hesabat dövrü")}>
+          <BusinessTabRail>
+            {presets.map((option) => <button key={option} type="button" aria-pressed={preset === option}
+              className={businessTabClass(preset === option)} onClick={() => setPreset(option)}>{t(option)}</button>)}
+          </BusinessTabRail>
+        </div>
+        <select aria-label={t("Filial")} className={`${businessControlClass} mt-0! sm:w-auto sm:max-w-64`} value={branchId} onChange={(event) => {
             setSelection({ businessId: businessId ?? "", branchId: event.target.value });
-          }}>
-            <option value="">{t("Bütün filiallar")}</option>
-            {branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
-          </select>
-        </label>
+        }}>
+          <option value="">{t("Bütün filiallar")}</option>
+          {branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
+        </select>
       </div>
-      <p className="text-xs text-slate-500">{from} – {to} · {t("Ödəniş tarixinə görə (Bakı vaxtı)")}</p>
+      {preset === "Tarix aralığı" && <div className="grid gap-2 sm:max-w-md sm:grid-cols-2">
+        <div><p className="text-xs font-semibold">{t("Başlanğıc tarixi")}</p><BusinessDatePicker label={t("Başlanğıc tarixi")} value={from} onChange={(date) => setCustom((period) => ({ ...period, from: date }))} /></div>
+        <div><p className="text-xs font-semibold">{t("Bitmə tarixi")}</p><BusinessDatePicker label={t("Bitmə tarixi")} value={to} onChange={(date) => setCustom((period) => ({ ...period, to: date }))} /></div>
+      </div>}
+      {periodLabel && <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+        <CalendarDays size={14} aria-hidden="true" />
+        <span className="font-semibold text-slate-700">{periodLabel}</span>
+        <span>{t("Ödəniş tarixinə görə (Bakı vaxtı)")}</span>
+      </p>}
     </section>
     {!validPeriod && <p role="alert" className={panel}>{t("Tarix aralığını yoxlayın. Maksimum 366 gün seçə bilərsiniz.")}</p>}
     {validPeriod && !current && <p role="status" className={panel}>{t("Hesabat yüklənir…")}</p>}
