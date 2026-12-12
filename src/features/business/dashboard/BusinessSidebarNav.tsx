@@ -1,6 +1,6 @@
 import { partnerPath } from "@/features/business/partnerPath";
 import { Link } from "react-router";
-import { Building2, CalendarDays, Gift, Link2, Megaphone, Package, Scissors, Settings2, Users, UserRound, Wallet } from "lucide-react";
+import { Building2, CalendarDays, ChartColumn, Gift, Link2, Megaphone, Package, Scissors, Settings2, Users, UserRound, Wallet } from "lucide-react";
 import type { BusinessSession } from "../auth/businessSession";
 import { useProducts } from "../products/useProducts";
 import { useStaff } from "../staff/useStaff";
@@ -23,6 +23,7 @@ const entries = [
   { id: "marketing", label: "Marketinq", icon: Megaphone },
   { id: "integrations", label: "İnteqrasiyalar", icon: Link2 },
   { id: "finance", label: "Maliyyə & Kassa", icon: Wallet },
+  { id: "reports", label: "Hesabatlar", icon: ChartColumn },
 ] as const;
 
 export type BusinessSection = (typeof entries)[number]["id"] | "profile";

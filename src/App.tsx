@@ -32,6 +32,7 @@ const BusinessLoyaltyPage = lazy(() => import("@/pages/business-loyalty"));
 const BusinessMarketingPage = lazy(() => import("@/pages/business-marketing"));
 const BusinessIntegrationsPage = lazy(() => import("@/pages/business-integrations"));
 const BusinessFinancePage = lazy(() => import("@/pages/business-finance"));
+const BusinessReportsPage = lazy(() => import("@/pages/business-reports"));
 const BusinessProfilePage = lazy(() => import("@/pages/business-profile"));
 
 function LegacyPartnerRedirect() {
@@ -99,6 +100,7 @@ export default function AppRouter() {
               <Route path={partnerPath("/marketing")} element={<BusinessMarketingPage />} />
               <Route path={partnerPath("/integrations")} element={<BusinessIntegrationsPage />} />
               <Route path={partnerPath("/finance")} element={<BusinessFinancePage />} />
+              <Route path={partnerPath("/reports")} element={<BusinessReportsPage />} />
               <Route path={partnerPath("/profile")} element={<BusinessProfilePage />} />
               <Route path={partnerPath("/profile/:tab")} element={<BusinessProfilePage />} />
               <Route path="business/*" element={<LegacyPartnerRedirect />} />

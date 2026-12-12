@@ -3,6 +3,7 @@ import type { BusinessSection } from "./BusinessSidebarNav";
 
 export function canSeeBusinessSection(section: BusinessSection, access?: Business["access"], hasBusinessContext = true): boolean {
   if (!hasBusinessContext) return section === "business" || section === "profile";
+  if (section === "reports") return access?.role === "owner";
   if (!access || access.role !== "staff" || section === "profile") return true;
   if (section === "calendar") return true;
   if (section === "marketing") return true;
