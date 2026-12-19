@@ -1,3 +1,4 @@
+import BusinessEntryDialog from "../components/BusinessEntryDialog";
 import EmptyState from "../../../components/common/EmptyState";
 import { useState } from "react";
 import { Pencil, Search, CalendarDays, Filter, X, Check } from "lucide-react";
@@ -51,7 +52,7 @@ function BookingCard({ booking, onEdit, onStatus }: { booking: Booking } & Booki
           type="button"
           onClick={() => onEdit(booking)}
           aria-label={`${booking.clientName} ${t("ui.editBooking")}`}
-          className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200"
+          className="flex size-10 sm:size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200"
         >
           <Pencil size={16} />
         </button>
@@ -64,14 +65,14 @@ function BookingCard({ booking, onEdit, onStatus }: { booking: Booking } & Booki
           <button
             type="button"
             onClick={() => onStatus(booking.id, "Təsdiqləndi")}
-            className="min-h-9 cursor-pointer rounded-lg bg-brand-primary px-3 text-xs font-bold"
+            className="min-h-10 sm:min-h-9 cursor-pointer rounded-lg bg-brand-primary px-3 text-xs font-bold"
           >
             {t("ui.confirm2")}
           </button>
           <button
             type="button"
             onClick={() => onStatus(booking.id, "Ləğv edildi")}
-            className="min-h-9 cursor-pointer rounded-lg bg-slate-100 px-3 text-xs font-semibold"
+            className="min-h-10 sm:min-h-9 cursor-pointer rounded-lg bg-slate-100 px-3 text-xs font-semibold"
           >
             {t("ui.cancel")}
           </button>
@@ -256,7 +257,7 @@ export function WeeklyView({
         {prettyDate(week[0])} – {prettyDate(week[6])}
       </h2>
       <div className="max-w-full overflow-x-auto">
-        <div className="grid min-w-[980px] grid-cols-7 gap-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:min-w-[980px] lg:grid-cols-7 lg:gap-3">
           {week.map((day) => {
             const dayBookings = bookings
               .filter((booking) => booking.date === day)
@@ -264,12 +265,12 @@ export function WeeklyView({
             return (
               <div
                 key={day}
-                className={`flex min-h-[340px] min-w-0 flex-col rounded-xl border p-3 ${day === date ? "border-brand-primary bg-amber-50/40" : "border-slate-200 bg-slate-50/70"}`}
+                className={`flex lg:min-h-[340px] min-w-0 flex-col rounded-xl border p-3 ${day === date ? "border-brand-primary bg-amber-50/40" : "border-slate-200 bg-slate-50/70"}`}
               >
                 <button
                   type="button"
                   onClick={() => onSelectDay(day)}
-                  className="mb-2 flex w-full cursor-pointer items-center justify-between border-b border-slate-200 pb-2 text-left text-xs font-bold hover:underline"
+                  className="flex min-h-10 w-full cursor-pointer items-center justify-between lg:mb-2 lg:border-b lg:border-slate-200 lg:pb-2 text-left text-xs font-bold hover:underline"
                 >
                   <span>{prettyDate(day, true)}</span>
                   <span className="flex size-5 items-center justify-center rounded-full bg-slate-200 text-[10px]">
@@ -305,7 +306,9 @@ export function WeeklyView({
                     </button>
                   ))}
                   {!dayBookings.length && (
-                    <p className="py-3 text-center text-[11px] text-slate-400">{t("ui.noBookings")}</p>
+                    <p className="hidden lg:block py-3 text-center text-[11px] text-slate-400">
+                      {t("ui.noBookings")}
+                    </p>
                   )}
                 </div>
               </div>
@@ -321,29 +324,20 @@ function PendingBookingRow({ booking, onEdit, onStatus }: { booking: Booking } &
   const translateUi = useCustomerText();
   const t = useCustomerText();
   const pending = booking.status === "Gözlənilir";
-  const cell =
-    "min-w-0 px-0 py-0 before:mb-1 before:block before:text-[10px] before:font-bold before:text-slate-400 sm:px-4 sm:py-3 sm:before:hidden";
+  const cell = "min-w-0 lg:px-4 lg:py-3";
   return (
-    <tr
-      className={`grid grid-cols-2 gap-x-3 gap-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:table-row sm:rounded-none sm:border-0 sm:p-0 sm:shadow-none ${pending ? "sm:bg-amber-50/20" : ""}`}
-    >
-      <td data-label={t("ui.dateTime")} className={`${cell} before:content-[attr(data-label)]`}>
-        <strong className="block font-mono">{booking.date}</strong>
+    <tr className={`request-card lg:table-row ${pending ? "lg:bg-amber-50/20" : ""}`}>
+      <td data-label={t("ui.dateTime")} className={cell}>
+        <strong className="block tabular-nums">{booking.date.split("-").reverse().join(".")}</strong>
         <span className="font-mono text-slate-500">{booking.time}</span>
       </td>
-      <td
-        data-label={t("ui.customer")}
-        className={`${cell} col-span-2 before:content-[attr(data-label)] sm:col-auto`}
-      >
+      <td data-label={t("ui.customer")} className={cell}>
         <strong>{booking.clientName}</strong>
         <a href={`tel:${booking.phone}`} className="block text-slate-500">
           {booking.phone}
         </a>
       </td>
-      <td
-        data-label={t("ui.serviceSpecialist")}
-        className={`${cell} col-span-2 before:content-[attr(data-label)] sm:col-auto`}
-      >
+      <td data-label={t("ui.serviceSpecialist")} className={cell}>
         <strong>{booking.service}</strong>
         <span className="block text-slate-500">
           {t("booking.staff")}: {booking.masterName || t("booking.any")}
@@ -354,19 +348,13 @@ function PendingBookingRow({ booking, onEdit, onStatus }: { booking: Booking } &
           </span>
         )}
       </td>
-      <td
-        data-label={t("ui.amountDuration")}
-        className={`${cell} text-right before:content-[attr(data-label)] sm:text-left`}
-      >
+      <td data-label={t("ui.amountDuration")} className={cell}>
         <strong>{booking.price.toFixed(2)} ₼</strong>
         <span className="block text-slate-500">
           {booking.durationMinutes} {t("ui.min5")}
         </span>
       </td>
-      <td
-        data-label={t("ui.status3")}
-        className={`${cell} col-span-2 before:content-[attr(data-label)] sm:col-auto`}
-      >
+      <td data-label={t("ui.status3")} className={cell}>
         <BusinessStatusBadge tone={statusTone[booking.status]}>
           {pending
             ? translateUi("ui.awaitingConfirmation3")
@@ -378,10 +366,7 @@ function PendingBookingRow({ booking, onEdit, onStatus }: { booking: Booking } &
           {t(booking.source === "online" ? "ui.onlineBooking" : "ui.addedManually")}
         </span>
       </td>
-      <td
-        data-label={t("ui.action")}
-        className={`${cell} col-span-2 before:content-[attr(data-label)] sm:col-auto`}
-      >
+      <td data-label={t("ui.action")} className={cell}>
         <div className="flex flex-wrap items-center gap-1.5">
           {pending && (
             <button
@@ -476,8 +461,7 @@ export function PendingView({
     );
   const totalPages = Math.max(1, Math.ceil(online.length / 10));
   const shown = online.slice((Math.min(page, totalPages) - 1) * 10, Math.min(page, totalPages) * 10);
-  const activeCount =
-    Number(status !== "all") + Number(date !== "all") + Number(master !== "all") + Number(sort !== "soonest");
+
   const reset = () => {
     setStatus("all");
     setDate("all");
@@ -501,6 +485,10 @@ export function PendingView({
           : status === "all" && date === "all"
             ? "all"
             : "custom";
+  const activeCount =
+    (tab === "custom" ? Number(status !== "all") + Number(date !== "all") : 0) +
+    Number(master !== "all") +
+    Number(sort !== "soonest");
   const chip = (label: string, clear: () => void) => (
     <span className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-100 px-2.5 py-1 text-[11px] font-semibold">
       <LocalizedText value={label} />
@@ -518,17 +506,17 @@ export function PendingView({
     </span>
   );
   return (
-    <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+    <section className="requests space-y-3 lg:space-y-5 lg:rounded-2xl lg:border lg:border-slate-200 lg:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 lg:border-b lg:border-slate-100 lg:pb-4">
         <div>
           <h2 className="text-base font-bold">
-            {t("ui.onlineRequestsAndPendingBookings")}{" "}
+            <span className="sr-only lg:not-sr-only">{t("ui.onlineRequestsAndPendingBookings")}</span>{" "}
             <span className="rounded-full border border-amber-200 bg-amber-100 px-2 py-0.5 text-xs text-amber-900">
               {requests.filter((booking) => booking.status === "Gözlənilir").length}{" "}
               {t("ui.awaitingConfirmation")}
             </span>
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="hidden lg:block mt-1 text-xs text-slate-500">
             {t("ui.onlineRequestsAndManuallyCreatedBookingsAwaiting")}
           </p>
         </div>
@@ -537,31 +525,49 @@ export function PendingView({
         </span>
       </div>
       <div className="max-w-full overflow-x-auto">
-        <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
+        <div className="grid grid-cols-2 gap-1 lg:inline-flex rounded-2xl bg-slate-100 p-1 text-xs font-semibold">
           {(
             [
-              { value: "all", label: `${t("ui.allRequests")} (${requests.length})` },
+              { value: "all", label: t("ui.allRequests"), count: requests.length },
               {
                 value: "pending",
-                label: `${t("ui.awaitingConfirmation2")} (${requests.filter((booking) => booking.status === "Gözlənilir").length})`,
+                label: t("ui.awaitingConfirmation2"),
+                count: requests.filter((booking) => booking.status === "Gözlənilir").length,
               },
               {
                 value: "today",
-                label: `${t("ui.today3")} (${requests.filter((booking) => booking.status === "Gözlənilir" && booking.date === todayKey).length})`,
+                label: t("ui.today3"),
+                count: requests.filter(
+                  (booking) => booking.status === "Gözlənilir" && booking.date === todayKey,
+                ).length,
               },
               {
                 value: "confirmed",
-                label: `${t("ui.confirmed")} (${requests.filter((booking) => booking.status === "Təsdiqləndi").length})`,
+                label: t("ui.confirmed"),
+                count: requests.filter((booking) => booking.status === "Təsdiqləndi").length,
               },
             ] as const
           ).map((item) => (
             <button
               key={item.value}
               type="button"
+              aria-pressed={tab === item.value}
               onClick={() => chooseTab(item.value)}
-              className={`min-h-9 whitespace-nowrap rounded-lg px-3.5 ${tab === item.value ? "bg-white font-bold shadow-sm" : "text-slate-600"}`}
+              className={`min-h-10 lg:min-h-9 lg:whitespace-nowrap rounded-xl px-1 lg:px-3.5 ${tab === item.value ? "bg-white font-bold shadow-sm" : "text-slate-600"}`}
             >
-              <LocalizedText value={item.label} />
+              <span className="lg:hidden">
+                {t(
+                  item.value === "pending"
+                    ? "calendar.waiting"
+                    : item.value === "today"
+                      ? "ui.today2"
+                      : "calendar." + item.value,
+                )}{" "}
+                ({item.count})
+              </span>
+              <span className="hidden lg:inline">
+                {item.label} ({item.count})
+              </span>
             </button>
           ))}
         </div>
@@ -576,7 +582,7 @@ export function PendingView({
               onSearch(event.target.value);
               setPage(1);
             }}
-            placeholder={t("ui.searchByNamePhoneServiceOrSpecialist")}
+            placeholder={t("calendar.search")}
             className="min-w-0 flex-1 text-xs outline-none"
           />
           {search && (
@@ -587,6 +593,7 @@ export function PendingView({
         </label>
         <button
           type="button"
+          aria-label={t("ui.filters")}
           onClick={() => {
             setDraft({ status, date, master, sort });
             setFilterOpen(true);
@@ -606,13 +613,20 @@ export function PendingView({
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-[11px] text-slate-400">{t("ui.active2")}:</span>
           {search && chip(`${t("ui.search")}: ${search}`, () => onSearch(""))}
-          {status !== "all" && chip(`${t("ui.status3")}: ${t(status)}`, () => setStatus("all"))}
-          {date !== "all" &&
+          {tab === "custom" &&
+            status !== "all" &&
+            chip(`${t("ui.status3")}: ${t(status)}`, () => setStatus("all"))}
+          {tab === "custom" &&
+            date !== "all" &&
             chip(
               `${t("ui.date3")}: ${t(date === "today" ? "ui.today3" : date === "tomorrow" ? "ui.tomorrow" : "ui.thisWeek")}`,
               () => setDate("all"),
             )}
-          {master !== "all" && chip(`${t("booking.staff")}: ${master}`, () => setMaster("all"))}
+          {master !== "all" &&
+            chip(
+              `${t("booking.staff")}: ${requests.find((b) => (b.staffId ?? b.masterName) === master)?.masterName ?? t("booking.any")}`,
+              () => setMaster("all"),
+            )}
           {sort !== "soonest" && chip(t("ui.sorting"), () => setSort("soonest"))}
           <button type="button" onClick={reset} className="text-xs font-semibold text-rose-600">
             {t("ui.resetFilters")}
@@ -620,9 +634,9 @@ export function PendingView({
         </div>
       )}
       {shown.length ? (
-        <div className="max-w-full sm:overflow-x-auto sm:rounded-2xl sm:border sm:border-slate-200">
-          <table className="block w-full text-left text-xs sm:table sm:min-w-[850px]">
-            <thead className="hidden bg-slate-50 text-slate-500 sm:table-header-group">
+        <div className="max-w-full lg:overflow-x-auto lg:rounded-2xl lg:border lg:border-slate-200">
+          <table className="block w-full text-left text-xs lg:table lg:min-w-[850px]">
+            <thead className="hidden bg-slate-50 text-slate-500 lg:table-header-group">
               <tr>
                 {["Tarix & Vaxt", "Müştəri", "Xidmət & Usta", "Məbləğ & Müddət", "Status", "Əməliyyat"].map(
                   (label) => (
@@ -633,7 +647,7 @@ export function PendingView({
                 )}
               </tr>
             </thead>
-            <tbody className="grid gap-3 sm:table-row-group sm:divide-y sm:divide-slate-100">
+            <tbody className="grid grid-cols-1 gap-3 lg:table-row-group lg:divide-y lg:divide-slate-100">
               {shown.map((booking) => (
                 <PendingBookingRow key={booking.id} booking={booking} onEdit={onEdit} onStatus={onStatus} />
               ))}
@@ -648,7 +662,6 @@ export function PendingView({
           compact
         />
       )}
-
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-3">
           <button
@@ -673,117 +686,14 @@ export function PendingView({
         </div>
       )}
       {filterOpen && (
-        <div
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setFilterOpen(false);
-          }}
-          className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 sm:items-center sm:p-4"
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={translateUi("ui.requestFilters")}
-            className="flex max-h-[92dvh] w-full max-w-md flex-col rounded-t-[28px] bg-white p-5 shadow-2xl sm:rounded-[28px] sm:p-7"
-          >
-            <div className="mb-4 flex items-start justify-between border-b border-slate-100 pb-4">
-              <div>
-                <h3 className="text-lg font-bold">
-                  <LocalizedText value={"ui.requestFilters"} />
-                </h3>
-                <p className="text-xs text-slate-500">
-                  <LocalizedText value={"ui.statusDateExpertAndRankingCriteria"} />
-                </p>
-              </div>
-              <button
-                type="button"
-                aria-label={translateUi("ui.closeFilters")}
-                onClick={() => setFilterOpen(false)}
-                className="flex size-9 items-center justify-center rounded-full bg-slate-100"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <div className="min-h-0 space-y-4 overflow-y-auto pb-4 text-xs">
-              <div>
-                <p className="mb-2 font-semibold">
-                  <LocalizedText value={"ui.requestStatus"} />
-                </p>
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    ["all", "Bütün statuslar"],
-                    ["Gözlənilir", "Təsdiq gözləyir"],
-                    ["Təsdiqləndi", "Təsdiqlənib"],
-                    ["Ləğv edildi", "İmtina edilib"],
-                  ].map(([value, label]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      onClick={() => setDraft({ ...draft, status: value })}
-                      className={`min-h-10 rounded-xl border px-2 font-semibold ${draft.status === value ? "border-slate-900 bg-amber-50" : "border-slate-200 bg-slate-50"}`}
-                    >
-                      <LocalizedText value={label} />
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <p className="mb-2 font-semibold">
-                  <LocalizedText value={"ui.dateAndPeriod"} />
-                </p>
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    ["all", "Bütün tarixlər"],
-                    ["today", "Bugünkü"],
-                    ["tomorrow", "Sabahkı"],
-                    ["week", "Bu həftə"],
-                  ].map(([value, label]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      onClick={() => setDraft({ ...draft, date: value })}
-                      className={`min-h-10 rounded-xl border px-2 font-semibold ${draft.date === value ? "border-slate-900 bg-amber-50" : "border-slate-200 bg-slate-50"}`}
-                    >
-                      <LocalizedText value={label} />
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <label className="block font-semibold">
-                <LocalizedText value={"ui.designatedSpecialist"} />
-                <select
-                  value={draft.master}
-                  onChange={(event) => setDraft({ ...draft, master: event.target.value })}
-                  className="mt-2 min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3"
-                >
-                  <option value="all">{translateUi("ui.allSpecialists")}</option>
-                  {[
-                    ...new Map(
-                      requests.map((booking) => [booking.staffId ?? booking.masterName, booking.masterName]),
-                    ),
-                  ].map(([id, name]) => (
-                    <option key={id} value={id}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="block font-semibold">
-                <LocalizedText value={"ui.sortOrder"} />
-                <select
-                  value={draft.sort}
-                  onChange={(event) => setDraft({ ...draft, sort: event.target.value })}
-                  className="mt-2 min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3"
-                >
-                  <option value="soonest">{translateUi("ui.dateAndTimeEarliestFirst")}</option>
-                  <option value="newest">{translateUi("ui.dateAndTimeLatestFirst")}</option>
-                  <option value="price-high">{translateUi("ui.highPrice")}</option>
-                  <option value="price-low">{translateUi("ui.lowPrice")}</option>
-                  <option value="name">{translateUi("ui.nameAZ")}</option>
-                </select>
-              </label>
-            </div>
-            <div className="flex justify-between gap-2 border-t border-slate-100 pt-4">
+        <BusinessEntryDialog
+          width="compact"
+          title="ui.requestFilters"
+          description="ui.statusDateExpertAndRankingCriteria"
+          onClose={() => setFilterOpen(false)}
+          footer={
+            <>
+              {" "}
               <button
                 type="button"
                 onClick={() => setDraft({ status: "all", date: "all", master: "all", sort: "soonest" })}
@@ -805,11 +715,92 @@ export function PendingView({
               >
                 <Check size={15} />
                 <LocalizedText value={"ui.applyFilters"} />
-              </button>
+              </button>{" "}
+            </>
+          }
+        >
+          {" "}
+          <div className="space-y-4 text-xs">
+            <div>
+              <p className="mb-2 font-semibold">
+                <LocalizedText value={"ui.requestStatus"} />
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  ["all", "Bütün statuslar"],
+                  ["Gözlənilir", "Təsdiq gözləyir"],
+                  ["Təsdiqləndi", "Təsdiqlənib"],
+                  ["Ləğv edildi", "İmtina edilib"],
+                ].map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setDraft({ ...draft, status: value })}
+                    className={`min-h-10 rounded-xl border px-2 font-semibold ${draft.status === value ? "border-slate-900 bg-amber-50" : "border-slate-200 bg-slate-50"}`}
+                  >
+                    <LocalizedText value={label} />
+                  </button>
+                ))}
+              </div>
             </div>
+            <div>
+              <p className="mb-2 font-semibold">
+                <LocalizedText value={"ui.dateAndPeriod"} />
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  ["all", "Bütün tarixlər"],
+                  ["today", "Bugünkü"],
+                  ["tomorrow", "Sabahkı"],
+                  ["week", "Bu həftə"],
+                ].map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setDraft({ ...draft, date: value })}
+                    className={`min-h-10 rounded-xl border px-2 font-semibold ${draft.date === value ? "border-slate-900 bg-amber-50" : "border-slate-200 bg-slate-50"}`}
+                  >
+                    <LocalizedText value={label} />
+                  </button>
+                ))}
+              </div>
+            </div>
+            <label className="block font-semibold">
+              <LocalizedText value={"ui.designatedSpecialist"} />
+              <select
+                value={draft.master}
+                onChange={(event) => setDraft({ ...draft, master: event.target.value })}
+                className="mt-2 min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3"
+              >
+                <option value="all">{translateUi("ui.allSpecialists")}</option>
+                {[
+                  ...new Map(
+                    requests.map((booking) => [booking.staffId ?? booking.masterName, booking.masterName]),
+                  ),
+                ].map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block font-semibold">
+              <LocalizedText value={"ui.sortOrder"} />
+              <select
+                value={draft.sort}
+                onChange={(event) => setDraft({ ...draft, sort: event.target.value })}
+                className="mt-2 min-h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3"
+              >
+                <option value="soonest">{translateUi("ui.dateAndTimeEarliestFirst")}</option>
+                <option value="newest">{translateUi("ui.dateAndTimeLatestFirst")}</option>
+                <option value="price-high">{translateUi("ui.highPrice")}</option>
+                <option value="price-low">{translateUi("ui.lowPrice")}</option>
+                <option value="name">{translateUi("ui.nameAZ")}</option>
+              </select>
+            </label>
           </div>
-        </div>
-      )}
+        </BusinessEntryDialog>
+      )}{" "}
     </section>
   );
 }

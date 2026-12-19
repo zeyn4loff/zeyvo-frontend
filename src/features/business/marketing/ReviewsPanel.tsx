@@ -1,3 +1,4 @@
+import ResponsiveTable from "../components/ResponsiveTable";
 import { useState } from "react";
 import { MessageSquare, Search, Star, Trash2, UsersRound, BadgeCheck } from "lucide-react";
 import MarketingMetrics, { type MarketingMetric } from "./MarketingMetrics";
@@ -141,7 +142,7 @@ export default function ReviewsPanel({
       )}
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[960px] text-left text-xs">
+          <ResponsiveTable className="w-full min-w-[960px] text-left text-xs">
             <thead className="border-b border-slate-100 bg-slate-50 text-slate-500">
               <tr>
                 {[
@@ -283,7 +284,7 @@ export default function ReviewsPanel({
                 </tr>
               )}
             </tbody>
-          </table>
+          </ResponsiveTable>
         </div>
         <BusinessPagination
           totalItems={filtered.length}

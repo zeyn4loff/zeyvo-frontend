@@ -1,3 +1,4 @@
+import ResponsiveTable from "../components/ResponsiveTable";
 import { useBusinessCurrency, currencySymbol } from "../finance/businessCurrency";
 import EmptyState from "../../../components/common/EmptyState";
 import { useState } from "react";
@@ -115,7 +116,7 @@ export default function InventorySection({ data, onCreate, onDelete }: Props) {
         {audits.length ? (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[820px] text-left text-xs">
+              <ResponsiveTable className="w-full min-w-[820px] text-left text-xs">
                 <thead className="border-b border-slate-100 bg-slate-50 text-slate-600">
                   <tr>
                     <th className="px-4 py-3">
@@ -197,7 +198,7 @@ export default function InventorySection({ data, onCreate, onDelete }: Props) {
                     );
                   })}
                 </tbody>
-              </table>
+              </ResponsiveTable>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 p-4 text-xs text-slate-500">
               <div className="flex flex-wrap items-center gap-2">

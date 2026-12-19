@@ -95,11 +95,11 @@ export default function StaffRolesTab({ roles, members, onEdit, onDelete }: Prop
             className={`group min-w-0 cursor-pointer rounded-2xl border bg-white p-4 text-left shadow-xs transition sm:p-5 ${filter === card.id ? "border-slate-900 ring-2 ring-brand-primary/40" : "border-slate-200/80 hover:border-slate-300"}`}
           >
             <div className="mb-2 flex items-start justify-between gap-1">
-              <span className="text-xs font-semibold text-slate-500">
+              <span className="break-words min-w-0 text-xs font-semibold text-slate-500">
                 <LocalizedText value={card.title} />
               </span>
               <span
-                className={`flex size-8 shrink-0 items-center justify-center rounded-xl ${card.iconStyle}`}
+                className={`hidden sm:flex size-8 shrink-0 items-center justify-center rounded-xl ${card.iconStyle}`}
               >
                 {card.icon}
               </span>

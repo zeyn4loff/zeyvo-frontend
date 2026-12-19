@@ -145,7 +145,7 @@ export function BookingTimeStep({
     <fieldset className="min-w-0">
       <legend className="mb-3 text-base font-bold">{ct("booking.selectTime")}</legend>
       <p className="mb-3 text-xs text-slate-500">{ct("booking.timeHint")}</p>
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-3">
+      <div className="flex flex-wrap gap-2 pb-3 sm:flex-nowrap sm:overflow-x-auto">
         {dates.map((day, index) => (
           <button
             key={day.value}
@@ -153,11 +153,32 @@ export function BookingTimeStep({
             disabled={!bookableDates.some((item) => item.value === day.value)}
             aria-pressed={date === day.value}
             onClick={() => onDate(day.value)}
-            className={`min-h-10 shrink-0 cursor-pointer rounded-xl border px-3 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-40 ${date === day.value ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200"}`}
+            className={`min-h-11 max-sm:flex-1 ${index > 1 ? "max-sm:hidden" : ""} shrink-0 cursor-pointer rounded-xl border px-3 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-40 ${date === day.value ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200"}`}
           >
             {index === 0 ? ct("ui.today2") : index === 1 ? ct("ui.tomorrow2") : day.label}
           </button>
         ))}
+        {dates.length > 2 && (
+          <select
+            aria-label={ct("ui.chooseADate")}
+            className="min-h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 text-base sm:hidden"
+            value={date || ""}
+            onChange={(e) => onDate(e.target.value)}
+          >
+            <option disabled value="">
+              {ct("ui.chooseADate")}
+            </option>
+            {dates.map((day) => (
+              <option
+                key={day.value}
+                value={day.value}
+                disabled={!bookableDates.some((item) => item.value === day.value)}
+              >
+                {day.value.split("-").reverse().join(".")}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
       {date && (
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
@@ -216,7 +237,7 @@ export function BookingContactStep({
   return (
     <fieldset className="min-w-0 space-y-4">
       <legend className="mb-3 text-base font-bold">{ct("booking.contact")}</legend>
-      <dl className="grid gap-2 rounded-2xl bg-slate-50 p-4 text-sm sm:grid-cols-2">
+      <dl className="grid grid-cols-2 gap-3 rounded-2xl bg-slate-50 p-3 sm:p-4 text-sm [overflow-wrap:anywhere]">
         <div>
           <dt className="text-xs text-slate-500">{ct("booking.service")}</dt>
           <dd className="font-semibold">{service}</dd>
@@ -233,7 +254,7 @@ export function BookingContactStep({
           <dt className="text-xs text-slate-500">{ct("ui.time2")}</dt>
           <dd className="font-semibold">{time}</dd>
         </div>
-        <div className="border-t border-slate-200 pt-2 sm:col-span-2">
+        <div className="col-span-2 flex items-center justify-between gap-2 border-t border-slate-200 pt-2">
           <dt className="text-xs text-slate-500">{ct("booking.price")}</dt>
           <dd className="text-base font-bold">{price} ₼</dd>
         </div>

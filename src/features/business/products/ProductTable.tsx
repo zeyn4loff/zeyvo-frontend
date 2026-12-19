@@ -1,3 +1,4 @@
+import ResponsiveTable from "../components/ResponsiveTable";
 import { useBusinessCurrency } from "../finance/businessCurrency";
 import { Pencil, Trash2 } from "lucide-react";
 import BusinessStatusBadge from "../components/BusinessStatusBadge";
@@ -20,17 +21,17 @@ export default function ProductTable({
   const currencyCode = useBusinessCurrency();
   return (
     <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white shadow-sm">
-      <table className="w-full min-w-[780px] text-left text-xs">
+      <ResponsiveTable className="w-full min-w-[780px] text-left text-xs">
         <thead className="bg-slate-50 text-slate-600">
           <tr>
             {[
-              "Məhsul və artikol",
-              "Anbar",
-              "Min. norma",
-              "Cari qalıq",
-              "Status",
-              "Maya dəyəri",
-              "Cəmi məbləğ",
+              "ui.productAndSku",
+              "ui.warehouse",
+              "stock.minimum",
+              "stock.available",
+              "ui.status3",
+              "stock.cost",
+              "ui.totalAmount",
               "",
             ].map((label, index) => (
               <th key={index} scope="col" className="px-3 py-4 font-bold first:pl-5">
@@ -91,7 +92,7 @@ export default function ProductTable({
             );
           })}
         </tbody>
-      </table>
+      </ResponsiveTable>
     </div>
   );
 }

@@ -609,7 +609,7 @@ export default function BookingDialog({
             <LocalizedText value={"ui.doYouWantToDeleteThisAppointment"} />
           </p>
         )}
-        <div className="sticky bottom-0 z-10 -mx-5 flex flex-col-reverse gap-2 border-t border-slate-100 bg-white px-5 py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.04)] sm:-mx-7 sm:flex-row sm:flex-wrap sm:justify-end sm:px-7">
+        <div className="sticky -bottom-4 z-10 -mx-4 grid grid-cols-2 gap-2 border-t border-slate-100 bg-white px-4 max-sm:[&>button]:px-2 max-sm:[&>button:last-child:nth-child(odd)]:col-span-2 sm:bottom-0 sm:flex py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.04)] sm:-mx-7 sm:flex-row sm:flex-wrap sm:justify-end sm:px-7">
           {initial &&
             (confirmDelete ? (
               <button

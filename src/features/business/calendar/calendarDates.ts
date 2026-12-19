@@ -1,3 +1,4 @@
+import { currentLanguage } from "@/features/locale/language";
 import { addDays } from "./bookings";
 
 export function prettyDate(value: string, withWeekday = false) {
@@ -6,22 +7,30 @@ export function prettyDate(value: string, withWeekday = false) {
   const valid =
     year > 0 && month >= 1 && month <= 12 && day >= 1 && day <= 31 && !Number.isNaN(date.getTime());
   if (!valid) return value;
-  const months = [
-    "yanvar",
-    "fevral",
-    "mart",
-    "aprel",
-    "may",
-    "iyun",
-    "iyul",
-    "avqust",
-    "sentyabr",
-    "oktyabr",
-    "noyabr",
-    "dekabr",
-  ];
-  const weekdays = ["Bz", "Be", "Ça", "Ç", "Ca", "C", "Ş"];
-  return withWeekday ? `${weekdays[date.getDay()]}, ${day}` : `${day} ${months[month - 1]} ${year}`;
+  if (currentLanguage() === "az") {
+    const months = [
+      "yanvar",
+      "fevral",
+      "mart",
+      "aprel",
+      "may",
+      "iyun",
+      "iyul",
+      "avqust",
+      "sentyabr",
+      "oktyabr",
+      "noyabr",
+      "dekabr",
+    ];
+    const weekdays = ["Bz", "Be", "Ça", "Ç", "Ca", "C", "Ş"];
+    return withWeekday ? `${weekdays[date.getDay()]}, ${day}` : `${day} ${months[month - 1]} ${year}`;
+  }
+  return new Intl.DateTimeFormat(
+    currentLanguage(),
+    withWeekday
+      ? { weekday: "short", day: "numeric", month: "short" }
+      : { day: "numeric", month: "long", year: "numeric" },
+  ).format(date);
 }
 
 export function weekDates(date: string) {

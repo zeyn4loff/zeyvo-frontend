@@ -1,3 +1,4 @@
+import ResponsiveTable from "../components/ResponsiveTable";
 import { Copy, Pencil, Trash2, Send, ChartNoAxesColumn } from "lucide-react";
 import BusinessStatusBadge from "../components/BusinessStatusBadge";
 import { marketingStatusLabel, type Campaign, type Promo } from "./marketing";
@@ -50,7 +51,7 @@ export default function MarketingTable({
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[960px] border-collapse text-left text-xs text-slate-600">
+        <ResponsiveTable className="w-full min-w-[960px] border-collapse text-left text-xs text-slate-600">
           <thead className="border-b border-slate-100 bg-slate-50 text-slate-500">
             <tr>
               {headers.map((heading) => (
@@ -237,7 +238,7 @@ export default function MarketingTable({
               </tr>
             ))}
           </tbody>
-        </table>
+        </ResponsiveTable>
       </div>
     </div>
   );

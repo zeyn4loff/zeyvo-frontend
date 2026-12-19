@@ -92,14 +92,14 @@ export default function MarketingFilterDialog({
             <legend className="mb-1.5 text-xs font-bold text-slate-700">
               <LocalizedText value={group.label} />
             </legend>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="flex flex-wrap gap-2">
               {group.options.map(([value, label]) => (
                 <button
                   key={value}
                   type="button"
                   aria-pressed={draft[group.key] === value}
                   onClick={() => setDraft((current) => ({ ...current, [group.key]: value }))}
-                  className={`min-h-11 cursor-pointer rounded-xl border p-2 text-xs font-semibold ${draft[group.key] === value ? "border-slate-900 bg-white text-slate-900 shadow-sm" : "border-slate-200 bg-slate-50/70 text-slate-700"}`}
+                  className={`min-h-11 min-w-0 flex-[1_1_110px] [overflow-wrap:anywhere] cursor-pointer rounded-xl border p-2 text-xs font-semibold ${draft[group.key] === value ? "border-slate-900 bg-white text-slate-900 shadow-sm" : "border-slate-200 bg-slate-50/70 text-slate-700"}`}
                 >
                   <LocalizedText value={label} />
                 </button>

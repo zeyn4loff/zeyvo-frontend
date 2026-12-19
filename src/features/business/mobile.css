@@ -1,0 +1,179 @@
+@media (width < 64rem) {
+  .request-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "when state" "who who" "service price" "actions actions";
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--color-slate-200);
+    border-radius: 18px;
+    background: white;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .request-card td:first-child {
+    grid-area: when;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 2px 8px;
+  }
+  .request-card td:nth-child(2) {
+    grid-area: who;
+    font-size: 15px;
+  }
+  .request-card a {
+    color: var(--color-slate-600);
+    font-size: 13px;
+    padding-block: 3px;
+  }
+  .request-card td:nth-child(3) {
+    grid-area: service;
+  }
+  .request-card td:nth-child(4) {
+    grid-area: price;
+    text-align: right;
+  }
+  .request-card td:nth-child(5) {
+    grid-area: state;
+    text-align: right;
+    max-width: 40vw;
+  }
+  .request-card td:nth-child(5) > span {
+    white-space: normal;
+  }
+  .request-card td:last-child {
+    grid-area: actions;
+  }
+  .request-card button {
+    flex: auto;
+    min-height: 42px;
+  }
+  .business-tabs {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .business-tabs > span > button,
+  .business-tabs > button,
+  .business-tabs > a {
+    flex: 1 1 132px;
+    white-space: normal;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    min-height: 40px;
+    padding: 6px;
+  }
+  .calendar-views .business-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .responsive-table,
+  .responsive-table tbody {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+  .responsive-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .responsive-table tbody > tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 16px;
+    border-color: var(--color-slate-200);
+  }
+  .responsive-table tbody td {
+    display: block;
+    padding: 0;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .responsive-table td:first-child,
+  .responsive-table td[colspan],
+  .responsive-table td:last-child:has(button) {
+    grid-column: 1/-1;
+  }
+  .responsive-table td:not([colspan]):not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--color-slate-500);
+    font-size: 11px;
+    font-weight: 500;
+    margin-bottom: 3px;
+  }
+  .responsive-table td :is(div, span, a) {
+    max-width: 100%;
+    min-width: 0;
+    white-space: normal;
+    flex-wrap: wrap;
+  }
+  .responsive-table td button {
+    min-height: 40px;
+    min-width: 40px;
+    white-space: normal;
+  }
+}
+@media (width < 40rem) {
+  .calendar-create[data-wide="true"] {
+    grid-column: 1/-1;
+  }
+  .partner-actions > * {
+    max-width: 100%;
+  }
+  .partner-actions > div {
+    flex-wrap: wrap;
+  }
+  .partner-actions button {
+    min-height: 40px;
+  }
+  .partner-content {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .business-dialog {
+    max-height: calc(100dvh - 12px);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .pos-dialog .z-ui-close,
+  .business-dialog .z-ui-close,
+  .customer-sheet .z-ui-close {
+    width: 42px;
+    height: 42px;
+  }
+  .business-dialog footer > button {
+    min-height: 44px;
+    flex: auto;
+    white-space: normal;
+  }
+  .business-dialog :is(input, select, textarea) {
+    max-width: 100%;
+    min-width: 0;
+  }
+  @media (pointer: coarse) {
+    :is(.business-dialog, .pos-dialog, .partner-content, .customer-sheet)
+      :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
+      font-size: 16px;
+    }
+  }
+}
+
+@media (width<40rem) and (height<640px) {
+  .business-dialog > header p {
+    display: none;
+  }
+  .business-dialog > header {
+    padding-block: 6px;
+  }
+  .pos-dialog .sticky {
+    position: static;
+  }
+}

@@ -135,10 +135,12 @@ export default function LoyaltySummary({ tab, data }: { tab: LoyaltyTab; data: L
           className="min-w-0 space-y-2 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm sm:p-5"
         >
           <div className="flex items-start justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-500">
+            <span className="break-words min-w-0 text-xs font-semibold text-slate-500">
               <LocalizedText value={label} />
             </span>
-            <span className={`flex size-8 shrink-0 items-center justify-center rounded-xl ${tones[tone]}`}>
+            <span
+              className={`hidden sm:flex size-8 shrink-0 items-center justify-center rounded-xl ${tones[tone]}`}
+            >
               <Icon size={16} />
             </span>
           </div>

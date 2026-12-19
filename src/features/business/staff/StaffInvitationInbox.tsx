@@ -162,7 +162,7 @@ export default function StaffInvitationInbox({
         }}
         aria-label={`${translateUi("ui.notifications")}${unreadCount ? `, ${unreadCount} ${translateUi("ui.new")}` : ""}`}
         aria-expanded={open}
-        className="relative flex size-9 cursor-pointer items-center justify-center rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200"
+        className="relative flex size-11 sm:size-9 cursor-pointer items-center justify-center rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200"
       >
         <Bell size={18} />
         {unreadCount > 0 && (

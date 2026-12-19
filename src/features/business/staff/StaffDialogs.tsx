@@ -3,7 +3,7 @@ import { Camera, LockKeyhole, MessageSquare, Star } from "lucide-react";
 import AzPhoneInput from "../components/AzPhoneInput";
 import { businessControlClass, businessLabelClass } from "../components/BusinessField";
 import BusinessFormDialog from "../components/BusinessFormDialog";
-import { BusinessTabButton, BusinessTabRail } from "../components/BusinessTabs";
+import { FormSections } from "../components/BusinessTabs";
 import type { ServiceData } from "../services/services";
 import { defaultSchedule, weekdays, type StaffMember, type StaffRole, type StaffSalaryScheme } from "./staff";
 import StaffServicesPane from "./StaffServicesPane";
@@ -185,32 +185,28 @@ export function StaffFormDialog({
       onClose={onClose}
     >
       <form onSubmit={submit} className="flex min-h-0 flex-col gap-4 text-xs">
-        <div className="-mx-1 overflow-x-auto px-1 pb-1" aria-label={translateUi("ui.masterFormSections")}>
-          <BusinessTabRail>
-            {(
-              [
-                { id: "info", name: "Şəxsi məlumatlar" },
-                { id: "online", name: "Onlayn qəbul", count: initial?.reviewsCount || reviews.length },
-                { id: "services", name: "Xidmətlər", count: serviceIds.length },
-                { id: "schedule", name: "İş qrafiki" },
-                { id: "pay", name: "Əməkhaqqı" },
-                { id: "permissions", name: "İcazələr" },
-              ] as { id: FormTab; name: string; count?: number }[]
-            ).map((item) => (
-              <BusinessTabButton
-                key={item.id}
-                active={tab === item.id}
-                count={item.count || undefined}
-                onClick={() => {
-                  setTab(item.id);
-                  setError("");
-                }}
-              >
-                {item.name}
-              </BusinessTabButton>
-            ))}
-          </BusinessTabRail>
-        </div>
+        <FormSections
+          label="ui.masterFormSections"
+          value={tab}
+          items={
+            [
+              { id: "info", label: "Şəxsi məlumatlar" },
+              {
+                id: "online",
+                label: "Onlayn qəbul",
+                count: initial?.reviewsCount || reviews.length || undefined,
+              },
+              { id: "services", label: "Xidmətlər", count: serviceIds.length || undefined },
+              { id: "schedule", label: "İş qrafiki" },
+              { id: "pay", label: "Əməkhaqqı" },
+              { id: "permissions", label: "İcazələr" },
+            ] as const
+          }
+          onChange={(id) => {
+            setTab(id);
+            setError("");
+          }}
+        />
         <div className="min-h-0 max-h-[52vh] space-y-4 overflow-y-auto pr-1 sm:max-h-[56vh]">
           <section className={tab === "info" ? "space-y-4" : "hidden"}>
             {initial?.status === "dismissed" && (

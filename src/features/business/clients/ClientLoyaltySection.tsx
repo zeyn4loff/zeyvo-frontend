@@ -95,7 +95,7 @@ export default function ClientLoyaltySection({
               </button>
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          <div className="grid gap-2 sm:grid-cols-3 sm:gap-3">
             {[
               ["Keşbek dərəcəsi", `+${tier.cashback}%`, "text-brand-primary"],
               ["Fərdi endirim", `${client.discountPercent}%`, "text-white"],
@@ -103,9 +103,9 @@ export default function ClientLoyaltySection({
             ].map(([title, value, color]) => (
               <div
                 key={title}
-                className="min-w-0 rounded-2xl border border-white/15 bg-white/10 px-2.5 py-2 sm:px-3.5"
+                className="flex items-center justify-between gap-2 sm:block min-w-0 rounded-2xl border border-white/15 bg-white/10 px-2.5 py-2 sm:px-3.5"
               >
-                <p className="text-[10px] text-white/70">
+                <p className="text-xs sm:text-[10px] text-white/70">
                   <LocalizedText value={title} />
                 </p>
                 <strong className={`mt-0.5 block break-words tabular-nums text-sm sm:text-lg ${color}`}>
@@ -170,7 +170,9 @@ export default function ClientLoyaltySection({
                     index + 1
                   )}
                 </span>
-                <strong className="block truncate text-[10px] sm:text-xs">{translateUi(item.name)}</strong>
+                <strong className="block [overflow-wrap:anywhere] text-[10px] sm:text-xs">
+                  {translateUi(item.name)}
+                </strong>
                 <span className="block text-[11px] font-bold text-amber-700">+{item.cashback}%</span>
                 <span className="text-[10px] text-slate-400">
                   {item.min} {currencySign}

@@ -23,6 +23,7 @@ export default function CatalogIntro({
 }: Props) {
   const translateUi = useCustomerText();
   const { language, t } = useTranslations();
+  const russianCount = new Intl.PluralRules("ru").select(resultCount);
   return (
     <section className="min-w-0">
       <SectionHeader
@@ -33,7 +34,7 @@ export default function CatalogIntro({
               ? `${title} məkanları`
               : title
         }
-        subtitle={`${resultCount} ${language === "az" ? "nəticə" : language === "ru" ? "результатов" : language === "tr" ? "sonuç" : "results"}`}
+        subtitle={`${resultCount} ${language === "az" ? "nəticə" : language === "ru" ? (russianCount === "one" ? "результат" : russianCount === "few" ? "результата" : "результатов") : language === "tr" ? "sonuç" : "results"}`}
         description={t("onlineRequest")}
       />
       {category && (

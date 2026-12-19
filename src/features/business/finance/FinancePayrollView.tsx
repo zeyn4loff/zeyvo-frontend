@@ -1,3 +1,4 @@
+import ResponsiveTable from "../components/ResponsiveTable";
 import { useFormatMoney } from "./businessCurrency";
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { Plus, Search, Trash2, TrendingUp, Wallet, Clock3, CircleCheck } from "lucide-react";
@@ -130,7 +131,7 @@ export function FinancePayrollView({
       </div>
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
         <div className="max-w-full overflow-x-auto">
-          <table className="w-full min-w-[1100px] border-collapse text-left text-xs">
+          <ResponsiveTable className="w-full min-w-[1100px] border-collapse text-left text-xs">
             <thead className="border-b border-slate-200 bg-slate-50 text-[11px] text-slate-500">
               <tr>
                 {[
@@ -226,7 +227,7 @@ export function FinancePayrollView({
                 </tr>
               )}
             </tbody>
-          </table>
+          </ResponsiveTable>
         </div>
         <BusinessPagination
           totalItems={accruals.length}

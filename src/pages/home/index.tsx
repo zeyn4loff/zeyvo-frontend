@@ -1,3 +1,5 @@
+import EmptyState from "@/components/common/EmptyState";
+import { useCustomerText } from "@/features/locale/customerText";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 import CategoryTabMenu from "@/features/marketplace/components/CategoryTabMenu";
@@ -19,13 +21,15 @@ export default function Home() {
   useMarketplaceRevision();
   const [searchParams, setSearchParams] = useSearchParams();
   const query = (searchParams.get("q") || "").trim().toLocaleLowerCase("az");
+  const ct = useCustomerText();
   const category = categories.find((item) => item.id === selectedCategoryId) || categories[0];
 
+  if (!category) return <EmptyState className="mx-4 my-8" title={ct("ui.noResultsFound")} />;
   const visibleSalons = (() => {
     const filtered = getPublicSalons().filter(
       (salon) =>
         (salon.city || "Bakı") === city &&
-        salon.topCategory === selectedCategoryId &&
+        salon.topCategory === category.id &&
         (!selectedSubcategoryId || salon.category === selectedSubcategoryId) &&
         (!query ||
           [salon.name, salon.tag, salon.location, ...salon.services.map((service) => service.name)].some(
@@ -44,7 +48,7 @@ export default function Home() {
   return (
     <div className="container mx-auto my-5 px-4 sm:my-12">
       <CategoryTabMenu
-        activeId={selectedCategoryId}
+        activeId={category.id}
         onSelect={(id) => {
           setSelectedCategoryId(id);
           setSelectedSubcategoryId(null);

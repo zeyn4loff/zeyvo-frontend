@@ -1,3 +1,4 @@
+import ResponsiveTable from "../components/ResponsiveTable";
 import { useCurrencySymbol } from "../finance/businessCurrency";
 import { BookOpen, Pencil, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -109,7 +110,7 @@ export default function LoyaltyTable({ tab, entries, onEdit, onDelete, onCreate 
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm">
       <div className="max-w-full overflow-x-auto">
-        <table className="w-full min-w-[960px] text-left text-xs text-slate-600">
+        <ResponsiveTable className="w-full min-w-[960px] text-left text-xs text-slate-600">
           <thead className="border-b border-slate-100 bg-slate-50 font-semibold text-slate-500">
             <tr>
               {headers.map((h) => (
@@ -297,7 +298,7 @@ export default function LoyaltyTable({ tab, entries, onEdit, onDelete, onCreate 
               </tr>
             ))}
           </tbody>
-        </table>
+        </ResponsiveTable>
       </div>
     </div>
   );

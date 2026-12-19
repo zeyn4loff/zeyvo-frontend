@@ -65,17 +65,17 @@ export default function ServiceMetrics({
         const content = (
           <>
             <div className="mb-2 flex items-center justify-between gap-1">
-              <span className="text-xs font-semibold text-slate-500">
+              <span className="break-words min-w-0 text-xs font-semibold text-slate-500">
                 <LocalizedText value={metric.title} />
               </span>
               <span
-                className={`flex size-8 shrink-0 items-center justify-center rounded-xl ${metric.iconClass}`}
+                className={`hidden sm:flex size-8 shrink-0 items-center justify-center rounded-xl ${metric.iconClass}`}
               >
                 <metric.icon size={16} />
               </span>
             </div>
             <div className={`${metric.valueClass} font-bold text-slate-900`}>{metric.value}</div>
-            <p className="mt-1 truncate text-[11px] font-semibold text-slate-400">
+            <p className="mt-1 sm:truncate text-[11px] font-semibold text-slate-400">
               <LocalizedText value={metric.detail} />
             </p>
           </>

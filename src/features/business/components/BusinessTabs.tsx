@@ -13,7 +13,7 @@ export function BusinessTabNav({
 }) {
   const t = useCustomerText();
   return (
-    <nav aria-label={t(label)} className="-mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+    <nav aria-label={t(label)} className="min-w-0 pb-2 sm:overflow-x-auto">
       <BusinessTabRail centered={centered}>{children}</BusinessTabRail>
     </nav>
   );
@@ -21,7 +21,9 @@ export function BusinessTabNav({
 
 export function BusinessTabRail({ children, centered = false }: { children: ReactNode; centered?: boolean }) {
   return (
-    <div className={`flex w-max gap-1 rounded-2xl bg-slate-100 p-1 ${centered ? "mx-auto" : ""}`}>
+    <div
+      className={`business-tabs flex w-max gap-1 rounded-2xl bg-slate-100 p-1 ${centered ? "mx-auto" : ""}`}
+    >
       {children}
     </div>
   );
@@ -55,5 +57,56 @@ export function BusinessTabButton({
         </span>
       )}
     </button>
+  );
+}
+
+export function FormSections<T extends string>({
+  label,
+  items,
+  value,
+  onChange,
+  centered = false,
+}: {
+  label: string;
+  items: readonly { id: T; label: string; count?: number; hideOnWide?: boolean }[];
+  value: T;
+  onChange: (id: T) => void;
+  centered?: boolean;
+}) {
+  const t = useCustomerText();
+  return (
+    <nav aria-label={t(label)} className="min-w-0 shrink-0 overflow-x-auto pb-1">
+      <select
+        aria-label={t(label)}
+        className="block w-full min-h-11 rounded-xl bg-slate-100 px-3 text-sm font-semibold sm:hidden"
+        value={value}
+        onChange={(event) => {
+          const item = items.find((i) => i.id === event.target.value);
+          if (item) onChange(item.id);
+        }}
+      >
+        {items.map((item) => (
+          <option key={item.id} value={item.id}>
+            {t(item.label)}
+            {item.count !== undefined ? " (" + item.count + ")" : ""}
+          </option>
+        ))}
+      </select>
+      <div className="hidden sm:block">
+        <BusinessTabRail centered={centered}>
+          {items.map((item) => (
+            <span key={item.id} className={item.hideOnWide ? "contents min-[900px]:hidden" : "contents"}>
+              <BusinessTabButton
+                active={value === item.id}
+                count={item.count}
+                onClick={() => onChange(item.id)}
+              >
+                {item.label}
+              </BusinessTabButton>
+            </span>
+          ))}
+        </BusinessTabRail>
+      </div>
+    </nav>
   );
 }

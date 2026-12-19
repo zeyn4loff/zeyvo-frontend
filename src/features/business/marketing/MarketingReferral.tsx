@@ -1,3 +1,4 @@
+import ResponsiveTable from "../components/ResponsiveTable";
 import { useState } from "react";
 import { CircleCheck, CircleDollarSign, Pencil, Search, TrendingUp, UsersRound } from "lucide-react";
 import MarketingMetrics, { type MarketingMetric } from "./MarketingMetrics";
@@ -155,7 +156,7 @@ export default function MarketingReferral({
           </label>
         </div>
         <div className="max-w-full overflow-x-auto">
-          <table className="w-full min-w-[750px] text-left text-xs text-slate-600">
+          <ResponsiveTable className="w-full min-w-[750px] text-left text-xs text-slate-600">
             <thead className="bg-slate-50 font-semibold text-slate-500">
               <tr>
                 <th className="whitespace-nowrap px-4 py-3 sm:px-5">
@@ -212,7 +213,7 @@ export default function MarketingReferral({
                 </tr>
               )}
             </tbody>
-          </table>
+          </ResponsiveTable>
         </div>
         <BusinessPagination
           totalItems={shown.length}

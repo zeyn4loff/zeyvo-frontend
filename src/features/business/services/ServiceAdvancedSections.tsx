@@ -429,7 +429,7 @@ export function ServiceOnlineEditor({
               type="button"
               aria-pressed={(value.depositType ?? "none") === type}
               onClick={() => onChange({ ...value, depositType: type })}
-              className={`h-9 min-w-0 rounded-xl border px-1 text-[11px] sm:text-xs ${(value.depositType ?? "none") === type ? "border-slate-900 bg-white font-bold text-slate-900 shadow-xs" : "border-slate-200 font-medium text-slate-600"}`}
+              className={`min-h-11 sm:min-h-9 min-w-0 [overflow-wrap:anywhere] rounded-xl border px-1 text-[11px] sm:text-xs ${(value.depositType ?? "none") === type ? "border-slate-900 bg-white font-bold text-slate-900 shadow-xs" : "border-slate-200 font-medium text-slate-600"}`}
             >
               {type === "fixed" ? (
                 <>

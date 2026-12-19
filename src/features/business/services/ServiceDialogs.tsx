@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import BusinessFormDialog from "../components/BusinessFormDialog";
 const field = businessControlClass;
 import CategoryIconPicker, { type CategoryIcon } from "../components/CategoryIconPicker";
-import { BusinessTabButton, BusinessTabRail } from "../components/BusinessTabs";
+import { FormSections } from "../components/BusinessTabs";
 import type { Resource, ResourceCategory } from "../resources/resources";
 import type { Product, TechCard } from "../products/products";
 import type { StaffMember } from "../staff/staff";
@@ -346,25 +346,23 @@ export function ServiceDialog({
       scrollContent
     >
       <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <nav aria-label={translateUi("ui.serviceForm")} className="mt-3 mb-1 shrink-0 overflow-x-auto">
-          <BusinessTabRail centered>
-            {(
-              [
-                { id: "general", label: "Əsas məlumat" },
-                { id: "online", label: "Onlayn qəbul" },
-                ...(staffAvailable ? [{ id: "team", label: "Ustalar" } as const] : []),
-                { id: "resources", label: "Resurslar" },
-                { id: "materials", label: "Materiallar" },
-                { id: "translations", label: "Dillər" },
-                { id: "notifications", label: "Bildirişlər" },
-              ] as const
-            ).map((item) => (
-              <BusinessTabButton key={item.id} active={tab === item.id} onClick={() => setTab(item.id)}>
-                <LocalizedText value={item.label} />
-              </BusinessTabButton>
-            ))}
-          </BusinessTabRail>
-        </nav>
+        <FormSections
+          label="ui.serviceForm"
+          value={tab}
+          items={
+            [
+              { id: "general", label: "Əsas məlumat" },
+              { id: "online", label: "Onlayn qəbul" },
+              ...(staffAvailable ? [{ id: "team", label: "Ustalar" } as const] : []),
+              { id: "resources", label: "Resurslar" },
+              { id: "materials", label: "Materiallar" },
+              { id: "translations", label: "Dillər" },
+              { id: "notifications", label: "Bildirişlər" },
+            ] as const
+          }
+          centered
+          onChange={(id) => setTab(id)}
+        />
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1 pt-3">
           <div className={tab === "general" ? "" : "hidden"}>
             <ServiceGeneralFields

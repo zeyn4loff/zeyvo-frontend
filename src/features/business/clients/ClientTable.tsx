@@ -1,3 +1,4 @@
+import ResponsiveTable from "../components/ResponsiveTable";
 import { useCurrencySymbol } from "../finance/businessCurrency";
 import { Pencil, Trash2 } from "lucide-react";
 import {
@@ -30,7 +31,7 @@ export default function ClientTable({ clients, onOpen, onDelete }: Props) {
   const translateUi = useCustomerText();
   return (
     <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <table className="w-full min-w-[860px] border-collapse text-left text-xs font-semibold">
+      <ResponsiveTable className="w-full min-w-[860px] border-collapse text-left text-xs font-semibold">
         <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
           <tr>
             {[
@@ -147,7 +148,7 @@ export default function ClientTable({ clients, onOpen, onDelete }: Props) {
             </tr>
           ))}
         </tbody>
-      </table>
+      </ResponsiveTable>
     </div>
   );
 }

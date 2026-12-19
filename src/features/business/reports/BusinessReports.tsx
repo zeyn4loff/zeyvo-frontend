@@ -147,9 +147,9 @@ export default function BusinessReports({ session }: { session: BusinessSession 
 
   const current = result?.key === key ? result : undefined;
   const report = current && "report" in current ? current.report : undefined;
-  const dateFormat = new Intl.DateTimeFormat(language, {
+  const dateFormat = new Intl.DateTimeFormat(language === "az" ? "en-GB" : language, {
     day: "numeric",
-    month: "short",
+    month: language === "az" ? "2-digit" : "short",
     year: "numeric",
     timeZone: "UTC",
   });
@@ -166,7 +166,7 @@ export default function BusinessReports({ session }: { session: BusinessSession 
       <section aria-label={t("ui.reportingPeriod")} className="space-y-3 border-b border-slate-100 pb-3">
         <div className="flex flex-wrap items-center gap-2 sm:justify-between">
           <div
-            className="min-w-0 max-w-full overflow-x-auto"
+            className="min-w-0 max-w-full overflow-x-auto max-sm:w-full"
             role="group"
             aria-label={t("ui.reportingPeriod")}
           >

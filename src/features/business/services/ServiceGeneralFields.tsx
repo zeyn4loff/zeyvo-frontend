@@ -41,7 +41,7 @@ function Options<T extends string>({
   return (
     <div
       role="group"
-      className={`grid gap-2 ${columns === 4 ? "grid-cols-4" : columns === 3 ? "grid-cols-3" : "grid-cols-2"}`}
+      className={`grid gap-2 ${columns === 4 ? "grid-cols-2 sm:grid-cols-4" : columns === 3 ? "grid-cols-3" : "grid-cols-2"}`}
     >
       {options.map((option) => (
         <button
@@ -49,7 +49,7 @@ function Options<T extends string>({
           key={option.value}
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
-          className={`flex min-h-9 cursor-pointer items-center justify-center gap-1 rounded-xl border px-1 py-2 text-[11px] transition active:scale-[.98] sm:gap-1.5 sm:px-2 sm:text-xs ${value === option.value ? "border-slate-900 bg-white font-bold text-slate-900 shadow-xs" : "border-slate-200 bg-transparent font-medium text-slate-600 hover:bg-white"}`}
+          className={`flex min-h-11 sm:min-h-9 min-w-0 flex-wrap [overflow-wrap:anywhere] cursor-pointer items-center justify-center gap-1 rounded-xl border px-1 py-2 text-[11px] transition active:scale-[.98] sm:gap-1.5 sm:px-2 sm:text-xs ${value === option.value ? "border-slate-900 bg-white font-bold text-slate-900 shadow-xs" : "border-slate-200 bg-transparent font-medium text-slate-600 hover:bg-white"}`}
         >
           {option.icon}
           <LocalizedText value={option.label} />

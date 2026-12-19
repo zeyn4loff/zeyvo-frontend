@@ -80,16 +80,18 @@ export default function BusinessPosDialog({
         <DialogPrimitive.Backdrop className="fixed inset-0 z-[80] bg-slate-950/65 backdrop-blur-sm" />
         <DialogPrimitive.Popup
           aria-label={translateUi("ui.posSale")}
-          className="fixed inset-x-0 bottom-0 z-[81] flex h-[min(94dvh,940px)] w-full max-w-6xl flex-col overflow-hidden rounded-t-[24px] bg-[#f6f7f9] shadow-2xl outline-none sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:h-[min(92dvh,940px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[28px]"
+          className="pos-dialog fixed inset-x-0 bottom-0 z-[81] flex h-[min(94dvh,940px)] w-full max-w-6xl flex-col overflow-hidden rounded-t-[24px] bg-[#f6f7f9] shadow-2xl outline-none sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:left-1/2 sm:h-[min(92dvh,940px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[28px]"
         >
-          <header className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 bg-white px-4 py-4 sm:px-6">
+          <header className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 bg-white px-4 py-2 sm:py-4 sm:px-6">
             <div>
-              <DialogPrimitive.Title className="text-xl font-black sm:text-2xl">
+              <DialogPrimitive.Title className="text-base leading-tight font-bold sm:text-2xl">
                 <LocalizedText value={"ui.pointOfSalePos"} />
               </DialogPrimitive.Title>
               <p className="mt-1 text-xs text-slate-500 sm:text-sm">
                 {activeContext?.branchName ?? translateUi("ui.branchNotSelected")}{" "}
-                <LocalizedText value={"ui.productSalesAndReceipt"} />
+                <span className="hidden sm:inline">
+                  <LocalizedText value={"ui.productSalesAndReceipt"} />
+                </span>
               </p>
             </div>
             <ModalCloseButton onClick={onClose} />
@@ -100,7 +102,7 @@ export default function BusinessPosDialog({
             </div>
           ) : (
             <>
-              <p className="shrink-0 bg-slate-100 px-4 py-2 text-xs text-slate-600 sm:px-6">
+              <p className="hidden sm:block shrink-0 bg-slate-100 px-4 py-2 text-xs text-slate-600 sm:px-6">
                 <LocalizedText value={"ui.theSalesReceiptStockBalanceAndPayment"} />
               </p>
               <div
@@ -175,7 +177,7 @@ export default function BusinessPosDialog({
                                     type="button"
                                     aria-label={`${product.name} ${translateUi("ui.decrease")}`}
                                     onClick={() => changeQuantity(product.id, -1)}
-                                    className="flex size-8 cursor-pointer items-center justify-center rounded-lg bg-slate-100"
+                                    className="flex size-11 sm:size-8 cursor-pointer items-center justify-center rounded-lg bg-slate-100"
                                   >
                                     <Minus size={15} />
                                   </button>
@@ -185,7 +187,7 @@ export default function BusinessPosDialog({
                                     aria-label={`${product.name} ${translateUi("ui.increase")}`}
                                     onClick={() => changeQuantity(product.id, 1)}
                                     disabled={item.quantity >= product.quantity}
-                                    className="flex size-8 cursor-pointer items-center justify-center rounded-lg bg-slate-100 disabled:opacity-40"
+                                    className="flex size-11 sm:size-8 cursor-pointer items-center justify-center rounded-lg bg-slate-100 disabled:opacity-40"
                                   >
                                     <Plus size={15} />
                                   </button>
@@ -359,7 +361,7 @@ export default function BusinessPosDialog({
                       </p>
                     )}
                   </div>
-                  <div className="sticky bottom-0 border-t border-slate-200 bg-white p-4 shadow-[0_-8px_24px_rgba(0,0,0,.06)] sm:p-6">
+                  <div className="sticky bottom-0 border-t max-sm:pb-[max(12px,env(safe-area-inset-bottom))] border-slate-200 bg-white p-4 shadow-[0_-8px_24px_rgba(0,0,0,.06)] sm:p-6">
                     <div className="mb-1 flex justify-between text-sm">
                       <span>
                         <LocalizedText value={"ui.subtotal2"} />

@@ -73,7 +73,7 @@ export default function BusinessShell({
           openPos: () => setPosOpen(true),
         }}
       >
-        <div className="flex h-dvh w-full overflow-hidden bg-[#101114] p-2 text-[#101114] sm:p-3 lg:p-3.5">
+        <div className="flex h-dvh w-full overflow-hidden bg-[#101114] p-0 text-[#101114] sm:p-3 lg:p-3.5">
           {menuOpen && (
             <button
               type="button"
@@ -149,11 +149,11 @@ export default function BusinessShell({
               onLogout={logout}
             />
           </aside>
-          <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[28px] bg-white sm:rounded-[32px]">
+          <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-white sm:rounded-[32px]">
             <header className="shrink-0 border-b border-slate-100 bg-white">
               <div
                 className={
-                  "mx-auto flex min-h-16 max-w-7xl flex-col gap-3 px-4 py-3.5 sm:px-7 sm:py-4 sm:flex-row sm:items-center sm:justify-between"
+                  "mx-auto grid min-h-15 max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-2 sm:flex sm:gap-3 sm:px-7 sm:py-4 sm:flex-row sm:items-center sm:justify-between"
                 }
               >
                 <div className="flex min-w-0 items-center gap-3 sm:gap-4">
@@ -161,12 +161,12 @@ export default function BusinessShell({
                     type="button"
                     onClick={() => setMenuOpen(true)}
                     aria-label={businessShellLabel("openMenu", language)}
-                    className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-slate-100 lg:hidden"
+                    className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-slate-100 lg:hidden"
                   >
-                    <Menu size={16} />
+                    <Menu size={19} />
                   </button>
                   <div className="min-w-0">
-                    <h1 className="business-header-title truncate text-lg font-bold tracking-tight sm:text-xl">
+                    <h1 className="business-header-title break-words sm:truncate text-lg font-bold tracking-tight sm:text-xl">
                       <span ref={setHeaderTitle} className="business-header-title-override" />
                       <span className="business-header-title-default">
                         {section === "marketing" && access?.role === "staff"
@@ -174,13 +174,13 @@ export default function BusinessShell({
                           : businessNavigationLabel(section, language)}
                       </span>
                     </h1>
-                    <div ref={setHeaderSubtitle} className="text-xs text-slate-400" />
+                    <div ref={setHeaderSubtitle} className="text-xs text-slate-500" />
                   </div>
                 </div>
-                <div className="flex min-w-0 items-center gap-2">
+                <div className="contents sm:flex sm:min-w-0 sm:items-center sm:gap-2">
                   <div
                     ref={setHeaderActions}
-                    className="flex w-full flex-wrap gap-2 empty:hidden sm:w-auto sm:justify-end"
+                    className="partner-actions col-span-full row-start-2 flex w-full min-w-0 flex-wrap gap-2 empty:hidden sm:w-auto sm:justify-end"
                   />
                   <StaffInvitationInbox
                     email={session.email}
@@ -190,7 +190,7 @@ export default function BusinessShell({
                 </div>
               </div>
             </header>
-            <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            <div className="partner-content relative min-h-0 flex-1 overflow-y-auto overscroll-contain">
               {businessesLoading ? (
                 <PageLoadingIndicator />
               ) : !hasBusinessContext && section !== "business" && section !== "profile" ? (

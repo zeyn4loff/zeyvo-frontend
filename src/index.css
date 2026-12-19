@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "./features/business/mobile.css";
 
 .business-header-title:has(.business-header-title-override:not(:empty)) .business-header-title-default {
   display: none;

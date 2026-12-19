@@ -24,7 +24,6 @@ import {
 import { useClients } from "../clients/useClients";
 import { useFinance } from "../finance/useFinance";
 import { useCustomerText } from "@/features/locale/customerText";
-import LocalizedText from "@/features/locale/LocalizedText";
 
 export default function BusinessCalendar({ session }: { session: BusinessSession }) {
   const t = useCustomerText();
@@ -69,35 +68,36 @@ export default function BusinessCalendar({ session }: { session: BusinessSession
   const visibleMasters = master === "all" ? masters : [master];
   const pendingCount = scopedBookings.filter((booking) => booking.status === "Gözlənilir").length;
   const filtered = scopedBookings.filter(
-    (booking) =>
-      (master === "all" || (booking.staffId ?? booking.masterName) === master) &&
-      (!search ||
-        `${booking.clientName} ${booking.service} ${booking.phone}`
-          .toLocaleLowerCase("az-AZ")
-          .includes(search.toLocaleLowerCase("az-AZ"))),
+    (booking) => master === "all" || (booking.staffId ?? booking.masterName) === master,
   );
   const daily = filtered
     .filter((booking) => booking.date === date)
     .sort((a, b) => a.time.localeCompare(b.time));
 
   function openNewBooking() {
+    const targetDate = view === "pending" ? localDate() : date;
     const candidates = Array.from({ length: 56 }, (_, index) => {
       const minutes = 8 * 60 + index * 15;
       return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
     });
     const now = new Date();
-    const earliest = date === localDate() ? now.getHours() * 60 + now.getMinutes() : 0;
+    const earliest = targetDate === localDate() ? now.getHours() * 60 + now.getMinutes() : 0;
     const available = candidates
       .filter((time) => {
         const [hours, minutes] = time.split(":").map(Number);
         return hours * 60 + minutes >= earliest;
       })
-      .flatMap((time) => (master === "all" ? activeMasters : [master]).map((staffId) => ({ time, staffId })))
+      .flatMap((time) =>
+        (view === "pending" || master === "all" ? activeMasters : [master]).map((staffId) => ({
+          time,
+          staffId,
+        })),
+      )
       .find(
         ({ time, staffId }) =>
           !scopedBookings.some((booking) => {
             if (
-              booking.date !== date ||
+              booking.date !== targetDate ||
               (booking.staffId ?? booking.masterName) !== staffId ||
               booking.status === "Ləğv edildi"
             )
@@ -112,7 +112,7 @@ export default function BusinessCalendar({ session }: { session: BusinessSession
             );
           }),
       );
-    setEditing({ date, time: available?.time ?? "10:00", staffId: available?.staffId });
+    setEditing({ date: targetDate, time: available?.time ?? "10:00", staffId: available?.staffId });
   }
 
   function editBooking(booking: Booking) {
@@ -226,22 +226,22 @@ export default function BusinessCalendar({ session }: { session: BusinessSession
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-5 sm:px-7 sm:py-7">
-      <section className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-4 xl:flex-row xl:items-center xl:justify-between">
-        <div className="flex min-w-0 items-center gap-2">
+    <div className="mx-auto w-full max-w-7xl space-y-4 px-3 py-3 sm:space-y-6 sm:px-7 sm:py-7">
+      <section className="flex flex-col gap-2 sm:gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className={`min-w-0 items-center gap-2 ${view === "pending" ? "hidden" : "flex"}`}>
           <div className="flex shrink-0 items-center rounded-xl bg-slate-100 p-0.5 sm:p-1">
             <button
               type="button"
               onClick={() => setDate(addDays(date, view === "weekly" ? -7 : -1))}
               aria-label={t("ui.previousDate")}
-              className="flex size-8 cursor-pointer items-center justify-center rounded-lg hover:bg-white sm:size-9"
+              className="flex size-10 cursor-pointer items-center justify-center rounded-lg hover:bg-white sm:size-9"
             >
               <ChevronLeft size={18} />
             </button>
             <button
               type="button"
               onClick={() => setDate(localDate())}
-              className="min-h-8 cursor-pointer rounded-lg px-1.5 text-[11px] font-semibold hover:bg-white sm:min-h-9 sm:px-3 sm:text-xs"
+              className="min-h-10 cursor-pointer rounded-lg px-1.5 text-[11px] font-semibold hover:bg-white sm:min-h-9 sm:px-3 sm:text-xs"
             >
               {t("ui.today2")}
             </button>
@@ -249,7 +249,7 @@ export default function BusinessCalendar({ session }: { session: BusinessSession
               type="button"
               onClick={() => setDate(addDays(date, view === "weekly" ? 7 : 1))}
               aria-label={t("ui.nextDate")}
-              className="flex size-8 cursor-pointer items-center justify-center rounded-lg hover:bg-white sm:size-9"
+              className="flex size-10 cursor-pointer items-center justify-center rounded-lg hover:bg-white sm:size-9"
             >
               <ChevronRight size={18} />
             </button>
@@ -258,8 +258,8 @@ export default function BusinessCalendar({ session }: { session: BusinessSession
             <BusinessDatePicker label={t("ui.chooseADate")} value={date} onChange={setDate} />
           </div>
         </div>
-        <div className="flex min-w-0 flex-wrap items-center gap-2 xl:justify-end">
-          <div className="max-w-full overflow-x-auto">
+        <div className="grid min-w-0 flex-1 grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap xl:justify-end">
+          <div className="calendar-views col-span-full min-w-0 max-w-full max-lg:w-full">
             <BusinessTabRail>
               {(
                 [
@@ -276,16 +276,23 @@ export default function BusinessCalendar({ session }: { session: BusinessSession
                   active={view === item.value}
                   onClick={() => setView(item.value)}
                 >
-                  <LocalizedText value={item.label} />
+                  <span className="hidden sm:inline">{item.label}</span>
+                  <span className="sm:hidden">
+                    {t("calendar." + item.value)}
+                    {item.value === "pending" && pendingCount > 0 ? " (" + pendingCount + ")" : ""}
+                  </span>
                 </BusinessTabButton>
               ))}
             </BusinessTabRail>
           </div>
-          <MasterFilter labels={labels} masters={masters} value={master} onChange={setMaster} />
+          {view !== "pending" && (
+            <MasterFilter labels={labels} masters={masters} value={master} onChange={setMaster} />
+          )}
           <button
             type="button"
             onClick={openNewBooking}
-            className="flex min-h-10 w-full cursor-pointer items-center justify-center gap-1 rounded-xl bg-brand-primary px-4 text-xs font-bold sm:ml-auto sm:w-auto"
+            data-wide={view === "pending"}
+            className="calendar-create flex min-h-11 w-full cursor-pointer items-center justify-center gap-1 rounded-xl bg-brand-primary px-2 text-sm font-bold sm:ml-auto sm:w-auto sm:px-4 sm:text-xs"
           >
             <Plus size={16} />
             {t("ui.newBooking")}
@@ -332,7 +339,7 @@ export default function BusinessCalendar({ session }: { session: BusinessSession
           )}
           {view === "pending" && (
             <PendingView
-              bookings={filtered}
+              bookings={scopedBookings}
               search={search}
               onSearch={setSearch}
               onEdit={editBooking}

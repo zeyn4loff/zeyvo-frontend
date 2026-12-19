@@ -1,3 +1,4 @@
+import ResponsiveTable from "../components/ResponsiveTable";
 import { useCurrencySymbol } from "../finance/businessCurrency";
 import { CreditCard, DollarSign, Minus, Plus, Star } from "lucide-react";
 import type { Booking } from "../calendar/bookings";
@@ -135,7 +136,7 @@ export default function ClientStatsSection({
           </div>
           {depositEntries.length ? (
             <div className="mt-2 overflow-x-auto">
-              <table className="w-full min-w-[530px] text-left text-xs">
+              <ResponsiveTable className="w-full min-w-[530px] text-left text-xs">
                 <thead className="border-b border-slate-100 text-[11px] text-slate-400">
                   <tr>
                     <th className="py-2">
@@ -171,7 +172,7 @@ export default function ClientStatsSection({
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </ResponsiveTable>
             </div>
           ) : (
             <p className="mt-2 rounded-xl border border-slate-100 bg-slate-50/50 px-3 py-5 text-center text-slate-400">

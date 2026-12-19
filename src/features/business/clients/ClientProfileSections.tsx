@@ -1,3 +1,4 @@
+import ResponsiveTable from "../components/ResponsiveTable";
 import { partnerPath } from "@/features/business/partnerPath";
 import { useCurrencySymbol } from "../finance/businessCurrency";
 import EmptyState from "../../../components/common/EmptyState";
@@ -152,7 +153,7 @@ export function ClientHistorySection({
       )}
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[550px] text-left text-xs">
+          <ResponsiveTable className="w-full min-w-[550px] text-left text-xs">
             <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
               <tr>
                 {["Tarix", "Xidmət", "Mütəxəssis", "Məbləğ", "Status", "Fəaliyyət"].map((heading) => (
@@ -198,7 +199,7 @@ export function ClientHistorySection({
                 </tr>
               )}
             </tbody>
-          </table>
+          </ResponsiveTable>
         </div>
       </div>
       {!!matchedBookings.length && (

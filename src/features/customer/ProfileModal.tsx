@@ -165,7 +165,7 @@ export default function ProfileModal() {
             <div
               role="tablist"
               aria-label={ct("ui.profileSections")}
-              className="mx-auto flex w-max gap-1 rounded-xl bg-slate-100 p-1"
+              className="mx-auto grid grid-cols-3 sm:flex sm:w-max gap-1 rounded-xl bg-slate-100 p-1"
             >
               {tabs.map((item) => (
                 <button
@@ -178,7 +178,7 @@ export default function ProfileModal() {
                     setError("");
                     setNotice("");
                   }}
-                  className={`min-w-max rounded-lg px-3 py-2 text-xs transition ${tab === item.id ? "bg-white font-black text-slate-900 shadow-sm" : "font-bold text-slate-500 hover:text-slate-900"}`}
+                  className={`min-w-0 min-h-11 [overflow-wrap:anywhere] sm:min-w-max rounded-lg px-1 sm:px-3 py-2 text-xs transition ${tab === item.id ? "bg-white font-black text-slate-900 shadow-sm" : "font-bold text-slate-500 hover:text-slate-900"}`}
                 >
                   <LocalizedText value={item.label} />
                 </button>

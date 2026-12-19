@@ -1,3 +1,4 @@
+import ResponsiveTable from "../components/ResponsiveTable";
 import { useCurrencySymbol } from "../finance/businessCurrency";
 import { CalendarDays, Check, Pencil, Star, Trash2, UserMinus, X } from "lucide-react";
 import type { StaffMember } from "./staff";
@@ -35,7 +36,7 @@ export default function StaffTable({
   const currencySign = useCurrencySymbol();
   return (
     <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white shadow-sm">
-      <table className="w-full min-w-[860px] border-collapse text-left text-xs">
+      <ResponsiveTable className="w-full min-w-[860px] border-collapse text-left text-xs">
         <thead className="bg-slate-50 text-slate-600">
           <tr>
             {[
@@ -168,7 +169,7 @@ export default function StaffTable({
             );
           })}
         </tbody>
-      </table>
+      </ResponsiveTable>
     </div>
   );
 }

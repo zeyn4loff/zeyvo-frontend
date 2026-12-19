@@ -3,7 +3,7 @@ import AzPhoneInput from "../components/AzPhoneInput";
 import { useCallback, useState, type FormEvent } from "react";
 import BusinessFormDialog from "../components/BusinessFormDialog";
 import BusinessDatePicker from "../components/BusinessDatePicker";
-import { BusinessTabButton, BusinessTabRail } from "../components/BusinessTabs";
+import { FormSections } from "../components/BusinessTabs";
 import type { Booking } from "../calendar/bookings";
 import type { StaffMember } from "../staff/staff";
 import {
@@ -284,32 +284,26 @@ export default function ClientProfileDialog({
         >
           <div className="min-w-0 min-[900px]:min-h-0 min-[900px]:flex-1 min-[900px]:overflow-y-auto min-[900px]:pr-1">
             {client && (
-              <nav aria-label={translateUi("ui.customerProfile")} className="mt-0 overflow-x-auto">
-                <BusinessTabRail>
-                  {tabs.map((item) => (
-                    <span key={item.id} className={item.id === "notes" ? "min-[900px]:hidden" : ""}>
-                      <BusinessTabButton
-                        active={tab === item.id}
-                        count={
-                          item.id === "history"
-                            ? totalVisits(client)
-                            : item.id === "files"
-                              ? client.files.length
-                              : item.id === "messages"
-                                ? (client.messages ?? []).length
-                                : undefined
-                        }
-                        onClick={() => {
-                          setTab(item.id);
-                          setError("");
-                        }}
-                      >
-                        <LocalizedText value={item.label} />
-                      </BusinessTabButton>
-                    </span>
-                  ))}
-                </BusinessTabRail>
-              </nav>
+              <FormSections
+                label="ui.customerProfile"
+                value={tab}
+                items={tabs.map((item) => ({
+                  ...item,
+                  hideOnWide: item.id === "notes",
+                  count:
+                    item.id === "history"
+                      ? totalVisits(client)
+                      : item.id === "files"
+                        ? client.files.length
+                        : item.id === "messages"
+                          ? (client.messages ?? []).length
+                          : undefined,
+                }))}
+                onChange={(id) => {
+                  setTab(id);
+                  setError("");
+                }}
+              />
             )}
             {client && tab === "info" && (
               <div className="mt-4 flex min-w-0 flex-col gap-3 rounded-2xl border border-black/10 bg-gradient-to-r from-slate-900 via-[#2A2B30] to-[#121316] p-4 text-white shadow-md sm:flex-row sm:items-center">

@@ -76,10 +76,10 @@ export default function StaffTeamView({
           className={`${metricCard} group ${activeFilterCount === 0 && !search ? selectedMetric : idleMetric}`}
         >
           <div className="flex items-start justify-between gap-1">
-            <span className="text-xs font-semibold text-slate-500">
+            <span className="break-words min-w-0 text-xs font-semibold text-slate-500">
               <LocalizedText value={"ui.totalStaff"} />
             </span>
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700 transition group-hover:bg-brand-primary group-hover:text-black">
+            <span className="hidden sm:flex size-7 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700 transition group-hover:bg-brand-primary group-hover:text-black">
               <UsersRound size={16} />
             </span>
           </div>
@@ -103,10 +103,10 @@ export default function StaffTeamView({
           className={`${metricCard} ${filters.shift === "working" ? selectedMetric : idleMetric}`}
         >
           <div className="flex items-start justify-between gap-1">
-            <span className="text-xs font-semibold text-slate-500">
+            <span className="break-words min-w-0 text-xs font-semibold text-slate-500">
               <LocalizedText value={"ui.inTheQueueToday"} />
             </span>
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-xl bg-emerald-50">
+            <span className="hidden sm:flex size-7 shrink-0 items-center justify-center rounded-xl bg-emerald-50">
               <span className="size-2 animate-pulse rounded-full bg-emerald-500" />
             </span>
           </div>
@@ -133,10 +133,10 @@ export default function StaffTeamView({
           className={`${metricCard} ${filters.online === "online" ? selectedMetric : idleMetric}`}
         >
           <div className="flex items-start justify-between gap-1">
-            <span className="text-xs font-semibold text-slate-500">
+            <span className="break-words min-w-0 text-xs font-semibold text-slate-500">
               <LocalizedText value={"ui.inOnlineReception"} />
             </span>
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+            <span className="hidden sm:flex size-7 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
               <Eye size={16} />
             </span>
           </div>
@@ -152,10 +152,10 @@ export default function StaffTeamView({
         </button>
         <div className={`${metricCard} border-slate-200/90`}>
           <div className="flex items-start justify-between gap-1">
-            <span className="text-xs font-semibold text-slate-500">
+            <span className="break-words min-w-0 text-xs font-semibold text-slate-500">
               <LocalizedText value={"ui.averageRating"} />
             </span>
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-500">
+            <span className="hidden sm:flex size-7 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-500">
               <Star size={16} fill="currentColor" />
             </span>
           </div>

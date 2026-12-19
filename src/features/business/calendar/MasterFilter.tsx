@@ -50,7 +50,7 @@ export default function MasterFilter({
           setQuery("");
           setOpen((current) => !current);
         }}
-        className="flex min-h-10 w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 text-left text-xs font-semibold sm:min-w-36"
+        className="flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 text-left text-xs font-semibold sm:min-w-36"
       >
         <span className="truncate">
           {value === "all" ? translateUi("ui.allCraftsmen") : labels.get(value)}
@@ -66,7 +66,7 @@ export default function MasterFilter({
               setOpen(false);
             }
           }}
-          className="absolute right-0 z-30 mt-1 w-max min-w-full max-w-[min(18rem,calc(100vw-2rem))] rounded-xl border border-slate-200 bg-white p-2 shadow-xl"
+          className="absolute left-0 sm:left-auto sm:right-0 z-30 mt-1 w-max min-w-full max-w-[min(18rem,calc(100vw-2rem))] rounded-xl border border-slate-200 bg-white p-2 shadow-xl"
         >
           <label className="flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 px-2">
             <Search size={15} className="shrink-0 text-slate-400" />
