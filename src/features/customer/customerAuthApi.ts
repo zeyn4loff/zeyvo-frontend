@@ -55,7 +55,12 @@ async function csrf(): Promise<string> {
 
 export const customerCsrfToken = csrf;
 
-async function request<T>(path: string, method: "GET" | "POST", body?: Record<string, unknown>): Promise<T> {
+async function request<T>(
+  path: string,
+  method: "GET" | "POST",
+  body?: Record<string, unknown>,
+  retry = true,
+): Promise<T> {
   const response = await fetch(`${base}/${path}`, {
     method,
     credentials: "include",
@@ -66,7 +71,10 @@ async function request<T>(path: string, method: "GET" | "POST", body?: Record<st
     },
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
-  if (response.status === 419) csrfToken = "";
+  if (response.status === 419) {
+    csrfToken = "";
+    if (retry && method === "POST") return request<T>(path, method, body, false);
+  }
   return read<T>(response);
 }
 

@@ -6,7 +6,7 @@ export const BOOKING_CHANGED_EVENT = "zeyvo-booking-realtime";
 
 export interface BookingChangedDetail {
   businessId: string;
-  bookingId: string;
+  bookingId?: string;
   action: string;
   notificationId?: string | null;
 }
@@ -21,6 +21,7 @@ interface RealtimeConfig {
 
 export async function subscribeToBookings(
   businessId: string,
+  onConnection: (connected: boolean) => void,
   onEvent: (event: BookingChangedDetail) => void,
 ): Promise<() => void> {
   const response = await fetch("/api/v1/realtime/config", {
@@ -40,7 +41,7 @@ export async function subscribeToBookings(
     wssPort: Number(config.port),
     forceTLS: config.scheme === "https",
     enabledTransports: ["ws", "wss"],
-    client: Pusher,
+    Pusher,
     authorizer: (channel: { name: string }) => ({
       authorize: async (socketId: string, callback: AuthorizerCallback) => {
         try {
@@ -52,7 +53,16 @@ export async function subscribeToBookings(
     }),
   });
   const channel = `business.${businessId}.bookings`;
-  echo.private(channel).listen(".booking.changed", (event: BookingChangedDetail) => onEvent(event));
+  const connection = echo.connector.pusher.connection;
+  const disconnected = () => onConnection(false);
+  connection.bind("disconnected", disconnected);
+  connection.bind("connecting", disconnected);
+  connection.bind("unavailable", disconnected);
+  echo
+    .private(channel)
+    .subscribed(() => onConnection(true))
+    .error(disconnected)
+    .listen(".booking.changed", (event: BookingChangedDetail) => onEvent(event));
   return () => {
     echo.leave(channel);
     echo.disconnect();

@@ -1,3 +1,4 @@
+import { useBookingUpdates } from "../calendar/useBookingUpdates";
 import { presets, presetDates, type Preset } from "./period";
 import { useEffect, useState } from "react";
 import { CalendarCheck, CalendarDays, Package, Scissors } from "lucide-react";
@@ -126,6 +127,8 @@ export default function BusinessReports({ session }: { session: BusinessSession 
       ? selection.branchId
       : "";
   const validPeriod = from <= to && Date.parse(to) - Date.parse(from) <= 365 * 86_400_000;
+  const [revision, setRevision] = useState(0);
+  useBookingUpdates(businessId, () => setRevision((value) => value + 1), true);
   const key = JSON.stringify([businessId, branchId, from, to, retry]);
 
   useEffect(() => {
@@ -143,7 +146,7 @@ export default function BusinessReports({ session }: { session: BusinessSession 
     return () => {
       activeRequest = false;
     };
-  }, [businessId, branchId, from, to, validPeriod, key]);
+  }, [businessId, branchId, from, to, validPeriod, key, revision]);
 
   const current = result?.key === key ? result : undefined;
   const report = current && "report" in current ? current.report : undefined;

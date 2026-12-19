@@ -81,6 +81,7 @@ async function csrf(): Promise<string> {
 export async function authorizeBroadcastChannel(
   socketId: string,
   channelName: string,
+  retry = true,
 ): Promise<{ auth: string; channel_data?: string }> {
   const response = await fetch("/api/v1/broadcasting/auth", {
     method: "POST",
@@ -88,12 +89,16 @@ export async function authorizeBroadcastChannel(
     headers: { ...baseHeaders(), "Content-Type": "application/json", "X-CSRF-TOKEN": await csrf() },
     body: JSON.stringify({ socket_id: socketId, channel_name: channelName }),
   });
+  if (response.status === 419 && retry) {
+    clearCsrfToken();
+    return authorizeBroadcastChannel(socketId, channelName, false);
+  }
   if (response.status === 401) window.dispatchEvent(new Event(partnerSessionExpiredEvent));
   if (!response.ok) throw new Error("Kanal icazəsi alınmadı.");
   return response.json();
 }
 
-async function send<T>(url: string, method: RequestMethod, body?: RequestBody): Promise<T> {
+async function send<T>(url: string, method: RequestMethod, body?: RequestBody, retry = true): Promise<T> {
   const token = method === "GET" ? "" : await csrf();
   const form = body instanceof FormData;
   const response = await fetch(url, {
@@ -106,7 +111,10 @@ async function send<T>(url: string, method: RequestMethod, body?: RequestBody): 
     },
     ...(body ? { body: form ? body : JSON.stringify(body) } : {}),
   });
-  if (response.status === 419) clearCsrfToken();
+  if (response.status === 419) {
+    clearCsrfToken();
+    if (retry && method !== "GET") return send<T>(url, method, body, false);
+  }
   if (response.status === 401 && url.startsWith(`${partnerBase}/`) && !url.startsWith(`${authBase}/`)) {
     window.dispatchEvent(new Event(partnerSessionExpiredEvent));
   }

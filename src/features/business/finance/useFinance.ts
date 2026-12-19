@@ -1,3 +1,4 @@
+import { useBookingUpdates } from "../calendar/useBookingUpdates";
 import { useCallback, useEffect, useState } from "react";
 import type { BusinessSession } from "../auth/businessSession";
 import { useActiveBusinessContext } from "../directory/activeContext";
@@ -34,6 +35,7 @@ export function useFinance(session: BusinessSession) {
     }
   }, [businessId]);
 
+  useBookingUpdates(businessId, refresh, true);
   useEffect(() => {
     const task = window.setTimeout(() => {
       void refresh();

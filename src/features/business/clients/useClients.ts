@@ -1,3 +1,4 @@
+import { useBookingUpdates } from "../calendar/useBookingUpdates";
 import { useEffect, useState } from "react";
 import type { BusinessSession } from "../auth/businessSession";
 import { useActiveBusinessContext } from "../directory/activeContext";
@@ -19,6 +20,7 @@ export function useClients(session: BusinessSession) {
     setError("");
   }
 
+  useBookingUpdates(businessId, refresh, false);
   useEffect(() => {
     if (!businessId) return;
     let cancelled = false;

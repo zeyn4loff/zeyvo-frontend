@@ -3,7 +3,7 @@ import type { BusinessSession } from "../auth/businessSession";
 import type { Booking } from "./bookings";
 import { useActiveBusinessContext } from "../directory/activeContext";
 import { fetchBookings } from "./bookingApi";
-import { BOOKING_CHANGED_EVENT, type BookingChangedDetail } from "./bookingRealtime";
+import { useBookingUpdates } from "./useBookingUpdates";
 
 export function useBookings(session: BusinessSession) {
   const businessId = useActiveBusinessContext(session)?.businessId;
@@ -42,15 +42,7 @@ export function useBookings(session: BusinessSession) {
       cancelled = true;
     };
   }, [businessId]);
-  useEffect(() => {
-    if (!businessId) return;
-    const onChange = (event: Event) => {
-      const detail = (event as CustomEvent<BookingChangedDetail>).detail;
-      if (detail?.businessId === businessId) void refresh();
-    };
-    window.addEventListener(BOOKING_CHANGED_EVENT, onChange);
-    return () => window.removeEventListener(BOOKING_CHANGED_EVENT, onChange);
-  }, [businessId, refresh]);
+  useBookingUpdates(businessId, refresh);
   return {
     bookings: loadedBusinessId !== businessId ? [] : bookings,
     refresh,

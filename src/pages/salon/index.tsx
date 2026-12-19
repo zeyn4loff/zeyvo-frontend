@@ -55,13 +55,14 @@ export default function SalonPage() {
     (item) =>
       item.salonId === salon.id && (!item.partnerBranchId || item.partnerBranchId === selectedBranch.id),
   );
-  const interior = selectedBranch.photos?.length
-    ? selectedBranch.photos.map((src, index) => ({
+  const photos = selectedBranch.photos?.filter((src) => src?.trim()) ?? [];
+  const interior = salon.branches?.length
+    ? photos.map((src, index) => ({
         src,
         label: `${selectedBranch.name} · ${ct("ui.interior")} ${index + 1}`,
         type: "interior" as const,
       }))
-    : (salon.gallery ?? []);
+    : (salon.gallery ?? []).filter((image) => image.src?.trim());
   const gallery = [...interior, ...specialists.flatMap((member) => member.portfolio ?? [])];
   const book = (service?: (typeof salon.services)[number]) =>
     openBooking(salon, undefined, service, undefined, selectedBranch);
@@ -99,7 +100,9 @@ export default function SalonPage() {
         selectedBranch={selectedBranch}
         onSelectBranch={setBranchId}
       />
-      {gallery.length > 0 && <PhotoGallery images={gallery} title={ct("ui.photoGallery")} />}
+      {interior.length > 0 && (
+        <PhotoGallery key={selectedBranch.id} images={gallery} title={ct("ui.photoGallery")} />
+      )}
       <SalonSpecialists specialists={specialists} />
       <ServiceList services={salon.services} onBook={book} />
       <LocalReviews subject={`salon-${salon.id}`} title={ct("ui.customerReviews")} />

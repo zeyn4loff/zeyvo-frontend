@@ -25,7 +25,13 @@ import { useClients } from "../clients/useClients";
 import { useFinance } from "../finance/useFinance";
 import { useCustomerText } from "@/features/locale/customerText";
 
-export default function BusinessCalendar({ session }: { session: BusinessSession }) {
+export default function BusinessCalendar({
+  session,
+  target,
+}: {
+  session: BusinessSession;
+  target?: { bookingId?: string; businessId?: string } | null;
+}) {
   const t = useCustomerText();
   const {
     bookings,
@@ -37,10 +43,15 @@ export default function BusinessCalendar({ session }: { session: BusinessSession
   const { data: financeData } = useFinance(session);
   const { data: serviceData } = useServices(session);
   const activeBusiness = useActiveBusinessContext(session);
+  const branchId =
+    activeBusiness?.type === "individual"
+      ? (readBusinesses(session).find((item) => item.id === activeBusiness.businessId)?.primaryBranchId ??
+        activeBusiness.branchId)
+      : activeBusiness?.branchId;
   const scopedBookings = bookings.filter(
     (booking) =>
       (booking.businessId ?? activeBusiness?.businessId) === activeBusiness?.businessId &&
-      (!booking.branchId || booking.branchId === activeBusiness?.branchId),
+      (!booking.branchId || booking.branchId === branchId),
   );
   const [date, setDate] = useState(localDate);
   const [view, setView] = useState<CalendarView>("daily");
@@ -51,10 +62,22 @@ export default function BusinessCalendar({ session }: { session: BusinessSession
   const [pendingCheckout, setPendingCheckout] = useState<Booking | null>(null);
   const [checkoutMethod, setCheckoutMethod] = useState<PaymentMethod>("cash");
 
+  const [pendingTarget, setPendingTarget] = useState(target?.bookingId);
+  if (pendingTarget && activeBusiness && !bookingsLoading && !bookingsError) {
+    const match =
+      target?.businessId === activeBusiness.businessId &&
+      scopedBookings.find((item) => item.id === pendingTarget);
+    setPendingTarget(undefined);
+    if (match) {
+      setDate(match.date);
+      setEditing({ booking: match, date: match.date, time: match.time });
+    } else setActionError(t("ui.bookingNotFound"));
+  }
+
   // Current staff appears in new bookings; historical names remain visible.
   const { data: staffData } = useStaff(session);
   const activeStaff = staffData.members.filter(
-    (person) => person.status !== "dismissed" && person.branchId === activeBusiness?.branchId,
+    (person) => person.status !== "dismissed" && person.branchId === branchId,
   );
   const activeMasters = activeStaff.map((person) => person.id);
   const masters = [
@@ -351,7 +374,7 @@ export default function BusinessCalendar({ session }: { session: BusinessSession
               key={editing.booking?.id ?? `${editing.date}-${editing.time}-${editing.staffId}`}
               initial={editing.booking}
               businessId={activeBusiness?.businessId}
-              branchId={activeBusiness?.branchId}
+              branchId={branchId}
               date={editing.date}
               time={editing.time}
               staffId={editing.staffId}

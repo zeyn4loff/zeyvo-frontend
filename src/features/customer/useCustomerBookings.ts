@@ -25,16 +25,21 @@ export function useCustomerBookings(
       }
     };
     void refresh();
-    if (modal !== "bookings")
+    if (modal !== "bookings" && modal !== "profile")
       return () => {
         active = false;
       };
-    const timer = window.setInterval(() => {
-      void refresh();
-    }, 30000);
+    const resume = () => {
+      if (!document.hidden) void refresh();
+    };
+    const timer = window.setInterval(resume, 15000);
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("online", resume);
     return () => {
       active = false;
       window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("online", resume);
     };
   }, [user, modal, ct]);
   async function addBooking(booking: Omit<Booking, "id" | "createdAt">): Promise<string | null> {

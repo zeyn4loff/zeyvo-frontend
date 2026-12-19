@@ -1,3 +1,6 @@
+import { useNavigate } from "react-router";
+import { partnerPath } from "../partnerPath";
+import { resolveActiveContext, selectActiveContext } from "../directory/activeContext";
 import { useEffect, useState } from "react";
 import { Bell, CalendarDays, Clock3, Star, Volume2, VolumeX, X } from "lucide-react";
 import { showToast } from "@/components/common/toast";
@@ -59,6 +62,8 @@ export default function StaffInvitationInbox({
   businessId?: string;
 }) {
   const translateUi = useCustomerText();
+  const navigate = useNavigate();
+  const [opening, setOpening] = useState(false);
   const [retry, setRetry] = useState(0);
   const [invitationError, setInvitationError] = useState(false);
   const [notificationError, setNotificationError] = useState(false);
@@ -92,39 +97,101 @@ export default function StaffInvitationInbox({
     };
   }, [session, retry]);
   useEffect(() => {
-    if (!businessId) return;
-    let active = true;
-    const refresh = () => {
-      void fetchBookingNotifications(businessId)
-        .then((items) => {
-          if (active) {
-            setNotifications(items);
-            setNotificationError(false);
-          }
-        })
-        .catch(() => {
-          if (active) setNotificationError(true);
-        });
+    if (!soundEnabled) return;
+    const unlock = () => unlockNotificationSound();
+    window.addEventListener("pointerup", unlock);
+    window.addEventListener("keydown", unlock);
+    return () => {
+      window.removeEventListener("pointerup", unlock);
+      window.removeEventListener("keydown", unlock);
     };
-    refresh();
-    let poll: number | undefined;
+  }, [soundEnabled]);
+  useEffect(() => {
+    if (!businessId) return;
+    let active = true,
+      connected = false,
+      loading = false,
+      queued = false;
+    const announced = new Set<string>();
+    let known: Set<string> | undefined;
     let unsubscribe: (() => void) | undefined;
-    void subscribeToBookings(businessId, (event) => {
-      window.dispatchEvent(new CustomEvent(BOOKING_CHANGED_EVENT, { detail: event }));
-      refresh();
-      if (event.notificationId && soundEnabled) playNotificationSound();
-      if (event.notificationId) showToast(translateUi("ui.aNewOnlineBookingRequestArrived"));
-    })
+    let timer: number;
+    function announce() {
+      if (soundEnabled) playNotificationSound();
+      showToast(translateUi("ui.aNewOnlineBookingRequestArrived"));
+    }
+    async function refresh() {
+      if (loading) {
+        queued = true;
+        return;
+      }
+      loading = true;
+      try {
+        const items = await fetchBookingNotifications(businessId!);
+        if (!active) return;
+        if (known && items.some((item) => !item.read && !known?.has(item.id) && !announced.has(item.id)))
+          announce();
+        known = new Set(items.map((item) => item.id));
+        for (const id of known) announced.delete(id);
+        setNotifications(items);
+        setNotificationError(false);
+      } catch {
+        if (active) setNotificationError(true);
+      } finally {
+        loading = false;
+        if (active && queued) {
+          queued = false;
+          void refresh();
+        }
+      }
+    }
+    function sync() {
+      if (!active || document.hidden) return;
+      void refresh();
+      window.dispatchEvent(
+        new CustomEvent(BOOKING_CHANGED_EVENT, { detail: { businessId, action: "sync" } }),
+      );
+    }
+    function schedule() {
+      window.clearInterval(timer);
+      timer = window.setInterval(sync, connected ? 60000 : 15000);
+    }
+    void refresh();
+    schedule();
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("online", sync);
+    void subscribeToBookings(
+      businessId,
+      (ready) => {
+        if (!active) return;
+        connected = ready;
+        schedule();
+        if (ready) sync();
+      },
+      (event) => {
+        if (!active || event.businessId !== businessId) return;
+        window.dispatchEvent(new CustomEvent(BOOKING_CHANGED_EVENT, { detail: event }));
+        if (event.notificationId) {
+          if (!known?.has(event.notificationId) && !announced.has(event.notificationId)) {
+            announce();
+            announced.add(event.notificationId);
+          }
+          void refresh();
+        }
+      },
+    )
       .then((stop) => {
         if (active) unsubscribe = stop;
         else stop();
       })
       .catch(() => {
-        if (active) poll = window.setInterval(refresh, 30000);
+        /* Periodic sync remains active. */
       });
     return () => {
       active = false;
-      window.clearInterval(poll);
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("online", sync);
       unsubscribe?.();
     };
   }, [businessId, soundEnabled, translateUi, retry]);
@@ -139,6 +206,28 @@ export default function StaffInvitationInbox({
       showToast(accept ? "Dəvət qəbul edildi." : "Dəvət rədd edildi.");
     } catch (error) {
       showToast(error instanceof Error ? error.message : "Dəvəti yeniləmək mümkün olmadı.");
+    }
+  }
+  async function openBooking(item: BusinessNotification) {
+    if (opening || !businessId || !item.bookingId) return;
+    const current = resolveActiveContext(session);
+    if (current?.businessId !== businessId) return;
+    setOpening(true);
+    try {
+      if (
+        item.branchId &&
+        current.type !== "individual" &&
+        current.branchId !== item.branchId &&
+        !(await selectActiveContext(session, businessId, item.branchId))
+      ) {
+        showToast(translateUi("ui.branchNotSelected"));
+        return;
+      }
+      if (!item.read) void markRead(item.id);
+      setOpen(false);
+      navigate(partnerPath("/calendar"), { state: { bookingId: item.bookingId, businessId } });
+    } finally {
+      setOpening(false);
     }
   }
   async function markRead(id: string) {
@@ -293,7 +382,7 @@ export default function StaffInvitationInbox({
                   return (
                     <article
                       key={item.id}
-                      className={`rounded-2xl border p-3.5 text-xs ${item.read ? "border-slate-200 bg-white" : "border-brand-primary/60 bg-brand-primary/10"}`}
+                      className={`relative rounded-2xl border p-3.5 text-xs ${item.bookingId ? "hover:border-slate-400" : ""} ${item.read ? "border-slate-200 bg-white" : "border-brand-primary/60 bg-brand-primary/10"}`}
                     >
                       <div className="flex items-start gap-2.5">
                         <span
@@ -304,7 +393,19 @@ export default function StaffInvitationInbox({
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2">
                             <strong className="text-sm text-slate-900">
-                              <LocalizedText value={item.title} />
+                              {item.bookingId ? (
+                                <button
+                                  type="button"
+                                  disabled={opening}
+                                  onClick={() => void openBooking(item)}
+                                  className="cursor-pointer text-left after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2"
+                                  aria-label={translateUi("ui.view") + " · " + item.message}
+                                >
+                                  {translateUi(item.title)} ↗
+                                </button>
+                              ) : (
+                                <LocalizedText value={item.title} />
+                              )}
                             </strong>
                             {!item.read && (
                               <span
@@ -320,7 +421,7 @@ export default function StaffInvitationInbox({
                               <button
                                 type="button"
                                 onClick={() => markRead(item.id)}
-                                className="min-h-8 cursor-pointer rounded-lg px-2 font-semibold text-slate-700 hover:bg-white"
+                                className="relative z-10 min-h-8 cursor-pointer rounded-lg px-2 font-semibold text-slate-700 hover:bg-white"
                               >
                                 <LocalizedText value={"ui.read2"} />
                               </button>

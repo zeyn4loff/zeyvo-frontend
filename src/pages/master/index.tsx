@@ -13,7 +13,7 @@ import MasterHero from "./MasterHero";
 import PhotoGallery from "@/features/marketplace/components/PhotoGallery";
 import LocalReviews from "@/features/marketplace/components/LocalReviews";
 import EmptyState from "@/components/common/EmptyState";
-import { Images, UserRoundSearch } from "lucide-react";
+import { UserRoundSearch } from "lucide-react";
 import { useCustomerText } from "@/features/locale/customerText";
 import { useTranslations } from "@/features/locale/language";
 
@@ -119,12 +119,10 @@ export default function MasterPage() {
             </>
           )}
           {salon && <ServiceList services={master.services ?? salon.services} onBook={book} />}
-          {portfolio.length ? (
+          {portfolio.length > 0 && (
             <div>
               <PhotoGallery images={portfolio} title={ct("ui.portfolio")} />
             </div>
-          ) : (
-            <EmptyState title={ct("ui.noWorkSamplesYet")} icon={Images} />
           )}
           <LocalReviews subject={`master-${master.id}`} title={ct("ui.reviews")} />
         </div>

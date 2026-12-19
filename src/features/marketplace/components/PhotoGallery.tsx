@@ -32,32 +32,33 @@ export default function PhotoGallery({ images, title }: { images: Photo[]; title
             <LocalizedText value={"ui.theAtmosphereOfThePlaceAndThe"} />
           </p>
         </div>
-        {images.some((image) => image.type) && (
-          <div className="flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1 [scrollbar-width:none]">
-            {(
-              [
-                ["all", "Hamısı"],
-                ["interior", "İnteryer"],
-                ["works", "İş nümunələri"],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={filter === key}
-                onClick={() => {
-                  setFilter(key);
-                  setActive(null);
-                }}
-                className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold ${filter === key ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"}`}
-              >
-                {key === "interior" && <DoorOpen size={14} />}
-                {key === "works" && <Sparkles size={14} />}
-                {key === "all" ? t("all") : ct(label)}
-              </button>
-            ))}
-          </div>
-        )}
+        {images.some((image) => image.type === "interior") &&
+          images.some((image) => image.type === "works") && (
+            <div className="flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1 [scrollbar-width:none]">
+              {(
+                [
+                  ["all", "Hamısı"],
+                  ["interior", "İnteryer"],
+                  ["works", "İş nümunələri"],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={filter === key}
+                  onClick={() => {
+                    setFilter(key);
+                    setActive(null);
+                  }}
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold ${filter === key ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"}`}
+                >
+                  {key === "interior" && <DoorOpen size={14} />}
+                  {key === "works" && <Sparkles size={14} />}
+                  {key === "all" ? t("all") : ct(label)}
+                </button>
+              ))}
+            </div>
+          )}
       </div>
       <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 scroll-smooth">
         {visible.map((image, index) => (
