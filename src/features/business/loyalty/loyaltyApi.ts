@@ -1,4 +1,11 @@
-import { businessPath, partnerDelete, partnerGet, partnerPatch, partnerPost, saveRecord } from "../api/client";
+import {
+  businessPath,
+  partnerDelete,
+  partnerGet,
+  partnerPatch,
+  partnerPost,
+  saveRecord,
+} from "../api/client";
 import type { GiftCard, LoyaltyData, LoyaltyProgram, LoyaltyRule, Subscription } from "./loyalty";
 
 export type LoyaltyEntry = LoyaltyRule | GiftCard | Subscription;
@@ -27,7 +34,12 @@ export async function fetchLoyalty(businessId: string): Promise<ServerLoyaltyDat
   return (await partnerGet<{ loyalty: ServerLoyaltyData }>(base(businessId))).loyalty;
 }
 
-export async function saveLoyaltyTemplate(businessId: string, kind: LoyaltyKind, item: LoyaltyEntry, existing: boolean): Promise<void> {
+export async function saveLoyaltyTemplate(
+  businessId: string,
+  kind: LoyaltyKind,
+  item: LoyaltyEntry,
+  existing: boolean,
+): Promise<void> {
   const { id, name, status, ...settings } = item;
   await saveRecord(`${base(businessId)}/templates`, existing ? id : null, { kind, name, status, settings });
 }
@@ -44,8 +56,17 @@ export async function issueLoyalty(businessId: string, templateId: string, clien
   await partnerPost(`${base(businessId)}/issues`, { templateId, clientId });
 }
 
-export async function redeemLoyalty(businessId: string, issueId: string, amount: number, note: string, serviceId?: string): Promise<void> {
+export async function redeemLoyalty(
+  businessId: string,
+  issueId: string,
+  amount: number,
+  note: string,
+  serviceId?: string,
+): Promise<void> {
   await partnerPost(`${base(businessId)}/issues/${issueId}/redeem`, {
-    operationId: crypto.randomUUID(), amount, note, ...(serviceId ? { serviceId } : {}),
+    operationId: crypto.randomUUID(),
+    amount,
+    note,
+    ...(serviceId ? { serviceId } : {}),
   });
 }

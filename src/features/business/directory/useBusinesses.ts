@@ -10,15 +10,22 @@ export function useBusinesses(session: BusinessSession) {
 
   useEffect(() => {
     let active = true;
-    fetchBusinesses().then((items) => {
-      if (!active) return;
-      setServerBusinesses(session.id, items);
-      setBusinesses(items);
-      setError("");
-    }).catch((issue) => {
-      if (active) setError(issue instanceof Error ? issue.message : "Bizneslər yüklənmədi.");
-    }).finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+    fetchBusinesses()
+      .then((items) => {
+        if (!active) return;
+        setServerBusinesses(session.id, items);
+        setBusinesses(items);
+        setError("");
+      })
+      .catch((issue) => {
+        if (active) setError(issue instanceof Error ? issue.message : "Bizneslər yüklənmədi.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [session.id]);
 
   useEffect(() => {

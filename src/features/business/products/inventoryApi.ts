@@ -20,7 +20,10 @@ export async function fetchInventory(businessId: string): Promise<ProductData> {
     techCards: inventory.techCards.map((card) => ({
       ...card,
       productId: firstVariant.get(card.productId) ?? card.productId,
-      items: card.items?.map((item) => ({ ...item, productId: firstVariant.get(item.productId) ?? item.productId })),
+      items: card.items?.map((item) => ({
+        ...item,
+        productId: firstVariant.get(item.productId) ?? item.productId,
+      })),
     })),
   };
 }
@@ -36,14 +39,25 @@ function recordBody(kind: RecordKind, record: InventoryRecord): Record<string, u
     name: card.name,
     serviceId: card.serviceId,
     note: card.note,
-    items: (card.items ?? [{ productId: card.productId, quantity: card.quantity }])
-      .map((item) => ({ productId: masterId(item.productId), quantity: item.quantity })),
+    items: (card.items ?? [{ productId: card.productId, quantity: card.quantity }]).map((item) => ({
+      productId: masterId(item.productId),
+      quantity: item.quantity,
+    })),
   };
 }
 
-export async function saveInventoryRecord(businessId: string, kind: RecordKind, record: InventoryRecord, existing = false): Promise<string> {
+export async function saveInventoryRecord(
+  businessId: string,
+  kind: RecordKind,
+  record: InventoryRecord,
+  existing = false,
+): Promise<string> {
   const path = `${base(businessId)}/${kind}`;
-  const saved = await saveRecord<{ id: string }>(path, existing ? masterId(record.id) : null, recordBody(kind, record));
+  const saved = await saveRecord<{ id: string }>(
+    path,
+    existing ? masterId(record.id) : null,
+    recordBody(kind, record),
+  );
   return saved.id;
 }
 

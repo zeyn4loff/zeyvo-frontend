@@ -45,16 +45,19 @@ function baseHeaders(): Record<string, string> {
 }
 
 async function readEnvelope<T>(response: Response): Promise<T> {
-  const body = await response.json().catch(() => ({})) as Partial<ApiEnvelope<T>>;
+  const body = (await response.json().catch(() => ({}))) as Partial<ApiEnvelope<T>>;
   if (!response.ok || !body.success) {
     const fields = body.error?.details?.fields;
-    const fieldMessages = fields && typeof fields === "object"
-      ? Object.values(fields).flatMap((value) => Array.isArray(value) ? value : [value])
-      : [];
+    const fieldMessages =
+      fields && typeof fields === "object"
+        ? Object.values(fields).flatMap((value) => (Array.isArray(value) ? value : [value]))
+        : [];
     const details = Object.entries(body.error?.details ?? {})
       .filter(([key]) => key !== "fields")
-      .flatMap(([, value]) => Array.isArray(value) ? value : [value]);
-    const fieldMessage = [...fieldMessages, ...details].find((value): value is string => typeof value === "string" && value.length > 0);
+      .flatMap(([, value]) => (Array.isArray(value) ? value : [value]));
+    const fieldMessage = [...fieldMessages, ...details].find(
+      (value): value is string => typeof value === "string" && value.length > 0,
+    );
     const message = fieldMessage || body.error?.message || translate(currentLanguage(), "requestFailed");
     throw new PartnerApiError(
       message,
@@ -75,9 +78,13 @@ async function csrf(): Promise<string> {
 }
 
 /** Broadcast auth returns Pusher's raw payload, outside the normal API envelope. */
-export async function authorizeBroadcastChannel(socketId: string, channelName: string): Promise<{ auth: string; channel_data?: string }> {
+export async function authorizeBroadcastChannel(
+  socketId: string,
+  channelName: string,
+): Promise<{ auth: string; channel_data?: string }> {
   const response = await fetch("/api/v1/broadcasting/auth", {
-    method: "POST", credentials: "include",
+    method: "POST",
+    credentials: "include",
     headers: { ...baseHeaders(), "Content-Type": "application/json", "X-CSRF-TOKEN": await csrf() },
     body: JSON.stringify({ socket_id: socketId, channel_name: channelName }),
   });
@@ -112,7 +119,11 @@ export function authRequest<T>(path: string, method: RequestMethod = "GET", body
 }
 
 /** Calls an endpoint below /api/v1/partner. */
-export function partnerRequest<T>(path: string, method: RequestMethod = "GET", body?: RequestBody): Promise<T> {
+export function partnerRequest<T>(
+  path: string,
+  method: RequestMethod = "GET",
+  body?: RequestBody,
+): Promise<T> {
   return send<T>(`${partnerBase}/${path}`, method, body);
 }
 
@@ -150,9 +161,13 @@ export async function partnerBlob(path: string, failureMessage: string): Promise
 }
 
 /** Reads a public endpoint that needs no session or token. */
-export async function publicData<T>(path: string, failureMessage: string, signal?: AbortSignal): Promise<Partial<T>> {
+export async function publicData<T>(
+  path: string,
+  failureMessage: string,
+  signal?: AbortSignal,
+): Promise<Partial<T>> {
   const response = await fetch(path, { headers: baseHeaders(), signal });
   if (!response.ok) throw new Error(failureMessage);
-  const payload = await response.json() as { data?: Partial<T> };
+  const payload = (await response.json()) as { data?: Partial<T> };
   return payload.data ?? {};
 }

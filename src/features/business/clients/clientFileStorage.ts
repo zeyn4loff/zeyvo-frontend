@@ -10,7 +10,10 @@ function openDb(): Promise<IDBDatabase> {
   });
 }
 
-async function fileRequest<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+async function fileRequest<T>(
+  mode: IDBTransactionMode,
+  action: (store: IDBObjectStore) => IDBRequest<T>,
+): Promise<T> {
   const db = await openDb();
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(STORE_NAME, mode);
@@ -18,12 +21,17 @@ async function fileRequest<T>(mode: IDBTransactionMode, action: (store: IDBObjec
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
     transaction.oncomplete = () => db.close();
-    transaction.onerror = () => { db.close(); reject(transaction.error); };
+    transaction.onerror = () => {
+      db.close();
+      reject(transaction.error);
+    };
   });
 }
 
-export const putClientFile = (id: string, file: File) => fileRequest("readwrite", (store) => store.put(file, id));
-export const getClientFile = (id: string) => fileRequest<Blob | undefined>("readonly", (store) => store.get(id));
+export const putClientFile = (id: string, file: File) =>
+  fileRequest("readwrite", (store) => store.put(file, id));
+export const getClientFile = (id: string) =>
+  fileRequest<Blob | undefined>("readonly", (store) => store.get(id));
 export const deleteClientFile = (id: string) => fileRequest("readwrite", (store) => store.delete(id));
 export function formatFileSize(bytes: number) {
   return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;

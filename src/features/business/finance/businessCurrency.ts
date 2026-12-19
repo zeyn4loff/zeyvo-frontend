@@ -5,7 +5,11 @@ export const BusinessCurrencyContext = createContext("AZN");
 export function currencySymbol(code: string): string {
   if (code === "AZN") return "₼";
   try {
-    return new Intl.NumberFormat("en", { style: "currency", currency: code, currencyDisplay: "narrowSymbol" }).formatToParts(0).find((part) => part.type === "currency")?.value ?? code;
+    return (
+      new Intl.NumberFormat("en", { style: "currency", currency: code, currencyDisplay: "narrowSymbol" })
+        .formatToParts(0)
+        .find((part) => part.type === "currency")?.value ?? code
+    );
   } catch {
     return code;
   }

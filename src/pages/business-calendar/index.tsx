@@ -7,5 +7,9 @@ import BusinessCalendar from "@/features/business/calendar/BusinessCalendar";
 export default function BusinessCalendarPage() {
   const { session } = useBusinessSession();
   if (!session) return <Navigate to={partnerPath("/auth")} replace />;
-  return <BusinessShell session={session} section="calendar"><BusinessCalendar session={session} /></BusinessShell>;
+  return (
+    <BusinessShell session={session} section="calendar">
+      <BusinessCalendar session={session} />
+    </BusinessShell>
+  );
 }

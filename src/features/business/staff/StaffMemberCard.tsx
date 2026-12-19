@@ -5,7 +5,6 @@ import BusinessStatusBadge from "../components/BusinessStatusBadge";
 import LocalizedText from "@/features/locale/LocalizedText";
 import { useCustomerText } from "@/features/locale/customerText";
 
-
 type Props = {
   member: StaffMember;
   roleName: string;
@@ -28,15 +27,54 @@ const statusLabels: Record<StaffMember["status"], string> = {
   dismissed: "İşdən ayrılıb",
 };
 
-function CardActions({ name, onEdit, onDelete, className }: { name: string; onEdit: () => void; onDelete: () => void; className: string }) {
+function CardActions({
+  name,
+  onEdit,
+  onDelete,
+  className,
+}: {
+  name: string;
+  onEdit: () => void;
+  onDelete: () => void;
+  className: string;
+}) {
   const translateUi = useCustomerText();
-  return <div className={className}>
-    <button type="button" onClick={onEdit} aria-label={`${name} ${translateUi("redaktə et")}`} className="flex size-9 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"><Pencil size={16} /></button>
-    <button type="button" onClick={onDelete} aria-label={`${name} ${translateUi("sil")}`} className="flex size-9 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600"><Trash2 size={16} /></button>
-  </div>;
+  return (
+    <div className={className}>
+      <button
+        type="button"
+        onClick={onEdit}
+        aria-label={`${name} ${translateUi("ui.edit2")}`}
+        className="flex size-9 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+      >
+        <Pencil size={16} />
+      </button>
+      <button
+        type="button"
+        onClick={onDelete}
+        aria-label={`${name} ${translateUi("ui.delete")}`}
+        className="flex size-9 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+      >
+        <Trash2 size={16} />
+      </button>
+    </div>
+  );
 }
 
-export default function StaffMemberCard({ member, roleName, branchName, serviceCount, onEdit, onDelete, onOnline, onServices, onSchedule, onPay, onEmployment, onHistory }: Props) {
+export default function StaffMemberCard({
+  member,
+  roleName,
+  branchName,
+  serviceCount,
+  onEdit,
+  onDelete,
+  onOnline,
+  onServices,
+  onSchedule,
+  onPay,
+  onEmployment,
+  onHistory,
+}: Props) {
   const translateUi = useCustomerText();
   const active = member.status === "active";
   return (
@@ -46,21 +84,89 @@ export default function StaffMemberCard({ member, roleName, branchName, serviceC
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="break-words font-bold">{member.name}</h3>
-            <BusinessStatusBadge tone={active ? "success" : member.status === "vacation" ? "warning" : "danger"}>{statusLabels[member.status]}</BusinessStatusBadge>
+            <BusinessStatusBadge
+              tone={active ? "success" : member.status === "vacation" ? "warning" : "danger"}
+            >
+              {statusLabels[member.status]}
+            </BusinessStatusBadge>
           </div>
-          <p className="mt-1 break-words text-sm text-slate-600">{roleName} · {member.specialization || translateUi("İxtisas qeyd edilməyib")}</p>
-          <p className="mt-1 break-words text-xs text-slate-500">{branchName}{member.phone && <> · <a className="underline" href={`tel:${member.phone.replace(/[^+\d]/g, "")}`}>{member.phone}</a></>}</p>
+          <p className="mt-1 break-words text-sm text-slate-600">
+            {roleName} · {member.specialization || translateUi("ui.specializationNotMentioned")}
+          </p>
+          <p className="mt-1 break-words text-xs text-slate-500">
+            {branchName}
+            {member.phone && (
+              <>
+                {" "}
+                ·{" "}
+                <a className="underline" href={`tel:${member.phone.replace(/[^+\d]/g, "")}`}>
+                  {member.phone}
+                </a>
+              </>
+            )}
+          </p>
         </div>
-        <CardActions name={member.name} onEdit={onEdit} onDelete={onDelete} className="hidden shrink-0 gap-1 sm:flex" />
+        <CardActions
+          name={member.name}
+          onEdit={onEdit}
+          onDelete={onDelete}
+          className="hidden shrink-0 gap-1 sm:flex"
+        />
       </div>
-      <CardActions name={member.name} onEdit={onEdit} onDelete={onDelete} className="mt-2 flex justify-end gap-1 sm:hidden" />
+      <CardActions
+        name={member.name}
+        onEdit={onEdit}
+        onDelete={onDelete}
+        className="mt-2 flex justify-end gap-1 sm:hidden"
+      />
       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-        <button type="button" onClick={onOnline} aria-label={`${member.name}: ${translateUi("onlayn qəbul ayarlarını redaktə et")}`} className={`min-h-9 rounded-lg px-3 text-xs font-bold cursor-pointer ${active && member.onlineBooking ? "bg-brand-primary" : "bg-slate-100 text-slate-500"}`}><LocalizedText value={"Onlayn qəbul"} /> {active && member.onlineBooking ? translateUi("aktiv") : translateUi("bağlı")}</button>
-        <button type="button" onClick={onServices} className="min-h-9 cursor-pointer rounded-lg bg-slate-100 px-3 text-xs font-bold">{serviceCount} <LocalizedText value={"xidmət"} /></button>
-        <button type="button" onClick={onSchedule} className="min-h-9 cursor-pointer rounded-lg bg-slate-100 px-3 text-xs font-bold"><LocalizedText value={"İş qrafiki"} /></button>
-        <button type="button" onClick={onPay} className="min-h-9 cursor-pointer rounded-lg bg-slate-100 px-3 text-xs font-bold"><LocalizedText value={"Komissiya:"} /> {member.serviceCommission}%</button>
-        <button type="button" onClick={onEmployment} className={`min-h-9 cursor-pointer rounded-lg px-3 text-xs font-bold ${member.status === "dismissed" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>{member.status === "dismissed" ? translateUi("İşə bərpa et") : translateUi("İşdən azad et")}</button>
-        {!!member.employmentHistory?.length && <button type="button" onClick={onHistory} className="min-h-9 cursor-pointer rounded-lg bg-slate-100 px-3 text-xs font-bold"><LocalizedText value={"Tarixçə ("} />{member.employmentHistory.length})</button>}
+        <button
+          type="button"
+          onClick={onOnline}
+          aria-label={`${member.name}: ${translateUi("ui.editOnlineBookingSettings")}`}
+          className={`min-h-9 rounded-lg px-3 text-xs font-bold cursor-pointer ${active && member.onlineBooking ? "bg-brand-primary" : "bg-slate-100 text-slate-500"}`}
+        >
+          <LocalizedText value={"ui.onlineBooking"} />{" "}
+          {active && member.onlineBooking ? translateUi("ui.active") : translateUi("ui.connected")}
+        </button>
+        <button
+          type="button"
+          onClick={onServices}
+          className="min-h-9 cursor-pointer rounded-lg bg-slate-100 px-3 text-xs font-bold"
+        >
+          {serviceCount} <LocalizedText value={"ui.service"} />
+        </button>
+        <button
+          type="button"
+          onClick={onSchedule}
+          className="min-h-9 cursor-pointer rounded-lg bg-slate-100 px-3 text-xs font-bold"
+        >
+          <LocalizedText value={"ui.workSchedule"} />
+        </button>
+        <button
+          type="button"
+          onClick={onPay}
+          className="min-h-9 cursor-pointer rounded-lg bg-slate-100 px-3 text-xs font-bold"
+        >
+          <LocalizedText value={"ui.commission2"} /> {member.serviceCommission}%
+        </button>
+        <button
+          type="button"
+          onClick={onEmployment}
+          className={`min-h-9 cursor-pointer rounded-lg px-3 text-xs font-bold ${member.status === "dismissed" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}
+        >
+          {member.status === "dismissed" ? translateUi("ui.resume") : translateUi("ui.releaseFromWork")}
+        </button>
+        {!!member.employmentHistory?.length && (
+          <button
+            type="button"
+            onClick={onHistory}
+            className="min-h-9 cursor-pointer rounded-lg bg-slate-100 px-3 text-xs font-bold"
+          >
+            <LocalizedText value={"ui.history2"} />
+            {member.employmentHistory.length})
+          </button>
+        )}
       </div>
     </article>
   );

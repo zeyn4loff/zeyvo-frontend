@@ -6,4 +6,3 @@ export type BusinessNotification = {
   kind: "booking" | "review" | "schedule";
   read: boolean;
 };
-

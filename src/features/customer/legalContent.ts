@@ -11,8 +11,16 @@ export interface LegalContent {
   updated_at: string | null;
 }
 
-interface LegalState { key: string; content: LegalContent | null; error: boolean }
-interface LegalResult { content: LegalContent | null; loading: boolean; error: boolean }
+interface LegalState {
+  key: string;
+  content: LegalContent | null;
+  error: boolean;
+}
+interface LegalResult {
+  content: LegalContent | null;
+  loading: boolean;
+  error: boolean;
+}
 
 export function useLegalContent(tab: LegalTab | null, language: Language): LegalResult {
   const [state, setState] = useState<LegalState>({ key: "", content: null, error: false });
@@ -31,9 +39,13 @@ export function useLegalContent(tab: LegalTab | null, language: Language): Legal
         return envelope.data as LegalContent;
       })
       .then((content) => setState({ key, content, error: false }))
-      .catch(() => { if (!controller.signal.aborted) setState({ key, content: null, error: true }); });
+      .catch(() => {
+        if (!controller.signal.aborted) setState({ key, content: null, error: true });
+      });
     return () => controller.abort();
   }, [tab, language, key]);
 
-  return state.key === key ? { content: state.content, loading: false, error: state.error } : { content: null, loading: true, error: false };
+  return state.key === key
+    ? { content: state.content, loading: false, error: state.error }
+    : { content: null, loading: true, error: false };
 }

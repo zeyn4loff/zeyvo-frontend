@@ -12,15 +12,35 @@ export function useBookings(session: BusinessSession) {
   const [error, setError] = useState("");
   const refresh = useCallback(async (): Promise<void> => {
     if (!businessId) return;
-    try { setBookings(await fetchBookings(businessId)); setLoadedBusinessId(businessId); setError(""); }
-    catch (cause) { setLoadedBusinessId(businessId); setError(cause instanceof Error ? cause.message : "Qəbullar yüklənmədi."); }
+    try {
+      setBookings(await fetchBookings(businessId));
+      setLoadedBusinessId(businessId);
+      setError("");
+    } catch (cause) {
+      setLoadedBusinessId(businessId);
+      setError(cause instanceof Error ? cause.message : "Qəbullar yüklənmədi.");
+    }
   }, [businessId]);
   useEffect(() => {
     if (!businessId) return;
     let cancelled = false;
-    fetchBookings(businessId).then((next) => { if (!cancelled) { setBookings(next); setLoadedBusinessId(businessId); setError(""); } })
-      .catch((cause) => { if (!cancelled) { setLoadedBusinessId(businessId); setError(cause instanceof Error ? cause.message : "Qəbullar yüklənmədi."); } });
-    return () => { cancelled = true; };
+    fetchBookings(businessId)
+      .then((next) => {
+        if (!cancelled) {
+          setBookings(next);
+          setLoadedBusinessId(businessId);
+          setError("");
+        }
+      })
+      .catch((cause) => {
+        if (!cancelled) {
+          setLoadedBusinessId(businessId);
+          setError(cause instanceof Error ? cause.message : "Qəbullar yüklənmədi.");
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [businessId]);
   useEffect(() => {
     if (!businessId) return;
@@ -31,5 +51,10 @@ export function useBookings(session: BusinessSession) {
     window.addEventListener(BOOKING_CHANGED_EVENT, onChange);
     return () => window.removeEventListener(BOOKING_CHANGED_EVENT, onChange);
   }, [businessId, refresh]);
-  return { bookings: loadedBusinessId !== businessId ? [] : bookings, refresh, error, loading: !!businessId && loadedBusinessId !== businessId };
+  return {
+    bookings: loadedBusinessId !== businessId ? [] : bookings,
+    refresh,
+    error,
+    loading: !!businessId && loadedBusinessId !== businessId,
+  };
 }

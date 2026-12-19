@@ -24,6 +24,12 @@ export async function fetchIntegrationReviews(businessId: string): Promise<Integ
   return (await partnerGet<{ reviews: IntegrationReview[] }>(`${base(businessId)}/reviews`)).reviews;
 }
 
-export async function saveIntegrationReview(businessId: string, rating: number, comment: string): Promise<IntegrationReview[]> {
-  return (await partnerPost<{ reviews: IntegrationReview[] }>(`${base(businessId)}/reviews`, { rating, comment })).reviews;
+export async function saveIntegrationReview(
+  businessId: string,
+  rating: number,
+  comment: string,
+): Promise<IntegrationReview[]> {
+  return (
+    await partnerPost<{ reviews: IntegrationReview[] }>(`${base(businessId)}/reviews`, { rating, comment })
+  ).reviews;
 }

@@ -25,16 +25,23 @@ export function useResources(session: BusinessSession) {
   useEffect(() => {
     if (!businessId) return;
     let cancelled = false;
-    fetchResources(businessId).then((next) => {
-      if (cancelled) return;
-      setServerResourceData(session.id, businessId, next);
-      setData(next);
-      setLoadedBusinessId(businessId);
-      setError("");
-    }).catch((cause) => {
-      if (!cancelled) { setLoadedBusinessId(businessId); setError(cause instanceof Error ? cause.message : "Resurslar yüklənmədi."); }
-    });
-    return () => { cancelled = true; };
+    fetchResources(businessId)
+      .then((next) => {
+        if (cancelled) return;
+        setServerResourceData(session.id, businessId, next);
+        setData(next);
+        setLoadedBusinessId(businessId);
+        setError("");
+      })
+      .catch((cause) => {
+        if (!cancelled) {
+          setLoadedBusinessId(businessId);
+          setError(cause instanceof Error ? cause.message : "Resurslar yüklənmədi.");
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [session, businessId]);
 
   return { data: visibleData, refresh, error, loading: !!businessId && loadedBusinessId !== businessId };

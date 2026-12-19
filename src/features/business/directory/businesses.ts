@@ -40,7 +40,11 @@ export interface Business extends Partial<Omit<Branch, "id" | "name" | "descript
   primaryBranchId?: string;
   status?: "draft" | "published" | "suspended";
   currencyCode?: string | null;
-  access?: { role: "owner" | "admin" | "staff"; staffId?: string | null; permissions: Record<string, boolean> };
+  access?: {
+    role: "owner" | "admin" | "staff";
+    staffId?: string | null;
+    permissions: Record<string, boolean>;
+  };
   branches: Branch[];
 }
 

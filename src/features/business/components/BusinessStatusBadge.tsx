@@ -11,11 +11,23 @@ const tones: Record<Tone, { badge: string; dot: string }> = {
   neutral: { badge: "border-slate-200 bg-slate-50 text-slate-600", dot: "bg-slate-400" },
 };
 
-export default function BusinessStatusBadge({ children, tone, className = "" }: { children: ReactNode; tone: Tone; className?: string }) {
+export default function BusinessStatusBadge({
+  children,
+  tone,
+  className = "",
+}: {
+  children: ReactNode;
+  tone: Tone;
+  className?: string;
+}) {
   const t = useCustomerText();
   const style = tones[tone];
-  return <span className={`inline-flex w-fit max-w-full items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-[10px] font-semibold ${style.badge} ${className}`}>
-    <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${style.dot}`} />
-    <span>{typeof children === "string" ? t(children) : children}</span>
-  </span>;
+  return (
+    <span
+      className={`inline-flex w-fit max-w-full items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-[10px] font-semibold ${style.badge} ${className}`}
+    >
+      <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${style.dot}`} />
+      <span>{typeof children === "string" ? t(children) : children}</span>
+    </span>
+  );
 }

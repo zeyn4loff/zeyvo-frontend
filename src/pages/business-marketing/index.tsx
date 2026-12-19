@@ -13,7 +13,19 @@ function MarketingContent({ session }: { session: BusinessSession }) {
   const active = useActiveBusinessContext(session);
   const access = businesses.find((business) => business.id === active?.businessId)?.access;
   if (loading) return null;
-  return access?.role === "staff" ? <StaffReviews session={session} /> : <BusinessMarketing session={session} />;
+  return access?.role === "staff" ? (
+    <StaffReviews session={session} />
+  ) : (
+    <BusinessMarketing session={session} />
+  );
 }
 
-export default function BusinessMarketingPage() { const { session } = useBusinessSession(); if (!session) return <Navigate to={partnerPath("/auth")} replace />; return <BusinessShell session={session} section="marketing"><MarketingContent session={session} /></BusinessShell>; }
+export default function BusinessMarketingPage() {
+  const { session } = useBusinessSession();
+  if (!session) return <Navigate to={partnerPath("/auth")} replace />;
+  return (
+    <BusinessShell session={session} section="marketing">
+      <MarketingContent session={session} />
+    </BusinessShell>
+  );
+}

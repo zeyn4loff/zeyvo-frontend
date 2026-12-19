@@ -1,4 +1,5 @@
-export type BookingStatus = "Gözlənilir" | "Təsdiqləndi" | "Gəldi" | "Xidmət göstərilir" | "Tamamlandı" | "Gəlmədi" | "Ləğv edildi";
+export type BookingStatus =
+  "Gözlənilir" | "Təsdiqləndi" | "Gəldi" | "Xidmət göstərilir" | "Tamamlandı" | "Gəlmədi" | "Ləğv edildi";
 export type BookingSource = "online" | "manual";
 
 export interface Booking {
@@ -14,6 +15,7 @@ export interface Booking {
   clientName: string;
   phone: string;
   service: string;
+  staffId?: string;
   masterName: string;
   date: string;
   time: string;
@@ -34,4 +36,3 @@ export function addDays(dateText: string, days: number): string {
   date.setDate(date.getDate() + days);
   return localDate(date);
 }
-

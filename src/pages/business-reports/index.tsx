@@ -8,5 +8,9 @@ export default function BusinessReportsPage() {
   const { session } = useBusinessSession();
   if (!session) return <Navigate to={partnerPath("/auth")} replace />;
 
-  return <BusinessShell session={session} section="reports"><BusinessReports session={session} /></BusinessShell>;
+  return (
+    <BusinessShell session={session} section="reports">
+      <BusinessReports session={session} />
+    </BusinessShell>
+  );
 }

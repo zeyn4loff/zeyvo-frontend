@@ -39,7 +39,9 @@ function notify(): void {
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
-  return () => { listeners.delete(listener); };
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 function cacheKey(resource: DataKey, sessionId: string, businessId: string): string {
@@ -71,23 +73,31 @@ function publish(entry: Entry): void {
   notify();
 }
 
-function load<T>(key: string, empty: T, fetcher: () => Promise<T>, failureMessage: string, force: boolean): Promise<void> {
+function load<T>(
+  key: string,
+  empty: T,
+  fetcher: () => Promise<T>,
+  failureMessage: string,
+  force: boolean,
+): Promise<void> {
   const entry = entryFor(key, empty);
   if (entry.pending && !force) return entry.pending;
-  const pending = fetcher().then((data) => {
-    if (entry.pending !== pending) return;
-    entry.data = data;
-    entry.loaded = true;
-    entry.error = "";
-    entry.pending = null;
-    publish(entry);
-  }).catch((cause: unknown) => {
-    if (entry.pending !== pending) return;
-    entry.loaded = true;
-    entry.error = errorText(cause, failureMessage);
-    entry.pending = null;
-    publish(entry);
-  });
+  const pending = fetcher()
+    .then((data) => {
+      if (entry.pending !== pending) return;
+      entry.data = data;
+      entry.loaded = true;
+      entry.error = "";
+      entry.pending = null;
+      publish(entry);
+    })
+    .catch((cause: unknown) => {
+      if (entry.pending !== pending) return;
+      entry.loaded = true;
+      entry.error = errorText(cause, failureMessage);
+      entry.pending = null;
+      publish(entry);
+    });
   entry.pending = pending;
   return pending;
 }
@@ -123,34 +133,53 @@ export function useBusinessData<T>(options: BusinessDataOptions<T>): BusinessDat
 
   const snapshot = useSyncExternalStore(
     subscribe,
-    () => (key ? entries.get(key)?.snapshot ?? emptySnapshot(empty) : emptySnapshot(empty)) as Snapshot<T>,
+    () => (key ? (entries.get(key)?.snapshot ?? emptySnapshot(empty)) : emptySnapshot(empty)) as Snapshot<T>,
     () => emptySnapshot(empty) as Snapshot<T>,
   );
 
   const refresh = useCallback(async (): Promise<void> => {
     if (!businessId) return;
-    await load(cacheKey(resource, sessionId, businessId), empty, () => fetcher(businessId), failureMessage, true);
+    await load(
+      cacheKey(resource, sessionId, businessId),
+      empty,
+      () => fetcher(businessId),
+      failureMessage,
+      true,
+    );
   }, [resource, sessionId, businessId, empty, failureMessage, fetcher]);
 
-  const mutate = useCallback((next: T): void => {
-    if (!businessId) return;
-    const entry = entryFor(cacheKey(resource, sessionId, businessId), empty);
-    entry.data = next;
-    entry.loaded = true;
-    entry.error = "";
-    publish(entry);
-  }, [resource, sessionId, businessId, empty]);
+  const mutate = useCallback(
+    (next: T): void => {
+      if (!businessId) return;
+      const entry = entryFor(cacheKey(resource, sessionId, businessId), empty);
+      entry.data = next;
+      entry.loaded = true;
+      entry.error = "";
+      publish(entry);
+    },
+    [resource, sessionId, businessId, empty],
+  );
 
   useEffect(() => {
     if (!businessId) return;
-    void load(cacheKey(resource, sessionId, businessId), empty, () => fetcher(businessId), failureMessage, false);
+    void load(
+      cacheKey(resource, sessionId, businessId),
+      empty,
+      () => fetcher(businessId),
+      failureMessage,
+      false,
+    );
   }, [resource, sessionId, businessId, empty, failureMessage, fetcher]);
 
   useEffect(() => {
     if (!businessId || !refreshOn?.length) return;
-    const reload = () => { void refresh(); };
+    const reload = () => {
+      void refresh();
+    };
     for (const event of refreshOn) window.addEventListener(event, reload);
-    return () => { for (const event of refreshOn) window.removeEventListener(event, reload); };
+    return () => {
+      for (const event of refreshOn) window.removeEventListener(event, reload);
+    };
   }, [businessId, refreshOn, refresh]);
 
   return {
@@ -166,14 +195,24 @@ export function useBusinessData<T>(options: BusinessDataOptions<T>): BusinessDat
  * Reads already-loaded data outside React, for the local-only calendar and sidebar
  * counters that cannot await a request.
  */
-export function cachedBusinessData<T>(resource: DataKey, sessionId: string, businessId: string | undefined, empty: T): T {
+export function cachedBusinessData<T>(
+  resource: DataKey,
+  sessionId: string,
+  businessId: string | undefined,
+  empty: T,
+): T {
   if (!businessId) return empty;
   const entry = entries.get(cacheKey(resource, sessionId, businessId));
-  return entry?.loaded ? entry.data as T : empty;
+  return entry?.loaded ? (entry.data as T) : empty;
 }
 
 /** Writes loaded data into the cache from outside a component. */
-export function setCachedBusinessData<T>(resource: DataKey, sessionId: string, businessId: string, data: T): void {
+export function setCachedBusinessData<T>(
+  resource: DataKey,
+  sessionId: string,
+  businessId: string,
+  data: T,
+): void {
   const entry = entryFor(cacheKey(resource, sessionId, businessId), data);
   entry.data = data;
   entry.loaded = true;

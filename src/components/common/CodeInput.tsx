@@ -48,21 +48,27 @@ export default function CodeInput({ value, onChange, label, autoFocus = false }:
     focus(Math.min(5, digits.length));
   }
 
-  return <div role="group" aria-label={label} className="grid grid-cols-6 gap-1.5 sm:gap-2">
-    {Array.from({ length: 6 }, (_, index) => <input
-      key={index}
-      ref={(element) => { fields.current[index] = element; }}
-      value={value[index] || ""}
-      onChange={(event) => change(index, event)}
-      onKeyDown={(event) => keyDown(index, event)}
-      onPaste={paste}
-      aria-label={`${label}, ${index + 1}/6`}
-      type="text"
-      inputMode="numeric"
-      autoComplete={index === 0 ? "one-time-code" : "off"}
-      maxLength={6}
-      autoFocus={autoFocus && index === 0}
-      className="h-12 min-w-0 w-full rounded-xl border border-slate-200 bg-slate-50 text-center text-xl font-bold text-slate-900 outline-none transition focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/25"
-    />)}
-  </div>;
+  return (
+    <div role="group" aria-label={label} className="grid grid-cols-6 gap-1.5 sm:gap-2">
+      {Array.from({ length: 6 }, (_, index) => (
+        <input
+          key={index}
+          ref={(element) => {
+            fields.current[index] = element;
+          }}
+          value={value[index] || ""}
+          onChange={(event) => change(index, event)}
+          onKeyDown={(event) => keyDown(index, event)}
+          onPaste={paste}
+          aria-label={`${label}, ${index + 1}/6`}
+          type="text"
+          inputMode="numeric"
+          autoComplete={index === 0 ? "one-time-code" : "off"}
+          maxLength={6}
+          autoFocus={autoFocus && index === 0}
+          className="h-12 min-w-0 w-full rounded-xl border border-slate-200 bg-slate-50 text-center text-xl font-bold text-slate-900 outline-none transition focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/25"
+        />
+      ))}
+    </div>
+  );
 }

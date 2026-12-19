@@ -7,7 +7,11 @@ export async function fetchClients(businessId: string): Promise<Client[]> {
   return (await partnerGet<{ clients: Client[] }>(base(businessId))).clients;
 }
 
-export async function saveClientRecord(businessId: string, client: Client, existing: boolean): Promise<Client> {
+export async function saveClientRecord(
+  businessId: string,
+  client: Client,
+  existing: boolean,
+): Promise<Client> {
   const body = client as unknown as Record<string, unknown>;
   return (await saveRecord<{ client: Client }>(base(businessId), existing ? client.id : null, body)).client;
 }
@@ -22,7 +26,11 @@ export async function uploadClientFile(businessId: string, clientId: string, fil
   await partnerPost(`${base(businessId)}/${clientId}/files`, body);
 }
 
-export async function getServerClientFile(businessId: string, clientId: string, fileId: string): Promise<Blob> {
+export async function getServerClientFile(
+  businessId: string,
+  clientId: string,
+  fileId: string,
+): Promise<Blob> {
   return partnerBlob(`${base(businessId)}/${clientId}/files/${fileId}`, "Faylı yükləmək mümkün olmadı.");
 }
 

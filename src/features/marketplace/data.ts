@@ -29,9 +29,35 @@ export interface Salon {
   contact?: { phone?: string; website?: string; instagram?: string };
 }
 
-export interface SalonBranch { id: string; name: string; address: string; city?: string; hours?: string; phone?: string; amenities?: string[]; description?: string; logo?: string; photos?: string[]; scheduleDays?: Record<string, { isOff: boolean; open: string; close: string }>; whatsapp?: string; instagram?: string; facebook?: string; mapUrl?: string }
+export interface SalonBranch {
+  timeZone?: string;
+  id: string;
+  name: string;
+  address: string;
+  city?: string;
+  hours?: string;
+  phone?: string;
+  amenities?: string[];
+  description?: string;
+  logo?: string;
+  photos?: string[];
+  scheduleDays?: Record<string, { isOff: boolean; open: string; close: string }>;
+  whatsapp?: string;
+  instagram?: string;
+  facebook?: string;
+  mapUrl?: string;
+}
 
-export interface Service { id: number; partnerServiceId?: string; name: string; category?: string; price: number; duration: string }
+export interface Service {
+  maxAdvanceDays?: number;
+  staffIds?: string[];
+  id: number;
+  partnerServiceId?: string;
+  name: string;
+  category?: string;
+  price: number;
+  duration: string;
+}
 
 export function groupServices(services: Service[]): { name: string; services: Service[] }[] {
   if (!services.some((service) => service.category)) return [{ name: "", services }];

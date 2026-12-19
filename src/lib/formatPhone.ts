@@ -1,6 +1,7 @@
 export function formatPhone(value: string) {
   let digits = value.replace(/\D/g, "");
-  if (value.trim().startsWith("+994") || (digits.startsWith("994") && digits.length > 9)) digits = digits.slice(3);
+  if (value.trim().startsWith("+994") || (digits.startsWith("994") && digits.length > 9))
+    digits = digits.slice(3);
   digits = digits.slice(0, 9);
   if (!digits) return "";
   if (digits.length < 3) return `(${digits}`;

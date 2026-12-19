@@ -7,7 +7,12 @@ export async function fetchStaff(businessId: string): Promise<StaffData> {
   return (await partnerGet<{ staffData: StaffData }>(base(businessId))).staffData;
 }
 
-export async function saveStaffMember(businessId: string, member: StaffMember, serviceIds: string[], existing: boolean): Promise<void> {
+export async function saveStaffMember(
+  businessId: string,
+  member: StaffMember,
+  serviceIds: string[],
+  existing: boolean,
+): Promise<void> {
   await saveRecord(base(businessId), existing ? member.id : null, {
     ...member,
     branchIds: member.branchIds?.length ? member.branchIds : [member.branchId],
@@ -21,7 +26,10 @@ export async function deleteStaffMember(businessId: string, id: string): Promise
 
 export async function saveStaffRole(businessId: string, role: StaffRole, existing: boolean): Promise<void> {
   await saveRecord(`${base(businessId)}/roles`, existing ? role.id : null, {
-    name: role.name, description: role.description, commission: role.commission, isDefault: role.isDefault,
+    name: role.name,
+    description: role.description,
+    commission: role.commission,
+    isDefault: role.isDefault,
   });
 }
 

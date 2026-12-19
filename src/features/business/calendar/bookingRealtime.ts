@@ -19,10 +19,16 @@ interface RealtimeConfig {
   scheme: string;
 }
 
-export async function subscribeToBookings(businessId: string, onEvent: (event: BookingChangedDetail) => void): Promise<() => void> {
-  const response = await fetch("/api/v1/realtime/config", { credentials: "include", headers: { Accept: "application/json" } });
+export async function subscribeToBookings(
+  businessId: string,
+  onEvent: (event: BookingChangedDetail) => void,
+): Promise<() => void> {
+  const response = await fetch("/api/v1/realtime/config", {
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
   if (!response.ok) throw new Error("Realtime bağlantısı qurulmadı.");
-  const payload = await response.json() as { data?: { realtime?: RealtimeConfig } };
+  const payload = (await response.json()) as { data?: { realtime?: RealtimeConfig } };
   const config = payload.data?.realtime;
   if (!config?.enabled) return () => {};
 
@@ -39,11 +45,16 @@ export async function subscribeToBookings(businessId: string, onEvent: (event: B
       authorize: async (socketId: string, callback: AuthorizerCallback) => {
         try {
           callback(null, await authorizeBroadcastChannel(socketId, channel.name));
-        } catch (error) { callback(error instanceof Error ? error : new Error("Kanal icazəsi alınmadı."), null); }
+        } catch (error) {
+          callback(error instanceof Error ? error : new Error("Kanal icazəsi alınmadı."), null);
+        }
       },
     }),
   });
   const channel = `business.${businessId}.bookings`;
   echo.private(channel).listen(".booking.changed", (event: BookingChangedDetail) => onEvent(event));
-  return () => { echo.leave(channel); echo.disconnect(); };
+  return () => {
+    echo.leave(channel);
+    echo.disconnect();
+  };
 }

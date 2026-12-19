@@ -22,27 +22,57 @@ export default function Home() {
   const category = categories.find((item) => item.id === selectedCategoryId) || categories[0];
 
   const visibleSalons = (() => {
-    const filtered = getPublicSalons().filter((salon) =>
-      (salon.city || "Bakı") === city && salon.topCategory === selectedCategoryId &&
-      (!selectedSubcategoryId || salon.category === selectedSubcategoryId) &&
-      (!query || [salon.name, salon.tag, salon.location, ...salon.services.map((service) => service.name)]
-        .some((value) => value.toLocaleLowerCase("az").includes(query)))
+    const filtered = getPublicSalons().filter(
+      (salon) =>
+        (salon.city || "Bakı") === city &&
+        salon.topCategory === selectedCategoryId &&
+        (!selectedSubcategoryId || salon.category === selectedSubcategoryId) &&
+        (!query ||
+          [salon.name, salon.tag, salon.location, ...salon.services.map((service) => service.name)].some(
+            (value) => value.toLocaleLowerCase("az").includes(query),
+          )),
     );
-    return [...filtered].sort((a, b) => sortOrder === "rating"
-      ? b.rating - a.rating
-      : sortOrder === "price"
-        ? (a.services[0]?.price || 0) - (b.services[0]?.price || 0)
-        : b.reviewsCount - a.reviewsCount);
+    return [...filtered].sort((a, b) =>
+      sortOrder === "rating"
+        ? b.rating - a.rating
+        : sortOrder === "price"
+          ? (a.services[0]?.price || 0) - (b.services[0]?.price || 0)
+          : b.reviewsCount - a.reviewsCount,
+    );
   })();
 
   return (
     <div className="container mx-auto my-5 px-4 sm:my-12">
-      <CategoryTabMenu activeId={selectedCategoryId} onSelect={(id) => {
-        setSelectedCategoryId(id);
-        setSelectedSubcategoryId(null);
-      }} />
-      <BeautyCategories category={category} selectedId={selectedSubcategoryId} onSelect={(id) => { setSelectedSubcategoryId(!id || id === selectedSubcategoryId ? null : id); document.getElementById("salons")?.scrollIntoView({ behavior: "smooth" }); }} />
-      <BeautyLocation category={category} items={visibleSalons} sortOrder={sortOrder} onSortChange={setSortOrder} favoriteIds={favoriteSalonIds} favoriteMasterIds={favoriteMasterIds} onToggleFavorite={toggleSalonFavorite} onToggleMasterFavorite={toggleMasterFavorite} query={query} onClearFilters={() => { setSelectedSubcategoryId(null); setSearchParams({}); }} />
+      <CategoryTabMenu
+        activeId={selectedCategoryId}
+        onSelect={(id) => {
+          setSelectedCategoryId(id);
+          setSelectedSubcategoryId(null);
+        }}
+      />
+      <BeautyCategories
+        category={category}
+        selectedId={selectedSubcategoryId}
+        onSelect={(id) => {
+          setSelectedSubcategoryId(!id || id === selectedSubcategoryId ? null : id);
+          document.getElementById("salons")?.scrollIntoView({ behavior: "smooth" });
+        }}
+      />
+      <BeautyLocation
+        category={category}
+        items={visibleSalons}
+        sortOrder={sortOrder}
+        onSortChange={setSortOrder}
+        favoriteIds={favoriteSalonIds}
+        favoriteMasterIds={favoriteMasterIds}
+        onToggleFavorite={toggleSalonFavorite}
+        onToggleMasterFavorite={toggleMasterFavorite}
+        query={query}
+        onClearFilters={() => {
+          setSelectedSubcategoryId(null);
+          setSearchParams({});
+        }}
+      />
     </div>
   );
 }

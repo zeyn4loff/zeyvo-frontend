@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 
-interface SiteContact { phone: string; phone_href: string; email: string }
+interface SiteContact {
+  phone: string;
+  phone_href: string;
+  email: string;
+}
 
 export function useSiteContact(): SiteContact | null {
   const [contact, setContact] = useState<SiteContact | null>(null);
@@ -14,7 +18,9 @@ export function useSiteContact(): SiteContact | null {
         return result.data as SiteContact;
       })
       .then(setContact)
-      .catch(() => { if (!controller.signal.aborted) setContact(null); });
+      .catch(() => {
+        if (!controller.signal.aborted) setContact(null);
+      });
     return () => controller.abort();
   }, []);
 

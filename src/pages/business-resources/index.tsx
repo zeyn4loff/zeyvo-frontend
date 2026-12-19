@@ -7,5 +7,9 @@ import BusinessResources from "@/features/business/resources/BusinessResources";
 export default function BusinessResourcesPage() {
   const { session } = useBusinessSession();
   if (!session) return <Navigate to={partnerPath("/auth")} replace />;
-  return <BusinessShell session={session} section="resources"><BusinessResources session={session} /></BusinessShell>;
+  return (
+    <BusinessShell session={session} section="resources">
+      <BusinessResources session={session} />
+    </BusinessShell>
+  );
 }

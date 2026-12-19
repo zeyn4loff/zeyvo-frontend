@@ -4,7 +4,13 @@ import type { MarketingData } from "./marketing";
 import { useActiveBusinessContext } from "../directory/activeContext";
 import { fetchMarketing } from "./marketingApi";
 
-const emptyMarketing: MarketingData = { campaigns: [], promos: [], segments: [], referral: { enabled: false, referrerReward: 10, refereeDiscount: 15, minOrder: 25 }, reviews: [] };
+const emptyMarketing: MarketingData = {
+  campaigns: [],
+  promos: [],
+  segments: [],
+  referral: { enabled: false, referrerReward: 10, refereeDiscount: 15, minOrder: 25 },
+  reviews: [],
+};
 
 export function useMarketing(session: BusinessSession) {
   const activeContext = useActiveBusinessContext(session);
@@ -16,10 +22,36 @@ export function useMarketing(session: BusinessSession) {
   useEffect(() => {
     if (!businessId) return;
     let active = true;
-    queueMicrotask(() => { if (active) setLoading(true); });
-    fetchMarketing(businessId).then((next) => { if (active) { setData(next); setLoadedBusinessId(businessId); setError(""); } }).catch((cause) => { if (active) setError(cause instanceof Error ? cause.message : "Marketinq məlumatları yüklənmədi."); }).finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+    queueMicrotask(() => {
+      if (active) setLoading(true);
+    });
+    fetchMarketing(businessId)
+      .then((next) => {
+        if (active) {
+          setData(next);
+          setLoadedBusinessId(businessId);
+          setError("");
+        }
+      })
+      .catch((cause) => {
+        if (active) setError(cause instanceof Error ? cause.message : "Marketinq məlumatları yüklənmədi.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [businessId]);
-  function update(next: MarketingData) { setData(next); return true; }
-  return { data: loadedBusinessId !== businessId ? emptyMarketing : data, update, loading, error, businessId };
+  function update(next: MarketingData) {
+    setData(next);
+    return true;
+  }
+  return {
+    data: loadedBusinessId !== businessId ? emptyMarketing : data,
+    update,
+    loading,
+    error,
+    businessId,
+  };
 }

@@ -77,7 +77,12 @@ function mediaForm(kind: "logo" | "photo", dataUrl: string, name: string): FormD
 }
 
 /** Uploads newly added pictures and removes the ones the partner deleted. */
-async function syncMedia(businessId: string, branchId: string, next: Branch, previous?: Branch): Promise<void> {
+async function syncMedia(
+  businessId: string,
+  branchId: string,
+  next: Branch,
+  previous?: Branch,
+): Promise<void> {
   const path = businessPath(businessId, "branches", branchId);
   if (next.logo?.startsWith("data:")) {
     await partnerPost(`${path}/media`, mediaForm("logo", next.logo, "logo.jpg"));
@@ -99,17 +104,21 @@ async function reloadBusiness(businessId: string, fallback: Business): Promise<B
 }
 
 export async function createIndividual(value: Business, profile: Branch): Promise<Business> {
-  const created = (await partnerPost<BusinessResponse>(`${base}/individual`, {
-    ...branchPayload(profile),
-    business_description: profile.description ?? value.description,
-  })).business;
+  const created = (
+    await partnerPost<BusinessResponse>(`${base}/individual`, {
+      ...branchPayload(profile),
+      business_description: profile.description ?? value.description,
+    })
+  ).business;
   if (created.primaryBranchId) await syncMedia(created.id, created.primaryBranchId, profile);
   return reloadBusiness(created.id, created);
 }
 
 export async function saveIndividual(value: Business, profile: Branch): Promise<Business> {
   const previous = value as Branch;
-  const saved = (await partnerPatch<BusinessResponse>(`${base}/${value.id}/primary-branch`, branchPayload(profile))).business;
+  const saved = (
+    await partnerPatch<BusinessResponse>(`${base}/${value.id}/primary-branch`, branchPayload(profile))
+  ).business;
   if (saved.primaryBranchId) await syncMedia(saved.id, saved.primaryBranchId, profile, previous);
   return reloadBusiness(saved.id, saved);
 }
@@ -117,7 +126,10 @@ export async function saveIndividual(value: Business, profile: Branch): Promise<
 export async function saveBranch(businessId: string, value: Branch, previous?: Branch): Promise<Business> {
   const branchesPath = businessPath(businessId, "branches");
   const result = previous
-    ? await partnerPatch<BusinessResponse & { branchId?: string }>(`${branchesPath}/${previous.id}`, branchPayload(value))
+    ? await partnerPatch<BusinessResponse & { branchId?: string }>(
+        `${branchesPath}/${previous.id}`,
+        branchPayload(value),
+      )
     : await partnerPost<BusinessResponse & { branchId?: string }>(branchesPath, branchPayload(value));
   const branchId = previous?.id ?? result.branchId;
   if (branchId) await syncMedia(businessId, branchId, value, previous);

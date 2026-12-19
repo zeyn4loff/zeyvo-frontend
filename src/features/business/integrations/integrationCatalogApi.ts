@@ -14,6 +14,10 @@ export interface CatalogIntegration {
 }
 
 export async function fetchIntegrationCatalog(signal?: AbortSignal): Promise<CatalogIntegration[]> {
-  const data = await publicData<{ integrations?: CatalogIntegration[] }>("/api/v1/integrations", "İnteqrasiyalar yüklənmədi.", signal);
+  const data = await publicData<{ integrations?: CatalogIntegration[] }>(
+    "/api/v1/integrations",
+    "İnteqrasiyalar yüklənmədi.",
+    signal,
+  );
   return data.integrations ?? [];
 }
