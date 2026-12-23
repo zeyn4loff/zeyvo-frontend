@@ -1,3 +1,4 @@
+import { Consent } from "../Automation";
 import { useRef, useState } from "react";
 import { showToast } from "@/components/common/toast";
 import { MessageSquare, Send } from "lucide-react";
@@ -179,6 +180,9 @@ export function ClientCommunications({
 
   return (
     <div className="mt-4 space-y-4 text-xs">
+      {serverBusinessId && (
+        <Consent key={serverBusinessId + client.id} id={serverBusinessId} client={client.id} />
+      )}
       {serverBusinessId && (
         <div
           className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600"

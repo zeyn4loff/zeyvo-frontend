@@ -1,3 +1,4 @@
+import { useWaText } from "../automationText";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import BusinessEntryDialog from "../components/BusinessEntryDialog";
 import BusinessDatePicker from "@/features/business/components/BusinessDatePicker";
@@ -20,10 +21,10 @@ function newCampaign(target: Campaign["target"] = "all"): Campaign {
     id: crypto.randomUUID(),
     name: "",
     channel: "whatsapp",
-    type: "automated",
+    type: "broadcast",
     target,
     message: "",
-    schedule: "auto",
+    schedule: "immediate",
     status: "active",
     sentCount: 0,
     deliveredCount: 0,
@@ -64,6 +65,7 @@ export default function MarketingDialog({
   onClose: () => void;
   onSave: (item: Campaign | Promo) => Promise<boolean>;
 }) {
+  const wa = useWaText();
   const translateUi = useCustomerText();
   const [draft, setDraft] = useState<Campaign | Promo>(
     () => item ?? (kind === "campaign" ? newCampaign(initialTarget) : newPromo()),
@@ -87,9 +89,19 @@ export default function MarketingDialog({
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (kind === "campaign" && "message" in draft) {
+      if (draft.schedule === "auto" && (!draft.runAt || Date.parse(draft.runAt) <= Date.now()))
+        return setError(wa("future"));
       if (!draft.name.trim() || !draft.message.trim())
         return setError("Kampaniyanın adı və mesaj mətni tələb olunur.");
-      if (await onSave({ ...draft, name: draft.name.trim(), message: draft.message.trim() })) onClose();
+      if (
+        await onSave({
+          ...draft,
+          runAt: draft.schedule === "auto" ? draft.runAt : null,
+          name: draft.name.trim(),
+          message: draft.message.trim(),
+        })
+      )
+        onClose();
       else setError("Yadda saxlamaq mümkün olmadı.");
       return;
     }
@@ -166,7 +178,12 @@ export default function MarketingDialog({
                 <select
                   className={control}
                   value={draft.channel}
-                  onChange={(e) => change({ channel: e.target.value as Campaign["channel"] })}
+                  onChange={(e) =>
+                    change({
+                      channel: e.target.value as Campaign["channel"],
+                      schedule: e.target.value === "sms" ? "draft" : draft.schedule,
+                    })
+                  }
                 >
                   <option value="whatsapp">{translateUi("ui.whatsappNotification")}</option>
                   <option value="sms">{translateUi("ui.smsMessage")}</option>
@@ -223,14 +240,39 @@ export default function MarketingDialog({
               ))}
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
+              <p className="col-span-full text-xs text-slate-500">{wa("audience")}</p>
+              {draft.schedule === "auto" && (
+                <label className="col-span-full min-w-0">
+                  {wa("when")}
+                  <input
+                    className={control + " w-full min-w-0"}
+                    type="datetime-local"
+                    required
+                    value={
+                      draft.runAt
+                        ? new Date(
+                            Date.parse(draft.runAt) - new Date(draft.runAt).getTimezoneOffset() * 60000,
+                          )
+                            .toISOString()
+                            .slice(0, 16)
+                        : ""
+                    }
+                    onChange={(e) =>
+                      change({ runAt: e.target.value ? new Date(e.target.value).toISOString() : null })
+                    }
+                  />
+                </label>
+              )}
               <Field label={translateUi("ui.sendingMode")}>
                 <select
                   className={control}
                   value={draft.schedule ?? "auto"}
                   onChange={(e) => change({ schedule: e.target.value as Campaign["schedule"] })}
                 >
-                  <option value="auto">{translateUi("ui.onAnAutomaticSchedule")}</option>
-                  <option value="immediate">{translateUi("ui.immediatelyAfterConfirmation")}</option>
+                  <option disabled={draft.channel !== "whatsapp"} value="auto">
+                    {translateUi("ui.onAnAutomaticSchedule")}
+                  </option>
+                  <option value="immediate">{wa("manual")}</option>
                   <option value="draft">{translateUi("ui.saveAsADraftOnly")}</option>
                 </select>
               </Field>

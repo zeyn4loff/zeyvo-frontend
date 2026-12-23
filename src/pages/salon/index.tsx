@@ -47,7 +47,8 @@ export default function SalonPage() {
         />
       </div>
     );
-  if (salon.isIndividual) return <Navigate to={`/master/${salon.specialists?.[0]?.id ?? ""}`} replace />;
+  if (salon.isIndividual)
+    return <Navigate to={`/master/${salon.specialists?.[0]?.id ?? ""}${window.location.search}`} replace />;
 
   const branches = getPublicBranches(salon);
   const selectedBranch = branches.find((branch) => branch.id === branchId) || branches[0];

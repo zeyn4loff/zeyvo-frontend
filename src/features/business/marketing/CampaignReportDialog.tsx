@@ -160,6 +160,8 @@ export default function CampaignReportDialog({
             <LocalizedText value={"ui.refresh"} />
           </button>
           {canSend &&
+            !campaign.runAt &&
+            campaign.schedule !== "draft" &&
             campaign.channel === "whatsapp" &&
             campaign.status === "active" &&
             report?.total === 0 &&

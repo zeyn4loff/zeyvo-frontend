@@ -1,4 +1,4 @@
-export type MarketingTab = "campaigns" | "promocodes" | "segments" | "referral" | "reviews";
+export type MarketingTab = "automation" | "campaigns" | "promocodes" | "segments" | "referral" | "reviews";
 export type Status = "active" | "inactive" | "draft" | "expired";
 export interface Campaign {
   id: string;
@@ -7,6 +7,7 @@ export interface Campaign {
   type: "automated" | "broadcast";
   target: "all" | "vip" | "new" | "risk" | "birthdays";
   message: string;
+  runAt?: string | null;
   schedule?: "auto" | "immediate" | "draft";
   status: Status;
   sentCount?: number;

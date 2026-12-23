@@ -1,3 +1,4 @@
+import { Automation } from "../Automation";
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, QrCode, Smartphone } from "lucide-react";
 import { disconnectWhatsApp, fetchWhatsApp, requestWhatsAppQr } from "./integrationApi";
@@ -168,6 +169,7 @@ export default function WhatsAppConnectionPanel({
           </>
         )}
       </div>
+      {businessId && <Automation key={businessId} id={businessId} />}
     </section>
   );
 }

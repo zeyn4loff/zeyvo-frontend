@@ -1,3 +1,5 @@
+import { Automation } from "../Automation";
+import { useWaText } from "../automationText";
 import BusinessPageLoading from "../components/BusinessPageLoading";
 import { showToast as setMessage } from "../../../components/common/toast";
 import BusinessPagination from "../components/BusinessPagination";
@@ -37,6 +39,7 @@ const tabs: { id: MarketingTab; label: string }[] = [
   { id: "reviews", label: "Rəylər və reputasiya" },
 ];
 export default function BusinessMarketing({ session }: { session: BusinessSession }) {
+  const wa = useWaText();
   const translateUi = useCustomerText();
   const { data, update, loading, error: loadError, businessId } = useMarketing(session);
   const [whatsAppState, setWhatsAppState] = useState("loading");
@@ -85,6 +88,7 @@ export default function BusinessMarketing({ session }: { session: BusinessSessio
   );
   const segments = data.segments ?? [];
   const counts: Record<MarketingTab, number> = {
+    automation: 0,
     campaigns: data.campaigns.filter((x) => x.status === "active").length,
     promocodes: data.promos.filter((x) => x.status === "active").length,
     segments: segments.length,
@@ -262,7 +266,11 @@ export default function BusinessMarketing({ session }: { session: BusinessSessio
             <LocalizedText value={x.label} />
           </BusinessTabButton>
         ))}
+        <BusinessTabButton active={tab === "automation"} onClick={() => setTab("automation")}>
+          {wa("automation")}
+        </BusinessTabButton>
       </BusinessTabNav>
+      {tab === "automation" && businessId && <Automation key={businessId} id={businessId} marketing />}
 
       {(tab === "campaigns" || tab === "promocodes") && (
         <>

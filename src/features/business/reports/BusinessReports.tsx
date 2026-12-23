@@ -1,3 +1,4 @@
+import { Retention, type Stats } from "../Automation";
 import { useBookingUpdates } from "../calendar/useBookingUpdates";
 import { presets, presetDates, type Preset } from "./period";
 import { useEffect, useState } from "react";
@@ -19,6 +20,7 @@ import { useFormatMoney } from "../finance/businessCurrency";
 type Rank = { key: string; name: string; count: number; revenue: number };
 type RevenuePoint = { label: string; services: number; products: number };
 type Report = {
+  retention?: Stats;
   serviceRevenue: number;
   productRevenue: number;
   paidBookings: number;
@@ -288,6 +290,7 @@ export default function BusinessReports({ session }: { session: BusinessSession 
             />
           </section>
           <RevenueChart points={report.series} />
+          {report.retention && <Retention stats={report.retention} />}
           <div className="grid gap-4 lg:grid-cols-2">
             <Ranking title={t("ui.bySpecialist")} rows={report.staff} />
             <Ranking title={t("ui.byService")} rows={report.services} />

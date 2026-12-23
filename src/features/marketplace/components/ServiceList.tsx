@@ -1,3 +1,5 @@
+import { useEffect, useRef } from "react";
+import { useSearchParams } from "react-router";
 import { groupServices, type Service } from "@/features/marketplace/data";
 import { useCustomerText } from "@/features/locale/customerText";
 
@@ -9,6 +11,16 @@ interface Props {
 
 export default function ServiceList({ services, onBook, title = "Xidmətlər və qiymətlər" }: Props) {
   const ct = useCustomerText();
+  const [params] = useSearchParams();
+  const selected = Number(params.get("service"));
+  const opened = useRef<number | null>(null);
+  useEffect(() => {
+    const service = services.find((v) => v.id === selected);
+    if (service && onBook && opened.current !== selected) {
+      opened.current = selected;
+      onBook(service);
+    }
+  }, [selected, services, onBook]);
   return (
     <section className="min-w-0 rounded-3xl border border-slate-200 bg-white p-5">
       <h2 className="mb-4 text-lg font-bold">{ct(title)}</h2>

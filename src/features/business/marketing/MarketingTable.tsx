@@ -1,3 +1,4 @@
+import { useWaText } from "../automationText";
 import ResponsiveTable from "../components/ResponsiveTable";
 import { Copy, Pencil, Trash2, Send, ChartNoAxesColumn } from "lucide-react";
 import BusinessStatusBadge from "../components/BusinessStatusBadge";
@@ -35,6 +36,7 @@ export default function MarketingTable({
   onReport,
   canSend,
 }: Props) {
+  const wa = useWaText();
   const translateUi = useCustomerText();
   const campaign = kind === "campaigns";
   const headers = campaign
@@ -101,9 +103,8 @@ export default function MarketingTable({
                           : translateUi("ui.bulkShipping")}
                       </strong>
                       <span className="mt-1 block text-[11px] text-slate-400">
-                        {entry.schedule === "immediate"
-                          ? translateUi("ui.immediately")
-                          : translateUi("ui.theChartIsSelected")}
+                        {entry.runAt ? new Date(entry.runAt).toLocaleString() : wa("manual")} · {wa("booked")}{" "}
+                        {entry.convertedCount ?? 0}
                       </span>
                     </td>
                     <td className={td}>{translateUi(audience[entry.target])}</td>
