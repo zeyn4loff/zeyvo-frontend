@@ -257,7 +257,7 @@ export default function BusinessProducts({ session }: { session: BusinessSession
       </BusinessHeaderPortal>
       <BusinessHeaderPortal slot="subtitle">{translateUi(tabSubtitles[tab])}</BusinessHeaderPortal>
       <BusinessHeaderPortal slot="actions">
-        <BusinessHeaderButton onClick={headerAction.onClick}>
+        <BusinessHeaderButton data-guide="products.action" onClick={headerAction.onClick}>
           <HeaderIcon />
           {translateUi(headerAction.label)}
         </BusinessHeaderButton>

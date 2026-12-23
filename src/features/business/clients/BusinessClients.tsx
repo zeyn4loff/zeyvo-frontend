@@ -196,6 +196,7 @@ export default function BusinessClients({ session }: { session: BusinessSession 
           <LocalizedText value={"ui.export"} />
         </BusinessHeaderButton>
         <BusinessHeaderButton
+          data-guide="clients.create"
           onClick={() => {
             setOpeningTab("info");
             setEditingId(null);
@@ -226,6 +227,7 @@ export default function BusinessClients({ session }: { session: BusinessSession 
         <label className="business-search-control flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3">
           <Search size={17} className="shrink-0 text-slate-400" />
           <input
+            data-guide="clients.search"
             aria-label={translateUi("ui.searchForACustomer")}
             value={search}
             onChange={(event) => {

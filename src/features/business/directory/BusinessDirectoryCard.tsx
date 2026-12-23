@@ -42,7 +42,10 @@ export default function BusinessDirectoryCard({
     .join(" • ");
 
   return (
-    <article className="space-y-3 p-4 transition-colors hover:bg-slate-50/50 sm:p-5">
+    <article
+      data-guide-business={business.id}
+      className="space-y-3 p-4 transition-colors hover:bg-slate-50/50 sm:p-5"
+    >
       <div className="flex items-start justify-between gap-4 sm:items-center">
         <div className="flex min-w-0 items-center gap-3">
           {!isBusiness && (
@@ -102,6 +105,7 @@ export default function BusinessDirectoryCard({
         <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
+            data-guide="business.publish"
             onClick={onTogglePublication}
             className="min-h-9 rounded-xl bg-slate-100 px-3 text-xs font-semibold text-slate-800"
           >
@@ -109,6 +113,7 @@ export default function BusinessDirectoryCard({
           </button>
           <button
             type="button"
+            data-guide={isBusiness ? undefined : "branch.add"}
             onClick={onEditBusiness}
             aria-label={`${business.name} ${t("ui.edit2")}`}
             className={actionButton}
@@ -152,6 +157,7 @@ export default function BusinessDirectoryCard({
                 <div className="flex shrink-0 items-center gap-1.5">
                   <button
                     type="button"
+                    data-guide="branch.edit"
                     onClick={() => onEditBranch(branch)}
                     aria-label={`${branch.name} ${t("ui.edit2")}`}
                     className={`${branchActionButton} hover:text-slate-700`}
@@ -173,6 +179,7 @@ export default function BusinessDirectoryCard({
           <div className="relative pt-0.5 before:absolute before:-left-[18px] before:top-1/2 before:h-0.5 before:w-4 before:-translate-y-1/2 before:bg-slate-200 sm:before:-left-[22px] sm:before:w-5">
             <button
               type="button"
+              data-guide="branch.add"
               onClick={onAddBranch}
               className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200/80 bg-slate-100/90 px-3 py-2 text-xs font-medium text-slate-800 transition hover:border-amber-300 hover:bg-brand-primary"
             >

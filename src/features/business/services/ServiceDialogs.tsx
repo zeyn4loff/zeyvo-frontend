@@ -34,7 +34,11 @@ function Actions({ onClose }: { onClose: () => void }) {
       >
         <LocalizedText value={"ui.cancel2"} />
       </button>
-      <button type="submit" className="min-h-11 cursor-pointer rounded-xl bg-brand-primary px-5 font-bold">
+      <button
+        data-guide="services.save"
+        type="submit"
+        className="min-h-11 cursor-pointer rounded-xl bg-brand-primary px-5 font-bold"
+      >
         <LocalizedText value={"ui.save"} />
       </button>
     </div>

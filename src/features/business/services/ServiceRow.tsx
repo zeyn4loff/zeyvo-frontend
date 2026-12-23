@@ -69,6 +69,7 @@ export default function ServiceRow({ service, staff, onEdit, onDelete }: Props) 
           <div className="flex items-center gap-1">
             <button
               type="button"
+              data-guide="online.edit"
               onClick={onEdit}
               aria-label={`${service.name} ${translateUi("ui.edit2")}`}
               className="flex size-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-white hover:text-slate-700"

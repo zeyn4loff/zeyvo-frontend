@@ -13,7 +13,7 @@ export function BusinessTabNav({
 }) {
   const t = useCustomerText();
   return (
-    <nav aria-label={t(label)} className="min-w-0 pb-2 sm:overflow-x-auto">
+    <nav data-guide="tabs" aria-label={t(label)} className="min-w-0 pb-2 sm:overflow-x-auto">
       <BusinessTabRail centered={centered}>{children}</BusinessTabRail>
     </nav>
   );
@@ -30,11 +30,13 @@ export function BusinessTabRail({ children, centered = false }: { children: Reac
 }
 
 export function BusinessTabButton({
+  guide,
   active,
   children,
   count,
   onClick,
 }: {
+  guide?: string;
   active: boolean;
   children: ReactNode;
   count?: number;
@@ -45,6 +47,7 @@ export function BusinessTabButton({
     <button
       type="button"
       onClick={onClick}
+      data-guide={guide}
       aria-current={active ? "page" : undefined}
       className={businessTabClass(active)}
     >
@@ -75,7 +78,7 @@ export function FormSections<T extends string>({
 }) {
   const t = useCustomerText();
   return (
-    <nav aria-label={t(label)} className="min-w-0 shrink-0 overflow-x-auto pb-1">
+    <nav data-guide="tabs" aria-label={t(label)} className="min-w-0 shrink-0 overflow-x-auto pb-1">
       <select
         aria-label={t(label)}
         className="block w-full min-h-11 rounded-xl bg-slate-100 px-3 text-sm font-semibold sm:hidden"

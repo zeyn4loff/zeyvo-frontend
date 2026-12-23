@@ -101,6 +101,7 @@ export default function BusinessServices({ session }: { session: BusinessSession
       await refresh();
       setLinkedDismissed(true);
       setEditingService(undefined);
+      window.dispatchEvent(new Event("zeyvi:service-saved"));
       showToast(translateUi("ui.serviceSaved"));
       return true;
     } catch (cause) {
@@ -191,6 +192,7 @@ export default function BusinessServices({ session }: { session: BusinessSession
         </BusinessHeaderButton>
         <BusinessHeaderButton
           disabled={!businessId || loading || !!loadError}
+          data-guide="services.create"
           onClick={() => openService()}
           className="flex-1 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
         >

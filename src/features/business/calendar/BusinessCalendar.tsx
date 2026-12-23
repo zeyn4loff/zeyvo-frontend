@@ -250,7 +250,10 @@ export default function BusinessCalendar({
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-4 px-3 py-3 sm:space-y-6 sm:px-7 sm:py-7">
-      <section className="flex flex-col gap-2 sm:gap-3 xl:flex-row xl:items-center xl:justify-between">
+      <section
+        data-guide="calendar.toolbar"
+        className="flex flex-col gap-2 sm:gap-3 xl:flex-row xl:items-center xl:justify-between"
+      >
         <div className={`min-w-0 items-center gap-2 ${view === "pending" ? "hidden" : "flex"}`}>
           <div className="flex shrink-0 items-center rounded-xl bg-slate-100 p-0.5 sm:p-1">
             <button
@@ -296,6 +299,7 @@ export default function BusinessCalendar({
               ).map((item) => (
                 <BusinessTabButton
                   key={item.value}
+                  guide={item.value === "pending" ? "calendar.pending" : undefined}
                   active={view === item.value}
                   onClick={() => setView(item.value)}
                 >
@@ -313,6 +317,7 @@ export default function BusinessCalendar({
           )}
           <button
             type="button"
+            data-guide="calendar.create"
             onClick={openNewBooking}
             data-wide={view === "pending"}
             className="calendar-create flex min-h-11 w-full cursor-pointer items-center justify-center gap-1 rounded-xl bg-brand-primary px-2 text-sm font-bold sm:ml-auto sm:w-auto sm:px-4 sm:text-xs"

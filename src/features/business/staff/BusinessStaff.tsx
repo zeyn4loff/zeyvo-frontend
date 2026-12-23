@@ -163,6 +163,7 @@ export default function BusinessStaff({ session }: { session: BusinessSession })
         {tab === "team" && (
           <BusinessHeaderButton
             variant="secondary"
+            data-guide="staff.schedule"
             onClick={() => setTab("schedule")}
             className="flex-1 sm:flex-none"
           >
@@ -176,7 +177,11 @@ export default function BusinessStaff({ session }: { session: BusinessSession })
             <LocalizedText value={"ui.newPosition"} />
           </BusinessHeaderButton>
         ) : (
-          <BusinessHeaderButton onClick={() => openStaff()} className="flex-1 sm:flex-none">
+          <BusinessHeaderButton
+            data-guide="staff.create"
+            onClick={() => openStaff()}
+            className="flex-1 sm:flex-none"
+          >
             <Plus />
             <LocalizedText value={"ui.newSpecialist"} />
           </BusinessHeaderButton>

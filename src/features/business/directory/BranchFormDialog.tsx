@@ -611,6 +611,7 @@ export default function BranchFormDialog({
           {tabs.map((item) => (
             <BusinessTabButton
               key={item.id}
+              guide={item.id === "schedule" ? "branch.schedule" : undefined}
               active={tab === item.id}
               onClick={() => setTab(item.id)}
               count={item.id === "interior" ? draft.photos.length : undefined}

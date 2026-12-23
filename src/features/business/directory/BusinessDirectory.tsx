@@ -172,7 +172,11 @@ export default function BusinessDirectory({ session }: { session: BusinessSessio
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-7 sm:py-7">
       <BusinessHeaderPortal>
-        <BusinessHeaderButton onClick={() => setEditingBusiness(null)} className="w-full sm:w-auto">
+        <BusinessHeaderButton
+          data-guide="business.create"
+          onClick={() => setEditingBusiness(null)}
+          className="w-full sm:w-auto"
+        >
           <Plus />
           {t("ui.newBusinessOrIndependentSpecialist2")}
         </BusinessHeaderButton>

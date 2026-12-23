@@ -138,7 +138,7 @@ export default function BusinessLoyalty({ session }: { session: BusinessSession 
         <LocalizedText value={"ui.loyaltyCardsGiftCardsAndSubscriptions"} />
       </BusinessHeaderPortal>
       <BusinessHeaderPortal slot="actions">
-        <BusinessHeaderButton onClick={() => setEditing(null)}>
+        <BusinessHeaderButton data-guide="loyalty.create" onClick={() => setEditing(null)}>
           <Plus />
           {translateUi(tabs.find((x) => x.id === tab)?.action ?? "")}
         </BusinessHeaderButton>

@@ -166,11 +166,16 @@ export default function BusinessReports({ session }: { session: BusinessSession 
       <BusinessHeaderPortal slot="subtitle">
         {t("ui.revenueSpecialistAndServiceResults")}
       </BusinessHeaderPortal>
-      <section aria-label={t("ui.reportingPeriod")} className="space-y-3 border-b border-slate-100 pb-3">
+      <section
+        data-guide="reports.period"
+        aria-label={t("ui.reportingPeriod")}
+        className="space-y-3 border-b border-slate-100 pb-3"
+      >
         <div className="flex flex-wrap items-center gap-2 sm:justify-between">
           <div
             className="min-w-0 max-w-full overflow-x-auto max-sm:w-full"
             role="group"
+            data-guide="reports.period"
             aria-label={t("ui.reportingPeriod")}
           >
             <BusinessTabRail>
@@ -255,7 +260,11 @@ export default function BusinessReports({ session }: { session: BusinessSession 
       )}
       {validPeriod && report && (
         <>
-          <section className="grid gap-3 sm:grid-cols-3" aria-label={t("ui.financeOverview")}>
+          <section
+            className="grid gap-3 sm:grid-cols-3"
+            data-guide="reports.summary"
+            aria-label={t("ui.financeOverview")}
+          >
             <BusinessMetricCard
               label={t("ui.serviceRevenue")}
               value={money(report.serviceRevenue)}

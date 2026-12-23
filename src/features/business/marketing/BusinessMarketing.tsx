@@ -238,7 +238,7 @@ export default function BusinessMarketing({ session }: { session: BusinessSessio
       </BusinessHeaderPortal>
       {(tab === "campaigns" || tab === "promocodes") && (
         <BusinessHeaderPortal slot="actions">
-          <BusinessHeaderButton onClick={() => setEditing(null)}>
+          <BusinessHeaderButton data-guide="marketing.create" onClick={() => setEditing(null)}>
             <Plus />
             {translateUi(tab === "campaigns" ? "Yeni kampaniya" : "Yeni promokod")}
           </BusinessHeaderButton>

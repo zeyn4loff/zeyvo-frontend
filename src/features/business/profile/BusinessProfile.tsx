@@ -214,6 +214,13 @@ export default function BusinessProfile({ session, tab }: { session: BusinessSes
         {tabs.map((item) => (
           <NavLink
             key={item.id}
+            data-guide={
+              item.id === "personal"
+                ? "profile.contacts"
+                : item.id === "social"
+                  ? "profile.social"
+                  : undefined
+            }
             to={partnerPath(`/profile/${item.id}`)}
             onClick={() => {
               setError("");

@@ -369,7 +369,7 @@ export default function BusinessFinance({ session }: { session: BusinessSession 
       </BusinessHeaderPortal>
       <BusinessHeaderPortal slot="actions">
         {tab === "accounts" && (
-          <BusinessHeaderButton onClick={openPos}>
+          <BusinessHeaderButton data-guide="finance.pos" onClick={openPos}>
             <ShoppingBag />
             {t("ui.pointOfSalePos")}
           </BusinessHeaderButton>

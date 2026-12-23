@@ -1,5 +1,5 @@
 import { partnerPath } from "@/features/business/partnerPath";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import { Menu, ShoppingBag, X } from "lucide-react";
 import { useBusinessSession } from "../auth/useBusinessSession";
@@ -22,6 +22,7 @@ import { useSiteBranding } from "@/features/branding/siteBrandingContext";
 import PageLoadingIndicator from "@/components/common/PageLoadingIndicator";
 import { useCustomerText } from "@/features/locale/customerText";
 
+const PartnerAssistant = lazy(() => import("../assistant/PartnerAssistant"));
 export default function BusinessShell({
   session,
   section = "business",
@@ -46,6 +47,7 @@ export default function BusinessShell({
   const activeBusiness =
     businesses.find((business) => business.id === activeContext?.businessId) ??
     readBusinesses(session).find((business) => business.id === activeContext?.businessId);
+  const assistantBusiness = activeBusiness?.id ?? (section === "business" ? businesses[0]?.id : undefined);
   const hasBusinessContext = Boolean(activeContext && activeBusiness);
   const access = activeBusiness?.access;
   const canOpenPos =
@@ -116,6 +118,7 @@ export default function BusinessShell({
                   setMenuOpen(false);
                   setPosOpen(true);
                 }}
+                data-guide="pos.open"
                 className="mt-6 flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-primary px-3.5 text-xs font-bold text-[#101114]"
               >
                 <ShoppingBag size={16} />
@@ -182,11 +185,24 @@ export default function BusinessShell({
                     ref={setHeaderActions}
                     className="partner-actions col-span-full row-start-2 flex w-full min-w-0 flex-wrap gap-2 empty:hidden sm:w-auto sm:justify-end"
                   />
-                  <StaffInvitationInbox
-                    email={session.email}
-                    session={session}
-                    businessId={activeContext?.businessId}
-                  />
+                  <div className="flex items-center gap-1.5">
+                    {!businessesLoading && (
+                      <Suspense fallback={null}>
+                        <PartnerAssistant
+                          key={session.id + ":" + assistantBusiness + ":" + section}
+                          user={session.id}
+                          business={assistantBusiness}
+                          section={section}
+                          menu={setMenuOpen}
+                        />
+                      </Suspense>
+                    )}
+                    <StaffInvitationInbox
+                      email={session.email}
+                      session={session}
+                      businessId={activeContext?.businessId}
+                    />
+                  </div>
                 </div>
               </div>
             </header>

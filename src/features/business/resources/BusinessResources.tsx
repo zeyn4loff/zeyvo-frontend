@@ -175,6 +175,7 @@ export default function BusinessResources({ session }: { session: BusinessSessio
         </BusinessHeaderButton>
         <BusinessHeaderButton
           disabled={!activeContext}
+          data-guide="resources.create"
           onClick={() => openResource()}
           className="flex-1 sm:flex-none"
         >

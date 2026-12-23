@@ -99,6 +99,7 @@ function NumberField({
         <div className="relative min-w-0 flex-1">
           <input
             id={name}
+            data-guide={name === "duration" ? "services.duration" : undefined}
             name={name}
             type="number"
             min={min}
@@ -167,6 +168,7 @@ export default function ServiceGeneralFields({
       <label className={businessLabelClass}>
         <LocalizedText value={"ui.serviceName2"} />
         <input
+          data-guide="services.name"
           name="name"
           required
           maxLength={120}
@@ -316,6 +318,7 @@ export default function ServiceGeneralFields({
             )}{" "}
             ({currencySign}) *
             <input
+              data-guide="services.price"
               name="price"
               type="number"
               min="0"

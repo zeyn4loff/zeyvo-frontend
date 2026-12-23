@@ -53,6 +53,9 @@ export async function subscribeToBookings(
     }),
   });
   const channel = `business.${businessId}.bookings`;
+  echo
+    .channel("partner-assistant")
+    .listen(".assistant.published", () => window.dispatchEvent(new Event("zeyvi:refresh")));
   const connection = echo.connector.pusher.connection;
   const disconnected = () => onConnection(false);
   connection.bind("disconnected", disconnected);
