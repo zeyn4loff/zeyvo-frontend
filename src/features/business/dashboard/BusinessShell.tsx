@@ -1,9 +1,7 @@
-import { Link as ProfileShortcut } from "react-router";
-import { Link2 as ProfileIcon } from "lucide-react";
 import { partnerPath } from "@/features/business/partnerPath";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
-import { Menu, ShoppingBag, X } from "lucide-react";
+import { Link2, Menu, ShoppingBag, X } from "lucide-react";
 import { useBusinessSession } from "../auth/useBusinessSession";
 import BusinessPosDialog from "../pos/BusinessPosDialog";
 import type { BusinessSession } from "../auth/businessSession";
@@ -132,13 +130,14 @@ export default function BusinessShell({
               </button>
             )}
             {activeBusiness && canSeeBusinessSection("online-profile", access) && (
-              <ProfileShortcut
-                className="grid size-9 shrink-0 place-items-center rounded-xl bg-slate-100"
-                aria-label={businessNavigationLabel("online-profile", language)}
+              <Link
+                className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2 text-center text-xs font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-brand-primary"
+                onClick={() => setMenuOpen(false)}
                 to={partnerPath("/online-profile") + "?tab=links"}
               >
-                <ProfileIcon size={17} />
-              </ProfileShortcut>
+                <Link2 size={16} className="shrink-0 text-brand-primary" aria-hidden="true" />
+                {translateUi("online.links")}
+              </Link>
             )}
             {!businessesLoading && (
               <div className="mt-6">
