@@ -23,6 +23,12 @@ const labels: Record<BusinessSection, Record<Language, string>> = {
   marketing: { az: "Marketinq", ru: "Маркетинг", tr: "Pazarlama", en: "Marketing" },
   integrations: { az: "İnteqrasiyalar", ru: "Интеграции", tr: "Entegrasyonlar", en: "Integrations" },
   finance: { az: "Maliyyə & Kassa", ru: "Финансы и касса", tr: "Finans ve kasa", en: "Finance & cash" },
+  "online-profile": {
+    az: "Onlayn profil",
+    ru: "Онлайн-профиль",
+    tr: "Çevrimiçi profil",
+    en: "Online profile",
+  },
   reports: { az: "Hesabatlar", ru: "Отчёты", tr: "Raporlar", en: "Reports" },
   profile: { az: "Profil", ru: "Профиль", tr: "Profil", en: "Profile" },
 };

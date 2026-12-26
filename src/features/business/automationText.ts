@@ -1,5 +1,32 @@
 import { useLanguage } from "@/features/locale/language";
 const words: Record<string, string[]> = {
+  history: ["WhatsApp tarixçəsi", "История WhatsApp", "WhatsApp geçmişi", "WhatsApp history"],
+  any: ["Bütün statuslar", "Все статусы", "Tüm durumlar", "All statuses"],
+  pending: ["Gözləyir", "Ожидает", "Bekliyor", "Pending"],
+  queued: ["Növbədə", "В очереди", "Sırada", "Queued"],
+  sending: ["Göndərilir", "Отправляется", "Gönderiliyor", "Sending"],
+  skipped: ["Buraxıldı", "Пропущено", "Atlandı", "Skipped"],
+  offline: ["WhatsApp bağlı deyil", "WhatsApp не подключён", "WhatsApp bağlı değil", "WhatsApp disconnected"],
+  retry: ["Yenidən göndər", "Отправить повторно", "Yeniden gönder", "Retry delivery"],
+  prev: ["Əvvəlki", "Назад", "Önceki", "Previous"],
+  next: ["Növbəti", "Далее", "Sonraki", "Next"],
+  reload: ["Yenilə", "Обновить", "Yenile", "Refresh"],
+  empty: ["Mesaj yoxdur", "Нет сообщений", "Mesaj yok", "No messages"],
+  loading: ["Yüklənir…", "Загрузка…", "Yükleniyor…", "Loading…"],
+  campaign: ["Kampaniya", "Кампания", "Kampanya", "Campaign"],
+  failure: ["Xəta", "Ошибка", "Hata", "Failed"],
+  requeued: [
+    "Yenidən növbəyə əlavə edildi",
+    "Сообщение снова в очереди",
+    "Tekrar sıraya alındı",
+    "Queued again",
+  ],
+  historyTime: [
+    "Göndərilmə və ya planlaşdırılan vaxt · Bakı",
+    "Время отправки или плановое время · Баку",
+    "Gönderim veya planlama saati · Bakü",
+    "Sent or scheduled time · Baku",
+  ],
   service: [
     "Xidmətin öz xatırlatma vaxtı",
     "Дополнительно по времени из услуги",

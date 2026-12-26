@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import {
   Building2,
   CalendarDays,
+  Globe,
   ChartColumn,
   Gift,
   Link2,
@@ -27,6 +28,7 @@ import { useCustomerText } from "@/features/locale/customerText";
 const entries = [
   { id: "calendar", icon: CalendarDays },
   { id: "business", icon: Building2 },
+  { id: "online-profile", icon: Globe },
   { id: "resources", icon: Settings2 },
   { id: "products", icon: Package },
   { id: "staff", icon: Users },

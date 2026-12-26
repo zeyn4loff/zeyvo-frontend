@@ -1,3 +1,4 @@
+import { bakuDate } from "../reports/period";
 import { Automation } from "../Automation";
 import { useWaText } from "../automationText";
 import BusinessPageLoading from "../components/BusinessPageLoading";
@@ -215,8 +216,7 @@ export default function BusinessMarketing({ session }: { session: BusinessSessio
           {
             title: "Müddəti bitənlər",
             value: data.promos.filter(
-              (x) =>
-                x.status === "expired" || (x.endDate && x.endDate < new Date().toISOString().slice(0, 10)),
+              (x) => x.status === "expired" || (x.endDate && x.endDate < bakuDate.format(new Date())),
             ).length,
             unit: "kod",
             detail: "Vaxtı və ya limiti tamamlanıb",

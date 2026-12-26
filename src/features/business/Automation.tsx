@@ -1,3 +1,4 @@
+import { AutomationHistory } from "./AutomationHistory";
 import { useState, useEffect } from "react";
 import { ChevronDown, MessageCircle } from "lucide-react";
 import { partnerGet, partnerPost, businessPath, PartnerApiError } from "./api/client";
@@ -123,6 +124,7 @@ export function Automation({ id, marketing = false }: { id: string; marketing?: 
       <p className="text-xs leading-5 text-slate-500">
         {t("connect")} {marketing && t("hint")}
       </p>
+      <AutomationHistory key={url} url={url} />
       {!!data.failed && (
         <p className="text-amber-800">
           {t("failed")} · {data.failed}

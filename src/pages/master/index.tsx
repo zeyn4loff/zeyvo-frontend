@@ -1,13 +1,11 @@
+import { profileFor, type CatalogBusiness } from "@/features/marketplace/publicCatalog";
+import { Navigate as RedirectToProfile } from "react-router";
 import { Link, useNavigate, useParams } from "react-router";
 import Breadcrumbs from "@/features/marketplace/components/Breadcrumbs";
 import ServiceList from "@/features/marketplace/components/ServiceList";
 import type { Service } from "@/features/marketplace/data";
 import { useCustomer } from "@/features/customer/useCustomer";
-import {
-  getPublicSalons,
-  getPublicSpecialists,
-  useMarketplaceRevision,
-} from "@/features/marketplace/publicCatalog";
+import { getPublicSalons, useMarketplaceRevision } from "@/features/marketplace/publicCatalog";
 import { getPublicBranches } from "@/features/marketplace/publicDetails";
 import MasterHero from "./MasterHero";
 import PhotoGallery from "@/features/marketplace/components/PhotoGallery";
@@ -17,15 +15,20 @@ import { UserRoundSearch } from "lucide-react";
 import { useCustomerText } from "@/features/locale/customerText";
 import { useTranslations } from "@/features/locale/language";
 
-export default function MasterPage() {
+export default function MasterPage({ direct, target }: { direct?: CatalogBusiness; target?: number }) {
   useMarketplaceRevision();
   const ct = useCustomerText();
   const { t } = useTranslations();
   const { id } = useParams();
+  const numeric = target ?? Number(id);
+  const canonical = direct ? undefined : profileFor(numeric, true);
+  const paused = direct?.paused;
+  const all = getPublicSalons(direct ? [direct] : undefined);
   const navigate = useNavigate();
-  const master = getPublicSpecialists().find((item) => item.id === Number(id));
+  const master = all.flatMap((s) => s.specialists ?? []).find((item) => item.id === numeric);
   const { favoriteMasterIds, toggleMasterFavorite, openBooking } = useCustomer();
 
+  if (canonical) return <RedirectToProfile replace to={"/" + canonical + window.location.search} />;
   if (!master)
     return (
       <div className="container mx-auto px-4 py-8 sm:py-12">
@@ -45,18 +48,19 @@ export default function MasterPage() {
       </div>
     );
 
-  const salon = getPublicSalons().find((item) => item.id === master.salonId);
+  const salon = all.find((item) => item.id === master.salonId);
   const linkedSalon = salon?.isIndividual ? undefined : salon;
   const workplaceBranch = linkedSalon
     ? getPublicBranches(linkedSalon).find((branch) => branch.id === master.partnerBranchId)
     : undefined;
   const book = (service?: Service) => {
-    if (salon) openBooking(salon, master, service);
+    if (salon && !paused) openBooking(salon, master, service);
   };
   const portfolio = master.portfolio ?? [];
 
   return (
     <div className="container mx-auto space-y-4 px-4 py-5 pb-28 sm:space-y-6 sm:py-7">
+      {paused && <p className="rounded-2xl bg-amber-50 p-4 text-sm">{ct("online.paused")}</p>}
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -71,8 +75,8 @@ export default function MasterPage() {
         master={master}
         salon={linkedSalon}
         location={workplaceBranch?.address || (salon?.isIndividual ? salon.location : undefined)}
-        hasBooking={!!salon}
-        hasSlots={!!linkedSalon?.services.length}
+        hasBooking={!!salon && !paused}
+        hasSlots={!paused && !!linkedSalon?.services.length}
         isFavorite={favoriteMasterIds.includes(master.id)}
         onToggleFavorite={() => toggleMasterFavorite(master.id)}
         onBook={book}
@@ -92,12 +96,15 @@ export default function MasterPage() {
               <section className="rounded-3xl border border-slate-200 bg-white p-5">
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="text-lg font-bold">{ct("ui.workplace")}</h2>
-                  <Link to={`/salon/${linkedSalon.id}`} className="text-xs font-semibold underline">
+                  <Link
+                    to={direct?.slug ? "/" + direct.slug : `/salon/${linkedSalon.id}`}
+                    className="text-xs font-semibold underline"
+                  >
                     {ct("ui.viewVenue")}
                   </Link>
                 </div>
                 <Link
-                  to={`/salon/${linkedSalon.id}`}
+                  to={direct?.slug ? "/" + direct.slug : `/salon/${linkedSalon.id}`}
                   className="mt-4 flex min-w-0 items-center gap-3 rounded-2xl bg-slate-50 p-3"
                 >
                   <img
@@ -118,7 +125,9 @@ export default function MasterPage() {
               </section>
             </>
           )}
-          {salon && <ServiceList services={master.services ?? salon.services} onBook={book} />}
+          {salon && (
+            <ServiceList services={master.services ?? salon.services} onBook={paused ? undefined : book} />
+          )}
           {portfolio.length > 0 && (
             <div>
               <PhotoGallery images={portfolio} title={ct("ui.portfolio")} />
@@ -133,6 +142,8 @@ export default function MasterPage() {
             <p className="mt-1 text-xs text-slate-500">{ct("ui.chooseATimeWithoutCalling")}</p>
             <button
               type="button"
+              hidden={paused}
+              disabled={paused}
               onClick={() => book()}
               className="mt-5 min-h-11 w-full rounded-xl bg-brand-primary px-4 text-sm font-bold"
             >
@@ -149,6 +160,8 @@ export default function MasterPage() {
             </p>
             <button
               type="button"
+              hidden={paused}
+              disabled={paused}
               onClick={() => book()}
               className="mt-5 min-h-11 w-full rounded-xl bg-brand-primary px-4 text-sm font-bold"
             >

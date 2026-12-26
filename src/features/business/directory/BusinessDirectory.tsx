@@ -1,3 +1,7 @@
+import { resolveActiveContext } from "./activeContext";
+import { useNavigate } from "react-router";
+import { partnerPath } from "../partnerPath";
+import { selectActiveContext } from "./activeContext";
 import BusinessPageLoading from "../components/BusinessPageLoading";
 import { showToast } from "@/components/common/toast";
 import EmptyState from "../../../components/common/EmptyState";
@@ -21,7 +25,6 @@ import {
   removeBusiness,
   removeBranch,
   fetchBusinesses,
-  setBusinessPublication,
 } from "./businessDirectoryApi";
 import { useCustomerText } from "@/features/locale/customerText";
 import LocalizedText from "@/features/locale/LocalizedText";
@@ -129,18 +132,22 @@ export default function BusinessDirectory({ session }: { session: BusinessSessio
     }
   }
 
-  async function togglePublication(business: Business) {
-    const publishing = business.status !== "published";
-    try {
-      const saved = await setBusinessPublication(business.id, publishing);
-      update(businesses.map((item) => (item.id === saved.id ? saved : item)));
-      setSaveError("");
-      showToast(t(publishing ? "ui.businessPublishedInTheCatalog" : "ui.businessHiddenFromTheCatalog"));
-    } catch (issue) {
-      setSaveError(issue instanceof Error ? issue.message : t("ui.couldNotChangeTheBusinessStatus"));
+  const navigate = useNavigate();
+  async function openOnlineProfile(business: Business) {
+    const active = resolveActiveContext(session);
+    const branch =
+      active?.businessId === business.id
+        ? active.branchId
+        : business.type === "individual"
+          ? business.id
+          : business.branches[0]?.id;
+    if (!branch) {
+      setEditingBranch({ businessId: business.id });
+      return;
     }
+    if (await selectActiveContext(session, business.id, branch)) navigate(partnerPath("/online-profile"));
+    else setSaveError(t("online.error"));
   }
-
   async function deleteItem() {
     if (!deleting || deletionBlock) return;
     try {
@@ -223,7 +230,7 @@ export default function BusinessDirectory({ session }: { session: BusinessSessio
                     setDeleting({ businessId: business.id, branchId: branch.id, name: branch.name })
                   }
                   onAddBranch={() => setEditingBranch({ businessId: business.id })}
-                  onTogglePublication={() => void togglePublication(business)}
+                  onManageProfile={() => void openOnlineProfile(business)}
                 />
               ))}
             </div>

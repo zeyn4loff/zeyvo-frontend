@@ -52,7 +52,9 @@ const tabs: { id: FinanceTab; label: string }[] = [
 export default function BusinessFinance({ session }: { session: BusinessSession }) {
   const t = useCustomerText();
   const { data, update, loading, error: loadError, refresh } = useFinance(session);
-  const reportBusinessId = useActiveBusinessContext(session)?.businessId;
+  const context = useActiveBusinessContext(session);
+  const reportBusinessId = context?.businessId;
+  const [register, setRegister] = useState("");
   const { openPos } = useContext(BusinessHeaderContext);
   const { data: staffData } = useStaff(session);
   const staff = staffData.members;
@@ -76,8 +78,9 @@ export default function BusinessFinance({ session }: { session: BusinessSession 
   const [monthFilter, setMonthFilter] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const cashAccount = data.accounts.find((x) => x.type === "cash");
-  const openShift = data.shifts.find((x) => !x.closedAt);
+  const registers = data.accounts.filter((a) => a.type === "cash");
+  const openShift = data.shifts.find((s) => !s.closedAt && (!s.branchId || s.branchId === context?.branchId));
+  const cashAccount = registers.find((a) => a.id === (openShift?.accountId || register)) ?? registers[0];
   const today = localDate();
   const todayTxs = data.transactions.filter((x) => x.date === today);
   const totalBalance = roundMoney(data.accounts.reduce((sum, x) => sum + accountBalance(data, x.id), 0));
@@ -182,7 +185,11 @@ export default function BusinessFinance({ session }: { session: BusinessSession 
   async function saveAccrual(item: PayrollAccrual) {
     if (!item.staffId || !item.period || !Number.isFinite(item.amount) || item.amount <= 0)
       return "Əməkdaş, ay və məbləği daxil edin.";
-    if (data.payroll.some((x) => x.staffId === item.staffId && x.period === item.period))
+    if (
+      data.payroll.some(
+        (x) => x.staffId === item.staffId && x.period === item.period && x.amount !== x.automaticShare,
+      )
+    )
       return "Bu əməkdaş üçün həmin ayın maaşı artıq hesablanıb.";
     return saved(
       (id) => saveFinanceRecord(id, "payroll", null, { ...item }),
@@ -249,6 +256,7 @@ export default function BusinessFinance({ session }: { session: BusinessSession 
         number,
         cashier: values.cashier.trim(),
         accountId: cashAccount.id,
+        branchId: context?.branchId,
         openedAt: new Date().toISOString(),
         openingCash: roundMoney(values.openingCash),
         closedAt: "",
@@ -264,8 +272,9 @@ export default function BusinessFinance({ session }: { session: BusinessSession 
       (id) =>
         runFinanceAction(id, "shift-close", {
           shiftId: openShift.id,
+          expectedCash: openShift.expectedCash,
           actualCash: roundMoney(values.actualCash),
-          note: values.note.trim() || openShift.note,
+          note: values.note.trim() || null,
         }),
       "Növbə bağlandı və Z-hesabat təsdiqləndi.",
     );
@@ -391,22 +400,64 @@ export default function BusinessFinance({ session }: { session: BusinessSession 
         ))}
       </BusinessTabNav>
       {tab === "accounts" && (
-        <FinanceAccountsView
-          data={data}
-          totalBalance={totalBalance}
-          todayTxs={todayTxs}
-          openShift={openShift}
-          cashAccount={cashAccount}
-          onOpenPos={openPos}
-          onTransfer={(accountId) => {
-            setTransferSourceId(accountId);
-            setTransactionType("transfer");
-            setTransactionDialog(null);
-          }}
-          setShiftDialog={setShiftDialog}
-          setAccountDialog={setAccountDialog}
-          setDeleting={setDeleting}
-        />
+        <>
+          {data.canSetShiftPolicy && (
+            <label className="mb-4 flex min-h-12 items-center gap-3 rounded-2xl border border-slate-200 p-4 text-sm font-semibold">
+              <input
+                type="checkbox"
+                className="size-5 shrink-0 accent-lime-500"
+                checked={!!data.waReceipts}
+                onChange={async (e) => {
+                  const required = e.target.checked;
+                  const issue = await update((id) => runFinanceAction(id, "receipt-policy", { required }));
+                  if (issue) setMessage(t(issue));
+                }}
+              />
+              {t("checkout.wa")}
+            </label>
+          )}
+          {registers.length > 1 && (
+            <label className="mb-3 block text-sm font-bold">
+              {t("ui.cashAccount")} · {context?.branchName}
+              <select
+                className="mt-1 block min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 sm:max-w-sm"
+                value={cashAccount?.id}
+                disabled={!!openShift}
+                onChange={(e) => setRegister(e.target.value)}
+              >
+                {registers.map((a) => (
+                  <option
+                    key={a.id}
+                    value={a.id}
+                    disabled={data.shifts.some((s) => !s.closedAt && s.accountId === a.id)}
+                  >
+                    {a.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <FinanceAccountsView
+            data={data}
+            totalBalance={totalBalance}
+            todayTxs={todayTxs}
+            openShift={openShift}
+            cashAccount={cashAccount}
+            onOpenPos={openPos}
+            onPolicyChange={async (required) => {
+              const issue = await update((id) => runFinanceAction(id, "shift-policy", { required }));
+              if (issue) setMessage(t(issue));
+            }}
+            onTransfer={(accountId) => {
+              setTransferSourceId(accountId);
+              setTransactionType("transfer");
+              setTransactionDialog(null);
+            }}
+            setShiftDialog={setShiftDialog}
+            setAccountDialog={setAccountDialog}
+            setDeleting={setDeleting}
+          />
+        </>
       )}
       {tab === "transactions" && (
         <FinanceTransactionsView
@@ -434,6 +485,21 @@ export default function BusinessFinance({ session }: { session: BusinessSession 
           setTransactionDialog={setTransactionDialog}
           setDeleting={setDeleting}
         />
+      )}
+      {tab === "payroll" && data.canSetShiftPolicy && (
+        <label className="mb-4 flex min-h-12 items-center gap-3 rounded-2xl border border-slate-200 p-4 text-sm font-bold">
+          <input
+            type="checkbox"
+            className="size-5 shrink-0 accent-lime-500"
+            checked={!!data.autoCommission}
+            onChange={async (e) => {
+              const required = e.target.checked;
+              const issue = await update((id) => runFinanceAction(id, "commission-policy", { required }));
+              if (issue) setMessage(t(issue));
+            }}
+          />
+          {t("checkout.auto")}
+        </label>
       )}
       {tab === "payroll" && (
         <FinancePayrollView

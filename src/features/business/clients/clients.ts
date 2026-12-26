@@ -45,6 +45,7 @@ export interface ClientMessageTemplate {
   text: string;
 }
 export interface Client {
+  cardNumber?: string;
   id: string;
   name: string;
   phone: string;

@@ -7,7 +7,7 @@ export const presets = [
 ] as const;
 export type Preset = (typeof presets)[number];
 type Period = { from: string; to: string };
-const bakuDate = new Intl.DateTimeFormat("sv-SE", {
+export const bakuDate = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Asia/Baku",
   year: "numeric",
   month: "2-digit",

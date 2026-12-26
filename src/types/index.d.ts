@@ -41,6 +41,7 @@ declare type Partner = {
 };
 
 declare type Master = {
+  profileSlug?: string;
   id: number;
   name: string;
   role: string;

@@ -65,6 +65,9 @@ export async function subscribeToBookings(
     .private(channel)
     .subscribed(() => onConnection(true))
     .error(disconnected)
+    .listen(".profile.changed", () =>
+      window.dispatchEvent(new CustomEvent("zeyvo:profile", { detail: businessId })),
+    )
     .listen(".booking.changed", (event: BookingChangedDetail) => onEvent(event));
   return () => {
     echo.leave(channel);

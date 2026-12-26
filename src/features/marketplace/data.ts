@@ -6,6 +6,8 @@ export interface Category {
 }
 
 export interface Salon {
+  paused?: boolean;
+  profileSlug?: string;
   id: number;
   isIndividual?: boolean;
   partner?: { ownerId: string; businessId: string };
@@ -70,6 +72,7 @@ export function groupServices(services: Service[]): { name: string; services: Se
 }
 
 export interface Specialist {
+  profileSlug?: string;
   id: number;
   partnerStaffId?: string;
   partnerBranchId?: string;

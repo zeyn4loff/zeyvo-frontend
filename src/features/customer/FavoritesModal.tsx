@@ -62,6 +62,7 @@ export default function FavoritesModal() {
                 </div>
                 <button
                   type="button"
+                  hidden={item.paused}
                   onClick={() => openBooking(item)}
                   className="text-xs font-semibold underline"
                 >

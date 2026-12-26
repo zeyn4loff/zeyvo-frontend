@@ -1,3 +1,7 @@
+import CardSplit from "../pos/CardSplit";
+import { splitFields } from "../pos/splitFields";
+import type { CheckoutCart } from "./bookingApi";
+import { useProducts } from "../products/useProducts";
 import { useState, type FormEvent } from "react";
 import type { BusinessSession } from "../auth/businessSession";
 import { balance, phoneDigits, type Client } from "../clients/clients";
@@ -23,10 +27,51 @@ export default function BookingCheckoutDialog({
   clients: Client[];
   initialMethod?: PaymentMethod;
   onClose: () => void;
-  onConfirm: (method: PaymentMethod, accountId: string) => Promise<string | null> | string | null;
+  onConfirm: (
+    method: PaymentMethod,
+    accountId: string,
+    purchase?: CheckoutCart,
+  ) => Promise<string | null> | string | null;
 }) {
   const translateUi = useCustomerText();
-  void session;
+  const { data: stock, error: stockError, loading } = useProducts(session);
+  const extra = !!booking.paymentMethod;
+  const [token] = useState(() => crypto.randomUUID());
+  const [discount, setDiscount] = useState("");
+  const [picker, setPicker] = useState(extra);
+  const [query, setQuery] = useState("");
+  const [qty, setQty] = useState<Record<string, number>>({});
+  const [received, setReceived] = useState("");
+  const products = stock.products.filter(
+    (p) =>
+      p.kind === "retail" &&
+      p.price > 0 &&
+      stock.warehouses.some((w) => w.id === p.warehouseId && w.branchId === booking.branchId),
+  );
+  const selected = products.filter((p) => qty[p.id] > 0);
+  const stale = Object.entries(qty).some(
+    ([id, count]) => count > 0 && !selected.some((p) => p.id === id && p.quantity >= count),
+  );
+  const warehouseId = selected[0]?.warehouseId;
+  const total =
+    ((extra ? 0 : Math.round(booking.price * 100)) -
+      (selected.length ? Math.round(Number(discount) * 100) : 0) +
+      selected.reduce((sum, p) => sum + Math.round(p.price * 100) * qty[p.id], 0)) /
+    100;
+
+  const update = (id: string, count: number) => {
+    setQty((prev) => ({ ...prev, [id]: count }));
+    setDiscount("");
+    setReceived("");
+  };
+  const visible = products.filter(
+    (p) =>
+      p.quantity > 0 &&
+      (!warehouseId || p.warehouseId === warehouseId) &&
+      !qty[p.id] &&
+      [p.name, p.sku].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
+  );
+
   const client = clients.find(
     (item) =>
       item.id === booking.clientId ||
@@ -36,47 +81,209 @@ export default function BookingCheckoutDialog({
   const [accountId, setAccountId] = useState(
     accounts.find((account) => account.type === (initialMethod === "terminal" ? "pos" : "cash"))?.id ?? "",
   );
+  const [split, setSplit] = useState<PaymentMethod | "">("");
+  const [serviceAccount, setServiceAccount] = useState("");
+  const separate = !extra && !!selected.length && split && split !== method ? split : undefined;
+  const [portion, setPortion] = useState(""),
+    [terminal, setTerminal] = useState("");
+  const allowSplit = method === "cash" && !separate;
+  const allocation = allowSplit ? splitFields(portion, terminal, total) : {};
+  const cashDue =
+    Math.round(
+      ((method === "cash" ? total - (allocation.cardAmount ?? 0) - (separate ? booking.price : 0) : 0) +
+        (separate === "cash" ? booking.price : 0)) *
+        100,
+    ) / 100;
+  const change = Math.round((Number(received) - cashDue) * 100) / 100;
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   function chooseMethod(next: PaymentMethod) {
+    setReceived("");
+    setPortion("");
     setMethod(next);
     if (next === "cash" || next === "terminal")
       setAccountId(accounts.find((account) => account.type === (next === "cash" ? "cash" : "pos"))?.id ?? "");
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || stale || (extra && !warehouseId) || total <= 0) return;
     setBusy(true);
     try {
-      const result = await onConfirm(method, accountId);
+      const result = await onConfirm(
+        method,
+        accountId,
+        warehouseId
+          ? {
+              ...allocation,
+              warehouseId,
+              serviceMethod: separate,
+              serviceAccount: (separate && serviceAccount) || undefined,
+              checkoutToken: extra ? token : undefined,
+              discount: Number(discount),
+              expectedTotal: total,
+              cart: selected.map((p) => ({ productId: p.id.split("@")[0], quantity: qty[p.id] })),
+            }
+          : allocation.cardAmount
+            ? { ...allocation, expectedTotal: total }
+            : undefined,
+      );
       if (result) setError(result);
     } finally {
       setBusy(false);
     }
   }
   return (
-    <BusinessFormDialog size="medium" title={translateUi("ui.completeTheCheckIn")} onClose={onClose}>
-      <form onSubmit={submit} className="space-y-4 text-sm">
+    <BusinessFormDialog
+      size="medium"
+      title={translateUi(extra ? "checkout.extra" : "ui.completeTheCheckIn")}
+      onClose={onClose}
+    >
+      <form
+        onSubmit={submit}
+        className="min-w-0 space-y-4 break-words text-sm [overflow-wrap:anywhere] max-sm:[&_input]:text-base max-sm:[&_select]:text-base"
+      >
         <div className="rounded-xl bg-slate-50 p-3">
           <p className="font-bold">{booking.clientName}</p>
           <p className="mt-1 text-slate-500">
             {booking.service} · {booking.date} {booking.time}
           </p>
-          <strong className="mt-2 block text-lg">{booking.price.toFixed(2)} ₼</strong>
+          <strong className="mt-2 block text-lg">
+            {extra ? translateUi("checkout.extra") : booking.price.toFixed(2) + " ₼"}
+          </strong>
         </div>
+        {booking.branchId && (method === "cash" || method === "terminal") && (
+          <fieldset disabled={busy} className="min-w-0 space-y-2">
+            {stale && (
+              <button
+                className="min-h-11 text-rose-700"
+                type="button"
+                onClick={() => {
+                  setQty({});
+                  setReceived("");
+                }}
+              >
+                {translateUi("checkout.reset")}
+              </button>
+            )}
+            {selected.map((p) => (
+              <div
+                key={p.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-2"
+              >
+                <div className="min-w-0 break-words">
+                  <b>{p.name}</b>
+                  <p>{(p.price * qty[p.id]).toFixed(2)} ₼</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    className="size-11 rounded-xl bg-slate-100"
+                    aria-label={translateUi("checkout.reduce") + " " + p.name}
+                    onClick={() => update(p.id, qty[p.id] - 1)}
+                  >
+                    −
+                  </button>
+                  {qty[p.id]}
+                  <button
+                    className="size-11 rounded-xl bg-brand-primary disabled:opacity-40"
+                    type="button"
+                    aria-label={translateUi("checkout.more") + " " + p.name}
+                    disabled={qty[p.id] + 1 > p.quantity}
+                    onClick={() => update(p.id, qty[p.id] + 1)}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            ))}
+            <button
+              className="min-h-11 w-full rounded-xl border border-dashed border-slate-300 font-bold"
+              type="button"
+              aria-expanded={picker}
+              onClick={() => setPicker(!picker)}
+            >
+              {picker ? "− " : "+ "}
+              {translateUi("checkout.product")}
+            </button>
+            {picker && (
+              <div className="space-y-2">
+                <input
+                  type="search"
+                  className="min-h-11 w-full rounded-xl border border-slate-200 px-3"
+                  placeholder={translateUi("checkout.search")}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+                <div className="max-h-48 overflow-y-auto">
+                  {stockError ||
+                    (loading
+                      ? "…"
+                      : visible.length
+                        ? visible.map((p) => (
+                            <button
+                              type="button"
+                              key={p.id}
+                              className="flex min-h-12 w-full items-center justify-between gap-2 border-b border-slate-100 px-2 text-left hover:bg-slate-50"
+                              disabled={p.quantity < 1}
+                              onClick={() => {
+                                update(p.id, 1);
+                                setPicker(false);
+                                setQuery("");
+                              }}
+                            >
+                              <span className="min-w-0 break-words">
+                                {p.name} · {p.quantity}
+                              </span>
+                              <b className="shrink-0">{p.price.toFixed(2)} ₼ ＋</b>
+                            </button>
+                          ))
+                        : translateUi("checkout.empty"))}
+                </div>
+              </div>
+            )}
+            {selected.length > 0 && (
+              <label className="block text-xs font-bold">
+                {translateUi("checkout.discount")}
+                <input
+                  className="mt-1 block w-full rounded-xl border border-slate-200 p-3 text-base"
+                  type="number"
+                  min="0"
+                  max={
+                    Math.max(
+                      0,
+                      selected.reduce((sum, p) => sum + Math.round(p.price * 100) * qty[p.id], 0) - 1,
+                    ) / 100
+                  }
+                  step="0.01"
+                  inputMode="decimal"
+                  placeholder="0.00"
+                  value={discount}
+                  onChange={(e) => setDiscount(e.target.value)}
+                />
+              </label>
+            )}
+          </fieldset>
+        )}
         <fieldset>
           <legend className="mb-2 font-bold">
-            <LocalizedText value={"ui.paymentMethod"} />
+            {selected.length
+              ? translateUi("checkout.goodsPay") +
+                " · " +
+                (total - (extra ? 0 : booking.price)).toFixed(2) +
+                " ₼"
+              : translateUi("ui.paymentMethod")}
           </legend>
           <div className="grid grid-cols-2 gap-2">
             {(Object.keys(paymentLabels) as PaymentMethod[]).map((item) => (
               <button
                 key={item}
                 type="button"
-                disabled={busy}
+                disabled={
+                  busy || ((extra || selected.length > 0) && (item === "bonus" || item === "deposit"))
+                }
                 aria-pressed={method === item}
                 onClick={() => chooseMethod(item)}
-                className={`min-h-11 cursor-pointer rounded-xl border px-2 font-bold ${method === item ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white"}`}
+                className={`disabled:opacity-40 min-h-11 cursor-pointer rounded-xl border px-2 font-bold ${method === item ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white"}`}
               >
                 {translateUi(paymentLabels[item])}
               </button>
@@ -114,7 +321,90 @@ export default function BookingCheckoutDialog({
             <LocalizedText value={error} />
           </p>
         )}
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        {selected.length > 0 && !extra && (
+          <div className="space-y-2 rounded-xl bg-slate-50 p-3">
+            <label className="block font-bold">
+              {translateUi("checkout.servicePay")} · {booking.price.toFixed(2)} ₼
+              <select
+                className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3"
+                disabled={busy}
+                value={split || method}
+                onChange={(e) => {
+                  setPortion("");
+                  setSplit(e.target.value as PaymentMethod);
+                  setServiceAccount("");
+                  setReceived("");
+                }}
+              >
+                {(Object.keys(paymentLabels) as PaymentMethod[]).map((k) => (
+                  <option key={k} value={k}>
+                    {translateUi(paymentLabels[k])}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {(separate === "cash" || separate === "terminal") && (
+              <select
+                aria-label={translateUi("ui.cashAccount")}
+                className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3"
+                required
+                value={serviceAccount}
+                onChange={(e) => setServiceAccount(e.target.value)}
+              >
+                <option value="">{translateUi("ui.selectAnAccount")}</option>
+                {accounts
+                  .filter((a) => a.type === (separate === "cash" ? "cash" : "pos"))
+                  .map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name}
+                    </option>
+                  ))}
+              </select>
+            )}
+            {(separate === "bonus" || separate === "deposit") && (
+              <p>
+                {translateUi("ui.customerBalance")}{" "}
+                {client ? balance(client, separate === "bonus" ? "cashback" : "deposit").toFixed(2) : "0.00"}{" "}
+                ₼
+              </p>
+            )}
+          </div>
+        )}
+        {allowSplit && (
+          <CardSplit
+            amount={portion}
+            terminalId={terminal}
+            terminals={accounts.filter((a) => a.type === "pos")}
+            total={total}
+            onChange={(v, id) => {
+              setReceived("");
+              setPortion(v);
+              setTerminal(id);
+            }}
+          />
+        )}
+        {cashDue > 0 && (
+          <label className="block font-bold">
+            {translateUi("checkout.received")}
+            <input
+              type="number"
+              inputMode="decimal"
+              min={cashDue}
+              step="0.01"
+              disabled={busy}
+              value={received}
+              onChange={(e) => setReceived(e.target.value)}
+              placeholder={cashDue.toFixed(2)}
+              className="mt-1 min-h-11 w-full rounded-xl border border-slate-200 px-3"
+            />
+            {received && change >= 0 && (
+              <span aria-live="polite">
+                {translateUi("checkout.change")} · {change.toFixed(2)} ₼
+              </span>
+            )}
+          </label>
+        )}
+        <div className="sticky bottom-0 flex flex-col-reverse gap-2 bg-white py-2 sm:flex-row sm:justify-end">
           <button
             type="button"
             disabled={busy}
@@ -125,10 +415,12 @@ export default function BookingCheckoutDialog({
           </button>
           <button
             type="submit"
-            disabled={busy}
+            disabled={busy || stale || (extra && !warehouseId) || total <= 0}
             className="min-h-11 cursor-pointer rounded-xl bg-brand-primary px-5 font-bold disabled:opacity-50"
           >
-            {busy ? translateUi("ui.paymentIsBeingHeld") : translateUi("ui.confirmPayment")}
+            {busy
+              ? translateUi("ui.paymentIsBeingHeld")
+              : translateUi("ui.confirmPayment") + " · " + total.toFixed(2) + " ₼"}
           </button>
         </div>
       </form>

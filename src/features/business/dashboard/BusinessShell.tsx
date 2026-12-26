@@ -1,3 +1,5 @@
+import { Link as ProfileShortcut } from "react-router";
+import { Link2 as ProfileIcon } from "lucide-react";
 import { partnerPath } from "@/features/business/partnerPath";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
@@ -128,6 +130,15 @@ export default function BusinessShell({
                   ]
                 }
               </button>
+            )}
+            {activeBusiness && canSeeBusinessSection("online-profile", access) && (
+              <ProfileShortcut
+                className="grid size-9 shrink-0 place-items-center rounded-xl bg-slate-100"
+                aria-label={businessNavigationLabel("online-profile", language)}
+                to={partnerPath("/online-profile") + "?tab=links"}
+              >
+                <ProfileIcon size={17} />
+              </ProfileShortcut>
             )}
             {!businessesLoading && (
               <div className="mt-6">

@@ -4,9 +4,23 @@ import type { Client } from "./clients";
 const base = (businessId: string) => businessPath(businessId, "clients");
 
 export async function fetchClients(businessId: string): Promise<Client[]> {
-  return (await partnerGet<{ clients: Client[] }>(base(businessId))).clients;
+  const result: Client[] = [];
+  let after: string | null = null;
+  do {
+    const page: { clients: Client[]; next?: string | null } = await partnerGet(
+      base(businessId) + "?limit=100&compact=1" + (after ? "&after=" + encodeURIComponent(after) : ""),
+    );
+    result.push(...page.clients);
+    if (page.next && page.next === after) throw new Error("Invalid cursor");
+    after = page.next ?? null;
+  } while (after);
+  return result.sort((a, b) => a.name.localeCompare(b.name, "az"));
 }
 
+export async function fetchClientDetail(businessId: string, id: string) {
+  return (await partnerGet<{ client: Client }>(base(businessId) + "?detail=" + encodeURIComponent(id)))
+    .client;
+}
 export async function saveClientRecord(
   businessId: string,
   client: Client,

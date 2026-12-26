@@ -1,3 +1,7 @@
+import { fetchClientDetail } from "./clientsApi";
+import { useEffect } from "react";
+import { returnGroups } from "./returnGroups";
+import { bakuDate } from "../reports/period";
 import BusinessPageLoading from "../components/BusinessPageLoading";
 import { showToast as setMessage } from "../../../components/common/toast";
 import EmptyState from "../../../components/common/EmptyState";
@@ -39,7 +43,7 @@ import { useClients } from "./useClients";
 import { useFormatMoney } from "../finance/businessCurrency";
 import LocalizedText from "@/features/locale/LocalizedText";
 import { useCustomerText } from "@/features/locale/customerText";
-type Tab = "all" | ClientCategory | "birthdays";
+type Tab = "due" | "inactive" | "all" | ClientCategory | "birthdays";
 export default function BusinessClients({ session }: { session: BusinessSession }) {
   const translateUi = useCustomerText();
   const formatMoney = useFormatMoney();
@@ -59,7 +63,11 @@ export default function BusinessClients({ session }: { session: BusinessSession 
     error: loyaltyError,
   } = useLoyalty(session);
   const { data: serviceData } = useServices(session);
-  const { bookings } = useBookings(session);
+  const { bookings, loading: waiting, error: bookingError } = useBookings(session);
+  const groups =
+    waiting || bookingError
+      ? new Map<string, string>()
+      : returnGroups(clients, bookings, bakuDate.format(new Date()));
   const activeBusiness = useActiveBusinessContext(session);
   const { data: staffData } = useStaff(session);
   const staff = staffData.members;
@@ -75,10 +83,27 @@ export default function BusinessClients({ session }: { session: BusinessSession 
   const [openingTab, setOpeningTab] = useState<ClientProfileTab>("info");
   const [deleting, setDeleting] = useState<Client | null>(null);
   const [transferDialog, setTransferDialog] = useState<"import" | "export" | null>(null);
+  const [detail, setDetail] = useState<{ business: string; client: Client }>();
+  const businessId = activeBusiness?.businessId;
   const selected =
-    editingId === null || editingId === undefined
-      ? null
-      : (clients.find((item) => item.id === editingId) ?? null);
+    detail && detail.business === businessId && detail.client.id === editingId ? detail.client : null;
+  useEffect(() => {
+    if (!businessId || !editingId) return;
+    let alive = true;
+    fetchClientDetail(businessId, editingId)
+      .then((client) => {
+        if (alive) setDetail({ business: businessId, client });
+      })
+      .catch(() => {
+        if (alive) {
+          setEditingId(undefined);
+          setMessage(translateUi("crm.detailError"));
+        }
+      });
+    return () => {
+      alive = false;
+    };
+  }, [businessId, editingId, clients, translateUi]);
   const totalSpentAll = clients.reduce((sum, item) => sum + totalSpent(item), 0);
   const totalVisitCount = clients.reduce((sum, item) => sum + totalVisits(item), 0);
   const tabs: { id: Tab; name: string; count: number }[] = [
@@ -88,17 +113,28 @@ export default function BusinessClients({ session }: { session: BusinessSession 
     { id: "new", name: "Yeni", count: clients.filter((item) => item.category === "new").length },
     { id: "birthdays", name: "Ad günləri", count: clients.filter((item) => upcomingBirthday(item)).length },
     { id: "risk", name: "Risk qrupu", count: clients.filter((item) => item.category === "risk").length },
+    { id: "due", name: "crm.due", count: clients.filter((c) => groups.get(c.id) === "due").length },
+    {
+      id: "inactive",
+      name: "crm.inactive",
+      count: clients.filter((c) => groups.get(c.id) === "inactive").length,
+    },
   ];
   const query = search.toLocaleLowerCase("az-AZ").trim();
   const digits = phoneDigits(search);
   const filtered = clients
     .filter(
       (item) =>
-        (tab === "all" || (tab === "birthdays" ? upcomingBirthday(item) : item.category === tab)) &&
+        (tab === "all" ||
+          (tab === "due" || tab === "inactive"
+            ? groups.get(item.id) === tab
+            : tab === "birthdays"
+              ? upcomingBirthday(item)
+              : item.category === tab)) &&
         (category === "all" || item.category === category) &&
         (gender === "all" || item.gender === gender) &&
         (!query ||
-          `${item.name} ${item.email}`.toLocaleLowerCase("az-AZ").includes(query) ||
+          `${item.name} ${item.email} ${item.cardNumber ?? ""}`.toLocaleLowerCase("az-AZ").includes(query) ||
           (digits.length >= 2 && phoneDigits(item.phone).includes(digits))),
     )
     .sort((a, b) =>
@@ -126,6 +162,7 @@ export default function BusinessClients({ session }: { session: BusinessSession 
     return saved;
   }
   function openProfile(id: string, initialTab: ClientProfileTab = "info") {
+    setDetail(undefined);
     setOpeningTab(initialTab);
     setEditingId(id);
   }
@@ -223,6 +260,13 @@ export default function BusinessClients({ session }: { session: BusinessSession 
           </BusinessTabButton>
         ))}
       </BusinessTabNav>
+      {(tab === "due" || tab === "inactive") && (
+        <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+          {translateUi(
+            bookingError ? "calendar.loadError" : waiting ? "ui.loadingBookings" : "crm.returnHint",
+          )}
+        </p>
+      )}
       <div className="flex min-w-0 gap-2">
         <label className="business-search-control flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3">
           <Search size={17} className="shrink-0 text-slate-400" />
@@ -234,7 +278,7 @@ export default function BusinessClients({ session }: { session: BusinessSession 
               setSearch(event.target.value);
               setPage(1);
             }}
-            placeholder={translateUi("ui.searchByNamePhoneOrEmail")}
+            placeholder={translateUi("crm.search")}
             className="min-w-0 flex-1 bg-transparent text-sm outline-none"
           />
         </label>
@@ -399,7 +443,12 @@ export default function BusinessClients({ session }: { session: BusinessSession 
         itemFromLabel={translateUi("ui.fromTheCustomer")}
         onPageChange={setPage}
       />
-      {editingId !== undefined && (
+      {editingId && !selected && (
+        <p role="status" className="p-3 text-sm">
+          {translateUi("crm.loading")}
+        </p>
+      )}
+      {(editingId === null || (editingId && selected)) && (
         <ClientProfileDialog
           key={`${editingId ?? "new"}-${openingTab}`}
           client={selected}

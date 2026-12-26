@@ -3,8 +3,8 @@ import type { PosSale, SaleInput } from "./pos";
 
 const salesPath = (businessId: string) => businessPath(businessId, "pos-sales");
 
-export async function fetchPosSales(businessId: string): Promise<PosSale[]> {
-  return (await partnerGet<{ sales: PosSale[] }>(salesPath(businessId))).sales;
+export async function fetchPosSales(businessId: string, filters = ""): Promise<PosSale[]> {
+  return (await partnerGet<{ sales: PosSale[] }>(salesPath(businessId) + filters)).sales;
 }
 
 export async function postPosSale(
@@ -21,6 +21,9 @@ export async function postPosSale(
       branchId,
       warehouseId,
       cart: input.cart.map((item) => ({ productId: item.productId.split("@")[0], quantity: item.quantity })),
+      cardAmount: input.cardAmount,
+      terminalId: input.terminalId,
+      splitTotal: input.splitTotal,
       paymentMethod: input.method,
       accountId: input.accountId,
       clientId: input.clientId || null,
@@ -33,4 +36,10 @@ export async function postPosSale(
       promoCode: input.promoCode,
     })
   ).sale;
+}
+
+export async function refundUnit(businessId: string, id: string, item: import("./pos").Refund, filters = "") {
+  return (
+    await partnerPost<{ sales: PosSale[] }>(salesPath(businessId) + "/" + id + "/returns" + filters, item)
+  ).sales;
 }

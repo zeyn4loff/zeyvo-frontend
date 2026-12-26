@@ -76,6 +76,7 @@ export default function StaffInvitationInbox({
   useEffect(() => {
     let active = true;
     const refresh = () => {
+      if (document.hidden) return;
       void fetchIncomingStaffInvitations()
         .then((items) => {
           if (active) {
@@ -154,7 +155,12 @@ export default function StaffInvitationInbox({
     }
     function schedule() {
       window.clearInterval(timer);
-      timer = window.setInterval(sync, connected ? 60000 : 15000);
+      timer = window.setInterval(
+        () => {
+          if (!document.hidden) void sync();
+        },
+        connected ? 60000 : 15000,
+      );
     }
     void refresh();
     schedule();

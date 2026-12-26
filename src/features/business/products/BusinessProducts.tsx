@@ -1,3 +1,5 @@
+import { ScanSku } from "../products/ScanSku";
+import { ReorderList, ExpiryList } from "./ReorderList";
 import { useBusinessCurrency } from "../finance/businessCurrency";
 import BusinessPageLoading from "../components/BusinessPageLoading";
 import { showToast } from "@/components/common/toast";
@@ -300,6 +302,7 @@ export default function BusinessProducts({ session }: { session: BusinessSession
             placeholder={translateUi("ui.searchByProductNameItemNumberOr")}
             clearLabel={translateUi("ui.clearSearch")}
           />
+          <ScanSku onCode={setSearch} />
           <BusinessFilterButton
             onClick={() => setFilterOpen(true)}
             count={Number(warehouse !== "auto") + Number(category !== "all") + Number(stockFilter !== "all")}
@@ -357,6 +360,12 @@ export default function BusinessProducts({ session }: { session: BusinessSession
           stockFilter={stockFilter}
           onStockFilterChange={setStockFilter}
         />
+      )}
+      {(tab === "catalog" || tab === "balances") && (
+        <>
+          <ExpiryList products={scopeProducts} />
+          <ReorderList products={scopeProducts} />
+        </>
       )}
       {tab === "balances" && productList}
       {tab === "catalog" && (

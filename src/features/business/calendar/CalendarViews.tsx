@@ -11,7 +11,15 @@ import { useCustomerText } from "@/features/locale/customerText";
 import LocalizedText from "@/features/locale/LocalizedText";
 
 export type CalendarView = "daily" | "weekly" | "pending";
-export type EditingBooking = { booking?: Booking; date: string; time: string; staffId?: string };
+export type EditingBooking = {
+  waitId?: string;
+  waiting?: { clientName: string; phone: string; clientId?: string };
+  repeat?: Booking;
+  booking?: Booking;
+  date: string;
+  time: string;
+  staffId?: string;
+};
 
 const statusTone: Record<BookingStatus, "warning" | "info" | "success" | "neutral"> = {
   Gözlənilir: "warning",

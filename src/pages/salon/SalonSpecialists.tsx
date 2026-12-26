@@ -14,6 +14,7 @@ export default function SalonSpecialists({ specialists }: { specialists: Special
             key={item.id}
             master={{
               id: item.id,
+              profileSlug: item.profileSlug,
               name: item.name,
               role: item.title,
               salon: item.salonName,

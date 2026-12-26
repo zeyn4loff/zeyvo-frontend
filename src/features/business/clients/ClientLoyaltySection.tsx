@@ -49,7 +49,7 @@ export default function ClientLoyaltySection({
     ? Math.max(0, Math.min(100, Math.round(((spent - tier.min) / (next.min - tier.min)) * 100)))
     : 100;
   const bonus = balance(client, "cashback");
-  const cardNumber = `LC-${client.id.replace(/\D/g, "").padEnd(6, "0").slice(0, 6)}`;
+  const cardNumber = client.cardNumber ?? "—";
   const bonusEntries = client.ledger.filter((item) => item.account === "cashback");
 
   return (
@@ -69,6 +69,7 @@ export default function ClientLoyaltySection({
                 <strong className="text-[11px] leading-none">ZEYVO LOYALTY</strong>
                 <button
                   type="button"
+                  disabled={!client.cardNumber}
                   onClick={() => navigator.clipboard?.writeText(cardNumber)}
                   title={translateUi("ui.copyCardNumber")}
                   className="mt-1 flex items-center gap-1.5 tabular-nums text-xs text-white/70 hover:text-white"

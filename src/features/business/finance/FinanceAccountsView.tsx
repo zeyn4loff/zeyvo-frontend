@@ -30,6 +30,7 @@ type AccountsProps = {
   todayTxs: FinanceTransaction[];
   openShift: CashShift | undefined;
   cashAccount: FinanceAccount | undefined;
+  onPolicyChange: (required: boolean) => Promise<void>;
   onOpenPos: () => void;
   onTransfer: (accountId: string) => void;
   setShiftDialog: Dispatch<SetStateAction<"open" | "close" | null>>;
@@ -45,6 +46,7 @@ export function FinanceAccountsView({
   todayTxs,
   openShift,
   cashAccount,
+  onPolicyChange,
   onOpenPos,
   onTransfer,
   setShiftDialog,
@@ -60,16 +62,8 @@ export function FinanceAccountsView({
   const expense = todayTxs
     .filter((item) => item.type === "expense")
     .reduce((sum, item) => sum + item.amount, 0);
-  const cashTurnover = todayTxs
-    .filter((item) => item.type === "income" && item.accountId === cashAccount?.id)
-    .reduce((sum, item) => sum + item.amount, 0);
-  const cardTurnover = todayTxs
-    .filter(
-      (item) =>
-        item.type === "income" &&
-        data.accounts.find((account) => account.id === item.accountId)?.type === "pos",
-    )
-    .reduce((sum, item) => sum + item.amount, 0);
+  const cashTurnover = openShift?.cashTurnover ?? 0;
+  const cardTurnover = openShift?.cardTurnover ?? 0;
   return (
     <>
       <section className={`${panel} p-0`} aria-label={t("ui.financeOverview")}>
@@ -130,6 +124,69 @@ export function FinanceAccountsView({
             </button>
           </div>
         </div>
+        {data.canSetShiftPolicy && (
+          <label className="flex min-h-12 items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-sm font-semibold sm:px-5">
+            <span>
+              {t("cashShift.required")}
+              {openShift && <small className="mt-1 block text-slate-500">{t("cashShift.afterClose")}</small>}
+            </span>
+            <input
+              className="size-5 shrink-0 accent-slate-900"
+              type="checkbox"
+              disabled={data.shifts.some((s) => !s.closedAt)}
+              checked={!!data.requireCashShift}
+              onChange={(event) => void onPolicyChange(event.target.checked)}
+            />
+          </label>
+        )}
+        {data.shifts.some((item) => item.closedAt) && (
+          <details className="border-t border-slate-100 text-sm">
+            <summary className="cursor-pointer px-4 py-3 font-semibold sm:px-5">
+              {t("cashShift.history")}
+            </summary>
+            <div className="max-h-80 divide-y divide-slate-100 overflow-y-auto">
+              {data.shifts
+                .filter((item) => item.closedAt)
+                .map((item) => {
+                  const diff =
+                    item.expectedCash == null
+                      ? null
+                      : Math.round((item.closingCash - item.expectedCash) * 100) / 100;
+                  return (
+                    <div
+                      key={item.id}
+                      className="grid min-w-0 gap-2 break-words px-4 py-3 text-xs sm:grid-cols-2 sm:px-5"
+                    >
+                      <div>
+                        <strong>
+                          #{item.number} · {item.cashier}
+                        </strong>
+                        <p className="text-slate-500">
+                          {item.openedAt} → {item.closedAt}
+                        </p>
+                      </div>
+                      <div className="sm:text-right">
+                        {t("ui.actualCashCounted")} {formatMoney(item.closingCash)}
+                        {diff != null && (
+                          <p className={diff ? "text-amber-800" : "text-emerald-700"}>
+                            {t(
+                              diff < 0
+                                ? "cashShift.short"
+                                : diff > 0
+                                  ? "cashShift.over"
+                                  : "cashShift.balanced",
+                            )}{" "}
+                            · {formatMoney(Math.abs(diff))}
+                          </p>
+                        )}
+                      </div>
+                      {item.note && <p className="sm:col-span-2">{item.note}</p>}
+                    </div>
+                  );
+                })}
+            </div>
+          </details>
+        )}
         {openShift && (
           <details className="border-t border-slate-100">
             <summary className="cursor-pointer px-4 py-3 text-xs font-semibold text-slate-600 sm:px-5">

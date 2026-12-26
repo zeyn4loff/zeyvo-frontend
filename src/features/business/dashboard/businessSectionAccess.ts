@@ -7,6 +7,7 @@ export function canSeeBusinessSection(
   hasBusinessContext = true,
 ): boolean {
   if (!hasBusinessContext) return section === "business" || section === "profile";
+  if (section === "online-profile") return access?.role !== "staff" || !!access.permissions.canManageProfile;
   if (section === "reports") return access?.role === "owner";
   if (!access || access.role !== "staff" || section === "profile") return true;
   if (section === "calendar") return true;

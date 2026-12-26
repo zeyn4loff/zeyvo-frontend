@@ -102,6 +102,7 @@ export function ProfileFavorites({
           </button>
           <button
             type="button"
+            hidden={salon.paused}
             onClick={() => onBook(salon)}
             className="cursor-pointer rounded-xl bg-brand-primary px-2.5 py-1.5 text-[11px] font-black"
           >
@@ -143,6 +144,7 @@ export function ProfileFavorites({
             {salon && (
               <button
                 type="button"
+                hidden={salon.paused}
                 onClick={() => onBook(salon, master)}
                 className="cursor-pointer rounded-xl bg-brand-primary px-2.5 py-1.5 text-[11px] font-black"
               >

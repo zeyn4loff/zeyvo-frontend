@@ -18,6 +18,9 @@ const textareaClass = `${inputClass} h-auto resize-none py-3 font-normal leading
 
 export default function BookingDialog({
   initial,
+  waiting,
+  repeat,
+  onRepeat,
   businessId,
   branchId,
   date,
@@ -28,11 +31,15 @@ export default function BookingDialog({
   services,
   categories,
   bookings,
+  onRetail,
   onClose,
   onSave,
   onDelete,
 }: {
   initial?: Booking;
+  waiting?: { clientName: string; phone: string; clientId?: string };
+  repeat?: Booking;
+  onRepeat?: (previous: Booking) => void;
   businessId?: string;
   branchId?: string;
   date: string;
@@ -43,6 +50,7 @@ export default function BookingDialog({
   services: Service[];
   categories: ServiceCategory[];
   bookings: Booking[];
+  onRetail?: (booking: Booking) => void;
   onClose: () => void;
   onSave: (booking: Booking, method?: PaymentMethod) => Promise<string | null> | string | null;
   onDelete: (id: string) => Promise<string | null> | string | null;
@@ -51,19 +59,19 @@ export default function BookingDialog({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const matchedClient = clients.find(
-    (client) =>
-      client.id === initial?.clientId ||
-      (initial?.phone && client.phone.replace(/\D/g, "") === initial.phone.replace(/\D/g, "")) ||
-      (initial?.clientName &&
-        client.name.toLocaleLowerCase("az-AZ") === initial.clientName.toLocaleLowerCase("az-AZ")),
-  );
+  const source = initial ?? repeat ?? waiting;
+  const matchedClient =
+    clients.find((c) => c.id === source?.clientId) ??
+    clients.find(
+      (c) =>
+        source?.phone && c.phone.replace(/\D/g, "").slice(-9) === source.phone.replace(/\D/g, "").slice(-9),
+    );
   const [clientId, setClientId] = useState(matchedClient?.id ?? "");
   const [clientMode, setClientMode] = useState<"existing" | "new">(
-    initial && !matchedClient ? "new" : clients.length ? "existing" : "new",
+    source && !matchedClient ? "new" : clients.length ? "existing" : "new",
   );
-  const [clientName, setClientName] = useState(initial?.clientName ?? "");
-  const [phone, setPhone] = useState(initial?.phone ?? "");
+  const [clientName, setClientName] = useState(source?.clientName ?? "");
+  const [phone, setPhone] = useState(source?.phone ?? "");
   const [clientPickerOpen, setClientPickerOpen] = useState(false);
   const [clientQuery, setClientQuery] = useState("");
   const matchingClients = clients.filter((client) => {
@@ -75,15 +83,28 @@ export default function BookingDialog({
       (digits.length > 2 && client.phone.replace(/\D/g, "").includes(digits))
     );
   });
-  const [serviceId, setServiceId] = useState(initial?.serviceId ?? "");
-  const [serviceName, setServiceName] = useState(initial?.service ?? "");
-  const [duration, setDuration] = useState(initial?.durationMinutes ?? 0);
-  const [price, setPrice] = useState(initial?.price ?? 0);
+  const seed =
+    repeat && staff.some((s) => s.id === staffId && s.status === "active")
+      ? services.find(
+          (s) => s.id === repeat.serviceId && (!s.staffIds.length || s.staffIds.includes(staffId ?? "")),
+        )
+      : undefined;
+  const override = seed?.staffOverrides?.[staffId ?? ""];
+  const [serviceId, setServiceId] = useState(initial?.serviceId ?? seed?.id ?? "");
+  const [serviceName, setServiceName] = useState(initial?.service ?? seed?.name ?? "");
+  const [duration, setDuration] = useState(
+    initial?.durationMinutes ?? override?.duration ?? seed?.duration ?? 0,
+  );
+  const [price, setPrice] = useState(initial?.price ?? override?.price ?? seed?.price ?? 0);
   const [bookingDate, setBookingDate] = useState(initial?.date ?? date);
   const [bookingTime, setBookingTime] = useState(initial?.time ?? time);
-  const selectedId = initial?.staffId ?? staffId ?? (initial ? undefined : staff[0]?.id);
+  const [selectedId, selectStaff] = useState(
+    initial?.staffId ??
+      (repeat && !staff.some((s) => s.id === staffId && s.status === "active") ? undefined : staffId) ??
+      (initial || repeat ? undefined : staff[0]?.id),
+  );
   const selectedStaff = staff.find((member) => member.id === selectedId);
-  const selectedMaster = initial?.masterName ?? selectedStaff?.name ?? "";
+  const selectedMaster = selectedStaff?.name ?? initial?.masterName ?? "";
   const availableServices = selectedStaff
     ? services.filter((service) => !service.staffIds.length || service.staffIds.includes(selectedStaff.id))
     : [];
@@ -169,7 +190,11 @@ export default function BookingDialog({
       }
       return;
     }
-    if (!serviceId || (!initial && !availableServices.some((service) => service.id === serviceId))) {
+    if (
+      !serviceId ||
+      ((!initial || selectedId !== initial.staffId) &&
+        !availableServices.some((service) => service.id === serviceId))
+    ) {
       setError(translateUi("ui.selectAServiceOfferedByThisSpecialist"));
       return;
     }
@@ -216,6 +241,25 @@ export default function BookingDialog({
           <p>
             {initial.service} · {initial.masterName} · {initial.price.toFixed(2)} ₼
           </p>
+          {onRepeat && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => onRepeat(initial)}
+              className="min-h-11 w-full rounded-xl bg-slate-100 px-3 font-bold"
+            >
+              {translateUi("ops.repeat")}
+            </button>
+          )}
+          {onRetail && initial.branchId && (
+            <button
+              type="button"
+              className="min-h-11 w-full rounded-xl bg-brand-primary font-bold"
+              onClick={() => onRetail(initial)}
+            >
+              {translateUi("checkout.extra")}
+            </button>
+          )}
           <label className={businessLabelClass}>
             <LocalizedText value="ui.note2" />
             <textarea
@@ -260,9 +304,42 @@ export default function BookingDialog({
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-xs text-slate-300">{translateUi("ui.selectedSpecialist")}</span>
-            <strong className="block truncate font-semibold">
-              {selectedMaster || translateUi("ui.noSpecialistSelected")}
-            </strong>
+            <select
+              aria-label={translateUi("ui.selectedSpecialist")}
+              className="mt-1 min-h-11 w-full min-w-0 rounded-xl bg-white px-2 text-base text-slate-900"
+              value={selectedId ?? ""}
+              onChange={(e) => {
+                const id = e.target.value;
+                selectStaff(id);
+                setError("");
+                if (
+                  !selectedService ||
+                  (selectedService.staffIds.length && !selectedService.staffIds.includes(id))
+                ) {
+                  setServiceId("");
+                  setServiceName("");
+                  setDuration(0);
+                  setPrice(0);
+                  return;
+                }
+                const override = selectedService.staffOverrides?.[id];
+                setDuration(override?.duration ?? selectedService.duration);
+                setPrice(override?.price ?? selectedService.price);
+              }}
+            >
+              {!selectedStaff && (
+                <option value={selectedId ?? ""} disabled>
+                  {selectedMaster || translateUi("ui.noSpecialistSelected")}
+                </option>
+              )}
+              {staff
+                .filter((s) => s.status === "active" || s.id === selectedId)
+                .map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+            </select>
           </span>
           <span className="hidden rounded-full bg-brand-primary px-2.5 py-1 text-xs font-semibold text-slate-900 sm:inline-flex">
             {availableServices.length} {translateUi("ui.service")}

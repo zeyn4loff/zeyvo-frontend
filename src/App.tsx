@@ -37,6 +37,8 @@ const BusinessLoyaltyPage = lazy(() => import("@/pages/business-loyalty"));
 const BusinessMarketingPage = lazy(() => import("@/pages/business-marketing"));
 const BusinessIntegrationsPage = lazy(() => import("@/pages/business-integrations"));
 const BusinessFinancePage = lazy(() => import("@/pages/business-finance"));
+const PublicProfile = lazy(() => import("@/pages/online/PublicProfile"));
+const OnlinePage = lazy(() => import("@/pages/online"));
 const BusinessReportsPage = lazy(() => import("@/pages/business-reports"));
 const BusinessProfilePage = lazy(() => import("@/pages/business-profile"));
 
@@ -122,6 +124,7 @@ export default function AppRouter() {
                   <Route path={partnerPath("/marketing")} element={<BusinessMarketingPage />} />
                   <Route path={partnerPath("/integrations")} element={<BusinessIntegrationsPage />} />
                   <Route path={partnerPath("/finance")} element={<BusinessFinancePage />} />
+                  <Route path={partnerPath("/online-profile")} element={<OnlinePage />} />
                   <Route path={partnerPath("/reports")} element={<BusinessReportsPage />} />
                   <Route path={partnerPath("/profile")} element={<BusinessProfilePage />} />
                   <Route path={partnerPath("/profile/:tab")} element={<BusinessProfilePage />} />
@@ -141,6 +144,8 @@ export default function AppRouter() {
                       <Route path="masters/:id" element={<MasterPage />} />
                       <Route path="cities" element={<LegacyCitiesRedirect />} />
                       <Route path="for-business" element={<LegacyForBusinessRedirect />} />
+                      <Route path=":slug" element={<PublicProfile />} />
+                      <Route path=":slug/:branch" element={<PublicProfile />} />
                       <Route path="*" element={<StatusPage />} />
                     </Route>
                     <Route path="terms" element={<LegalPage />} />

@@ -17,7 +17,9 @@ export const permissionGroups = [
   {
     title: "ui.cashRegisterAndFinance",
     items: [
+      ["canManageProfile", "online.manage"],
       ["canCollectPayment", "ui.acceptPaymentsAtCheckout"],
+      ["canRefundSales", "checkout.permission"],
       ["canApplyDiscounts", "ui.applyDiscountsAndPromoCodes"],
       ["canViewRevenue", "ui.viewSalonRevenueAndCashReports"],
       ["canViewStaffSalaries", "ui.viewOtherSpecialistsSalaries"],

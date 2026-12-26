@@ -32,6 +32,10 @@ export interface FinanceTransaction {
   sourceType?: string | null;
 }
 export interface CashShift {
+  branchId?: string | null;
+  expectedCash?: number | null;
+  cashTurnover?: number;
+  cardTurnover?: number;
   id: string;
   accountId: string;
   openedAt: string;
@@ -53,6 +57,7 @@ export interface PayrollAccrual {
   id: string;
   staffId: string;
   period: string;
+  automaticShare?: number;
   amount: number;
   note: string;
   serviceTurnover?: number;
@@ -62,6 +67,10 @@ export interface PayrollAccrual {
 }
 export type PayrollPaymentType = "salary" | "advance" | "bonus";
 export interface FinanceData {
+  waReceipts?: boolean;
+  autoCommission?: boolean;
+  requireCashShift?: boolean;
+  canSetShiftPolicy?: boolean;
   accounts: FinanceAccount[];
   categories: FinanceCategory[];
   transactions: FinanceTransaction[];

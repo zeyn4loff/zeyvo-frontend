@@ -174,6 +174,7 @@ export function ProductDialog({
       cost: number(form, "cost"),
       price: kind === "internal" ? 0 : number(form, "price"),
       quantity: number(form, "quantity"),
+      expiresOn: String(form.get("expiresOn") || "") || null,
       minimum: number(form, "minimum"),
       description: String(form.get("description") ?? "").trim(),
     });
@@ -383,6 +384,34 @@ export function ProductDialog({
             <LocalizedText value={"ui.forGoodsFromASupplierLeaveStock"} />
           </p>
         )}
+        <BusinessField label={translateUi("ops.expiry")}>
+          <BusinessInput
+            type="date"
+            name="expiresOn"
+            defaultValue={initial?.expiresOn ?? ""}
+            className="min-w-0 max-w-full"
+          />
+        </BusinessField>
+        {initial?.priceHistory?.length ? (
+          <details className="rounded-xl bg-slate-50 p-3 text-sm">
+            <summary className="cursor-pointer font-bold">
+              {translateUi("ops.history")} · {initial.priceHistory.length}
+            </summary>
+            <div className="max-h-48 overflow-auto">
+              {initial.priceHistory.map((h, i) => (
+                <div key={i} className="border-b py-2 break-words">
+                  <b>{h.date}</b>
+                  <div>
+                    {translateUi("ops.buy")} {h.cost} → {h.newCost}
+                  </div>
+                  <div>
+                    {translateUi("ops.sell")} {h.price} → {h.newPrice}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </details>
+        ) : null}
         <BusinessField label={translateUi("ui.descriptionOrNotes")}>
           <BusinessTextarea
             name="description"

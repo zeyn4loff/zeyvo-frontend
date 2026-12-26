@@ -1,3 +1,8 @@
+import { Waitlist } from "./Waitlist";
+import BusinessFormDialog from "../components/BusinessFormDialog";
+import PosReceipt from "../pos/PosReceipt";
+import type { PosSale } from "../pos/pos";
+import type { CheckoutCart } from "./bookingApi";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import BusinessDatePicker from "../components/BusinessDatePicker";
@@ -32,13 +37,17 @@ export default function BusinessCalendar({
   session: BusinessSession;
   target?: { bookingId?: string; businessId?: string } | null;
 }) {
+  const [date, setDate] = useState(localDate);
+  const [view, setView] = useState<CalendarView>("daily");
+  const [editing, setEditing] = useState<EditingBooking | null>(null);
+  const [pendingTarget, setPendingTarget] = useState(target?.bookingId);
   const t = useCustomerText();
   const {
     bookings,
     refresh: refreshBookings,
     loading: bookingsLoading,
     error: bookingsError,
-  } = useBookings(session);
+  } = useBookings(session, view === "pending" || editing || pendingTarget ? undefined : date);
   const { clients, refresh: refreshClients } = useClients(session);
   const { data: financeData } = useFinance(session);
   const { data: serviceData } = useServices(session);
@@ -53,16 +62,15 @@ export default function BusinessCalendar({
       (booking.businessId ?? activeBusiness?.businessId) === activeBusiness?.businessId &&
       (!booking.branchId || booking.branchId === branchId),
   );
-  const [date, setDate] = useState(localDate);
-  const [view, setView] = useState<CalendarView>("daily");
+
   const [master, setMaster] = useState("all");
   const [search, setSearch] = useState("");
-  const [editing, setEditing] = useState<EditingBooking | null>(null);
+
   const [actionError, setActionError] = useState("");
+  const [combinedReceipt, setCombinedReceipt] = useState<PosSale | null>(null);
   const [pendingCheckout, setPendingCheckout] = useState<Booking | null>(null);
   const [checkoutMethod, setCheckoutMethod] = useState<PaymentMethod>("cash");
 
-  const [pendingTarget, setPendingTarget] = useState(target?.bookingId);
   if (pendingTarget && activeBusiness && !bookingsLoading && !bookingsError) {
     const match =
       target?.businessId === activeBusiness.businessId &&
@@ -171,6 +179,7 @@ export default function BusinessCalendar({
           status: completed ? (previous?.status ?? "Təsdiqləndi") : next.status,
         },
         Boolean(previous),
+        editing?.waitId,
       );
       await refreshBookings();
       if (completed) {
@@ -227,17 +236,47 @@ export default function BusinessCalendar({
     }
   }
 
-  async function confirmCheckout(method: PaymentMethod, accountId: string): Promise<string | null> {
+  async function confirmCheckout(
+    method: PaymentMethod,
+    accountId: string,
+    purchase?: CheckoutCart,
+  ): Promise<string | null> {
     if (!pendingCheckout) return t("ui.bookingNotFound");
     if (!activeBusiness) return t("ui.selectABusinessFirst");
     try {
-      const saved = await checkoutBookingRecord(
+      const { booking: saved, sale } = await checkoutBookingRecord(
         activeBusiness.businessId,
         pendingCheckout.id,
         method,
         accountId,
+        purchase,
       );
-      await Promise.all([refreshBookings(), refreshClients()]);
+      if (sale) {
+        setCombinedReceipt(
+          pendingCheckout.paymentMethod
+            ? sale
+            : {
+                ...sale,
+                serviceMethod: saved.paymentMethod,
+                serviceAmount: saved.price,
+                subtotal: sale.subtotal + saved.price,
+                total: Math.round((sale.total + saved.price) * 100) / 100,
+                lines: [
+                  {
+                    productId: saved.id,
+                    name: saved.service,
+                    sku: "",
+                    price: saved.price,
+                    total: saved.price,
+                    quantity: 1,
+                  },
+                  ...sale.lines,
+                ],
+              },
+        );
+        window.dispatchEvent(new Event("zeyvo-pos-sale"));
+      }
+      void Promise.allSettled([refreshBookings(), refreshClients()]);
       setDate(saved.date);
       setPendingCheckout(null);
       setActionError("");
@@ -328,6 +367,22 @@ export default function BusinessCalendar({
         </div>
       </section>
 
+      {activeBusiness && branchId && (
+        <Waitlist
+          key={activeBusiness.businessId + branchId + (editing?.waitId ?? "")}
+          businessId={activeBusiness.businessId}
+          branchId={branchId}
+          today={localDate()}
+          book={(r) =>
+            setEditing({
+              date: r.preferred < localDate() ? localDate() : r.preferred,
+              time: "10:00",
+              waiting: { clientName: r.name, phone: r.phone },
+              waitId: r.id,
+            })
+          }
+        />
+      )}
       {(actionError || bookingsError) && (
         <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
           {t(actionError || bookingsError)}
@@ -376,8 +431,23 @@ export default function BusinessCalendar({
           )}
           {editing && (
             <BookingDialog
+              onRetail={(booking) => {
+                setEditing(null);
+                setCheckoutMethod("cash");
+                setPendingCheckout(booking);
+              }}
               key={editing.booking?.id ?? `${editing.date}-${editing.time}-${editing.staffId}`}
               initial={editing.booking}
+              waiting={editing.waiting}
+              repeat={editing.repeat}
+              onRepeat={(previous) =>
+                setEditing({
+                  repeat: previous,
+                  staffId: previous.staffId,
+                  time: previous.time,
+                  date: addDays(localDate(), 1),
+                })
+              }
               businessId={activeBusiness?.businessId}
               branchId={branchId}
               date={editing.date}
@@ -394,6 +464,15 @@ export default function BusinessCalendar({
               onSave={saveBooking}
               onDelete={deleteBooking}
             />
+          )}
+          {combinedReceipt && (
+            <BusinessFormDialog title={t("ui.salesReceipt")} onClose={() => setCombinedReceipt(null)}>
+              <PosReceipt
+                sale={combinedReceipt}
+                onNewSale={() => setCombinedReceipt(null)}
+                closeAfterPayment
+              />
+            </BusinessFormDialog>
           )}
           {pendingCheckout && (
             <BookingCheckoutDialog

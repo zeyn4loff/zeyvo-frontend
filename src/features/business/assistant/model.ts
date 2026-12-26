@@ -43,6 +43,7 @@ export type Settings = {
   progress: Record<string, { step: number; state: Status }>;
 };
 export function moduleFor(id: Guide): Guide {
+  if (id.split("_")[0] === "onlineprofile") return "online-profile";
   return id.split("_")[0] as Guide;
 }
 export function sectionFor(id: Guide, current: BusinessSection): BusinessSection {
@@ -54,6 +55,12 @@ export function sectionFor(id: Guide, current: BusinessSection): BusinessSection
 }
 export function findTarget(id: Guide, step: Step, business?: string) {
   const q = (selector: string) => document.querySelector<HTMLElement>(selector);
+  if (id === "online-profile")
+    return (
+      Array.from(document.querySelectorAll<HTMLElement>('[data-guide="online-profile.sections"]')).find(
+        (el) => el.offsetWidth > 0,
+      ) ?? null
+    );
   if (id === "online" && step.target === "options") return q(".business-dialog [data-guide=tabs]");
   if (step.target === "form")
     return (

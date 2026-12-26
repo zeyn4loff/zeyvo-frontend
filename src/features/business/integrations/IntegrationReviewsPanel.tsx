@@ -1,3 +1,4 @@
+import { bakuDate } from "../reports/period";
 import { showToast } from "../../../components/common/toast";
 import { Star } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -51,7 +52,7 @@ export default function IntegrationReviewsPanel({
       businessTitle: session.businessName,
       rating,
       comment: comment.trim(),
-      date: new Date().toISOString().slice(0, 10),
+      date: bakuDate.format(new Date()),
     };
     if (!(await onAdd(item))) {
       setError("Rəyi saxlamaq mümkün olmadı.");

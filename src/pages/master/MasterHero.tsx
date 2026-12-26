@@ -54,7 +54,7 @@ export default function MasterHero({
         </p>
         {salon && (
           <Link
-            to={`/salon/${salon.id}`}
+            to={salon.profileSlug ? "/" + salon.profileSlug : `/salon/${salon.id}`}
             className="mt-2 flex items-center gap-1 text-xs font-semibold hover:underline"
           >
             <MapPin size={14} />

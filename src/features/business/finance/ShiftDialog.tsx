@@ -1,7 +1,7 @@
 import { useFormatMoney } from "./businessCurrency";
 import { useState, type FormEvent } from "react";
 import type { StaffMember } from "../staff/staff";
-import { accountBalance, localDate, type FinanceData, type ShiftFormValues } from "./finance";
+import { accountBalance, type FinanceData, type ShiftFormValues } from "./finance";
 import { Buttons, Frame } from "./FinanceDialogUi";
 import { businessControlClass, businessLabelClass } from "../components/BusinessField";
 import LocalizedText from "@/features/locale/LocalizedText";
@@ -19,23 +19,14 @@ type Props = {
 export function ShiftDialog({ mode, accountId, data, staff, onClose, onSave }: Props) {
   const translateUi = useCustomerText();
   const formatMoney = useFormatMoney();
-  const shift = data.shifts.find((item) => !item.closedAt);
-  const today = localDate();
-  const cashTurnover = data.transactions
-    .filter((item) => item.date === today && item.accountId === accountId && item.type === "income")
-    .reduce((sum, item) => sum + item.amount, 0);
-  const cardTurnover = data.transactions
-    .filter(
-      (item) =>
-        item.date === today &&
-        item.type === "income" &&
-        data.accounts.find((account) => account.id === item.accountId)?.type === "pos",
-    )
-    .reduce((sum, item) => sum + item.amount, 0);
-  const expectedCash = (shift?.openingCash ?? 0) + cashTurnover;
+  const shift = data.shifts.find((item) => !item.closedAt && item.accountId === accountId);
+  const cashTurnover = shift?.cashTurnover ?? 0;
+  const cardTurnover = shift?.cardTurnover ?? 0;
+  const expectedCash = shift?.expectedCash ?? shift?.openingCash ?? 0;
   const [cashier, setCashier] = useState(shift?.cashier ?? staff[0]?.name ?? "Administrator");
   const [openingCash, setOpeningCash] = useState(accountBalance(data, accountId));
-  const [actualCash, setActualCash] = useState(expectedCash);
+  const [actualCash, setActualCash] = useState(Math.max(0, expectedCash));
+  const delta = Math.round(actualCash * 100) - Math.round(expectedCash * 100);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const cashierOptions = staff.some((member) => member.name === cashier)
@@ -44,6 +35,7 @@ export function ShiftDialog({ mode, accountId, data, staff, onClose, onSave }: P
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (mode === "close" && delta !== 0 && !note.trim()) return setError(translateUi("cashShift.reason"));
     const issue = await onSave({ cashier, openingCash, actualCash, note: note.trim() });
     if (issue) setError(issue);
     else onClose();
@@ -67,13 +59,13 @@ export function ShiftDialog({ mode, accountId, data, staff, onClose, onSave }: P
         {mode === "close" ? (
           <>
             <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs">
-              <div className="flex justify-between gap-2">
+              <div className="flex flex-wrap justify-between gap-2">
                 <span className="text-slate-600">
                   <LocalizedText value={"ui.shiftNumber"} />
                 </span>
                 <strong>#{shift?.number ?? data.shifts.length + 103}</strong>
               </div>
-              <div className="flex justify-between gap-2">
+              <div className="flex flex-wrap justify-between gap-2">
                 <span className="text-slate-600">
                   <LocalizedText value={"ui.openingTime"} />
                 </span>
@@ -81,25 +73,25 @@ export function ShiftDialog({ mode, accountId, data, staff, onClose, onSave }: P
                   {shift ? new Date(shift.openedAt).toLocaleString("az-AZ") : ""}
                 </strong>
               </div>
-              <div className="flex justify-between gap-2">
+              <div className="flex flex-wrap justify-between gap-2">
                 <span className="text-slate-600">
                   <LocalizedText value={"ui.initialCashBalance"} />
                 </span>
                 <strong className="font-mono">{formatMoney(shift?.openingCash ?? 0)}</strong>
               </div>
-              <div className="flex justify-between gap-2 text-emerald-700">
+              <div className="flex flex-wrap justify-between gap-2 text-emerald-700">
                 <span>
                   <LocalizedText value={"ui.cashFlow"} />
                 </span>
                 <strong className="font-mono">+ {formatMoney(cashTurnover)}</strong>
               </div>
-              <div className="flex justify-between gap-2 text-indigo-700">
+              <div className="flex flex-wrap justify-between gap-2 text-indigo-700">
                 <span>
                   <LocalizedText value={"ui.posTerminalTurnover"} />
                 </span>
                 <strong className="font-mono">+ {formatMoney(cardTurnover)}</strong>
               </div>
-              <div className="flex justify-between gap-2 border-t border-slate-200 pt-2 text-sm font-bold">
+              <div className="flex flex-wrap justify-between gap-2 border-t border-slate-200 pt-2 text-sm font-bold">
                 <span>
                   <LocalizedText value={"ui.expectedCashAtTheCashRegister"} />
                 </span>
@@ -113,13 +105,29 @@ export function ShiftDialog({ mode, accountId, data, staff, onClose, onSave }: P
                 type="number"
                 min="0"
                 step="0.01"
+                inputMode="decimal"
                 value={actualCash}
                 onChange={(event) => setActualCash(Number(event.target.value))}
                 className={`${businessControlClass} font-mono text-sm font-bold`}
               />
             </label>
+            <div
+              aria-live="polite"
+              className={
+                delta
+                  ? "flex flex-wrap justify-between gap-2 rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-900"
+                  : "flex flex-wrap justify-between gap-2 rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-800"
+              }
+            >
+              <span>
+                {translateUi(
+                  delta < 0 ? "cashShift.short" : delta > 0 ? "cashShift.over" : "cashShift.balanced",
+                )}
+              </span>
+              <span>{formatMoney(Math.abs(delta) / 100)}</span>
+            </div>
             <label className={businessLabelClass}>
-              <LocalizedText value={"ui.finalNoteOfTheShift"} />
+              <LocalizedText value={delta ? "cashShift.reason" : "ui.finalNoteOfTheShift"} />
               <input
                 value={note}
                 onChange={(event) => setNote(event.target.value)}

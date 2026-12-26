@@ -33,6 +33,12 @@ export function createServerOnlineBooking(
   businessId: string,
   body: Record<string, unknown>,
 ): Promise<OnlineBookingResult> {
+  try {
+    const profileVisit = sessionStorage.getItem("profileVisit:" + businessId);
+    if (profileVisit) body = { ...body, profileVisit };
+  } catch {
+    /* private browsing */
+  }
   return request(`businesses/${businessId}/online-bookings`, body);
 }
 

@@ -1,3 +1,4 @@
+import { ScanSku } from "../products/ScanSku";
 import { useFormatMoney } from "../finance/businessCurrency";
 import EmptyState from "../../../components/common/EmptyState";
 import { Package, Search } from "lucide-react";
@@ -34,14 +35,22 @@ export default function PosProductPicker({
   const formatMoney = useFormatMoney();
   return (
     <div className="min-w-0 p-4 sm:p-6 lg:overflow-y-auto">
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-3.5 text-slate-400" size={18} />
-        <input
-          aria-label={translateUi("ui.searchForAProduct")}
-          value={query}
-          onChange={(event) => onQuery(event.target.value)}
-          placeholder={translateUi("ui.productNameOrSku")}
-          className={`${field} pl-10`}
+      <div className="flex gap-2">
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute left-3 top-3.5 text-slate-400" size={18} />
+          <input
+            aria-label={translateUi("ui.searchForAProduct")}
+            value={query}
+            onChange={(event) => onQuery(event.target.value)}
+            placeholder={translateUi("ui.productNameOrSku")}
+            className={`${field} pl-10`}
+          />
+        </div>
+        <ScanSku
+          onCode={(value) => {
+            onCategory("all");
+            onQuery(value);
+          }}
         />
       </div>
       <div

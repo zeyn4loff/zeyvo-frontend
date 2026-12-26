@@ -28,6 +28,8 @@ export interface Product {
   cost: number;
   price: number;
   quantity: number;
+  expiresOn?: string | null;
+  priceHistory?: { date: string; price: number; newPrice: number; cost: number; newCost: number }[];
   minimum: number;
   description?: string;
 }

@@ -5,13 +5,48 @@ import LocalizedText from "@/features/locale/LocalizedText";
 import { useCustomerText } from "@/features/locale/customerText";
 import { useLanguage } from "@/features/locale/language";
 
-export default function PosReceipt({ sale, onNewSale }: { sale: PosSale; onNewSale: () => void }) {
+export default function PosReceipt({
+  sale,
+  onNewSale,
+  closeAfterPayment,
+}: {
+  closeAfterPayment?: boolean;
+  sale: PosSale;
+  onNewSale: () => void;
+}) {
   const formatMoney = useFormatMoney();
   const translateUi = useCustomerText();
   const { language } = useLanguage();
   const dateLocale = { az: "az-AZ", ru: "ru-RU", tr: "tr-TR", en: "en-GB" }[language];
+  const phone = sale.clientPhone?.replace(/\D/g, "") || "";
+  const methods = sale.cardAmount
+    ? [
+        translateUi(paymentLabels.cash) + " " + formatMoney(sale.total - sale.cardAmount),
+        translateUi(paymentLabels.terminal) + " " + formatMoney(sale.cardAmount),
+      ]
+    : sale.serviceMethod && sale.serviceMethod !== sale.paymentMethod
+      ? [
+          translateUi("checkout.servicePay") +
+            " · " +
+            translateUi(paymentLabels[sale.serviceMethod]) +
+            " " +
+            formatMoney(sale.serviceAmount ?? 0),
+          translateUi("checkout.goodsPay") +
+            " · " +
+            translateUi(paymentLabels[sale.paymentMethod]) +
+            " " +
+            formatMoney(sale.total - (sale.serviceAmount ?? 0)),
+        ]
+      : [translateUi(paymentLabels[sale.paymentMethod])];
+  const text = [
+    ...methods,
+    "Zeyvo · " + sale.number,
+    ...sale.lines.map((l) => l.name + " × " + l.quantity + " — " + formatMoney(l.total)),
+    ...(sale.discount ? [translateUi("ui.discount") + " −" + formatMoney(sale.discount)] : []),
+    translateUi("ui.total2") + " " + formatMoney(sale.total),
+  ].join("\n");
   return (
-    <div className="mx-auto max-w-md p-4 sm:p-6">
+    <div className="mx-auto max-w-md break-words p-0 sm:p-6">
       <div className="pos-print-receipt rounded-2xl border border-slate-200 bg-white p-5 shadow-sm print:border-0 print:shadow-none">
         <div className="text-center">
           <p className="text-xl font-black">
@@ -37,13 +72,12 @@ export default function PosReceipt({ sale, onNewSale }: { sale: PosSale; onNewSa
             <LocalizedText value={"ui.seller2"} /> {sale.sellerName}
           </p>
           <p>
-            <LocalizedText value={"ui.payment"} /> {translateUi(paymentLabels[sale.paymentMethod])} ·{" "}
-            {sale.accountName}
+            <LocalizedText value={"ui.payment"} /> {methods.join(" / ")} · {sale.accountName}
           </p>
         </div>
         <div className="space-y-3">
           {sale.lines.map((line) => (
-            <div key={line.productId} className="flex justify-between gap-3 text-sm">
+            <div key={line.productId} className="flex flex-wrap justify-between gap-3 text-sm">
               <div className="min-w-0">
                 <p className="font-semibold">{line.name}</p>
                 <p className="text-xs text-slate-500">
@@ -82,14 +116,22 @@ export default function PosReceipt({ sale, onNewSale }: { sale: PosSale; onNewSa
           </div>
         </div>
       </div>
-      <div className="mt-4 flex gap-2 print:hidden">
+      <div className="mt-4 flex flex-wrap gap-2 print:hidden">
         <button
           type="button"
           onClick={onNewSale}
           className="min-h-11 flex-1 cursor-pointer rounded-xl bg-brand-primary px-3 text-sm font-bold"
         >
-          <LocalizedText value={"ui.newSale"} />
+          <LocalizedText value={closeAfterPayment ? "ui.close" : "ui.newSale"} />
         </button>
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          href={"https://wa.me/" + (phone.length >= 11 ? phone : "") + "?text=" + encodeURIComponent(text)}
+          className="flex min-h-11 items-center rounded-xl border border-slate-200 px-4 text-sm font-bold"
+        >
+          WhatsApp
+        </a>
         <button
           type="button"
           onClick={() => window.print()}

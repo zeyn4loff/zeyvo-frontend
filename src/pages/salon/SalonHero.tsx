@@ -17,6 +17,7 @@ interface Props {
   facebook?: string;
   isFavorite: boolean;
   onToggleFavorite: () => void;
+  paused?: boolean;
   onBook: () => void;
 }
 
@@ -53,6 +54,7 @@ export default function SalonHero({
   facebook,
   isFavorite,
   onToggleFavorite,
+  paused,
   onBook,
 }: Props) {
   const translateUi = useCustomerText();
@@ -163,6 +165,8 @@ export default function SalonHero({
         </button>
         <button
           type="button"
+          hidden={paused}
+          disabled={paused}
           onClick={onBook}
           className="h-10 rounded-xl bg-brand-primary px-6 text-xs font-black"
         >

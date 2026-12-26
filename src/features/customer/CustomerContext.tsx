@@ -194,6 +194,7 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
           setReviewAfterLogin(false);
         },
         openBooking: (salon, specialist, service, time, branch, date) => {
+          if (salon.paused) return;
           setSelectedSalon(salon);
           setSelectedSpecialist(specialist || null);
           setSelectedService(service || null);

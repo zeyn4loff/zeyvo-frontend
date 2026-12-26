@@ -1,18 +1,25 @@
+import type { PaymentMethod } from "../pos/pos";
+import type { PosSale } from "../pos/pos";
 import { businessPath, partnerDelete, partnerGet, partnerPatch, partnerPost } from "../api/client";
 import type { Booking, BookingStatus } from "./bookings";
 
 const path = (businessId: string) => businessPath(businessId, "bookings");
 
-export async function fetchBookings(businessId: string): Promise<Booking[]> {
-  return (await partnerGet<{ bookings: Booking[] }>(path(businessId))).bookings;
+export async function fetchBookings(businessId: string, center?: string): Promise<Booking[]> {
+  return (
+    await partnerGet<{ bookings: Booking[] }>(
+      path(businessId) + (center ? "?center=" + encodeURIComponent(center) : ""),
+    )
+  ).bookings;
 }
 
 export async function saveBookingRecord(
   businessId: string,
   booking: Booking,
   exists: boolean,
+  waitId?: string,
 ): Promise<Booking> {
-  const body = { ...booking, branchId: booking.branchId, serviceId: booking.serviceId };
+  const body = { ...booking, waitId, branchId: booking.branchId, serviceId: booking.serviceId };
   const response = exists
     ? await partnerPatch<{ booking: Booking }>(`${path(businessId)}/${booking.id}`, body)
     : await partnerPost<{ booking: Booking }>(path(businessId), body);
@@ -27,18 +34,27 @@ export async function setBookingStatusRecord(
   return (await partnerPatch<{ booking: Booking }>(`${path(businessId)}/${id}/status`, { status })).booking;
 }
 
+export type CheckoutCart = import("../pos/splitFields").SplitFields & {
+  warehouseId?: string;
+  cart?: { productId: string; quantity: number }[];
+  expectedTotal: number;
+  serviceMethod?: PaymentMethod;
+  serviceAccount?: string;
+  checkoutToken?: string;
+  discount?: number;
+};
 export async function checkoutBookingRecord(
   businessId: string,
   id: string,
   paymentMethod: string,
   paymentAccountId: string,
-): Promise<Booking> {
-  return (
-    await partnerPost<{ booking: Booking }>(`${path(businessId)}/${id}/checkout`, {
-      paymentMethod,
-      paymentAccountId: paymentAccountId || null,
-    })
-  ).booking;
+  purchase?: CheckoutCart,
+) {
+  return partnerPost<{ booking: Booking; sale: PosSale | null }>(`${path(businessId)}/${id}/checkout`, {
+    paymentMethod,
+    paymentAccountId: paymentAccountId || null,
+    ...purchase,
+  });
 }
 
 export async function deleteBookingRecord(businessId: string, id: string): Promise<void> {

@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import { useCustomerText } from "@/features/locale/customerText";
 import { useCallback, useEffect, useState } from "react";
 import type { BusinessSession } from "../auth/businessSession";
 import type { Booking } from "./bookings";
@@ -5,48 +7,44 @@ import { useActiveBusinessContext } from "../directory/activeContext";
 import { fetchBookings } from "./bookingApi";
 import { useBookingUpdates } from "./useBookingUpdates";
 
-export function useBookings(session: BusinessSession) {
+export function useBookings(session: BusinessSession, center?: string) {
+  const errorText = useCustomerText()("calendar.loadError");
+  const version = useRef(0);
   const businessId = useActiveBusinessContext(session)?.businessId;
+  const key = businessId ? businessId + ":" + (center ?? "all") : undefined;
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loadedBusinessId, setLoadedBusinessId] = useState<string>();
   const [error, setError] = useState("");
   const refresh = useCallback(async (): Promise<void> => {
     if (!businessId) return;
+    const current = ++version.current;
     try {
-      setBookings(await fetchBookings(businessId));
-      setLoadedBusinessId(businessId);
+      const next = await fetchBookings(businessId, center);
+      if (current !== version.current) return;
+      setBookings(next);
       setError("");
     } catch (cause) {
-      setLoadedBusinessId(businessId);
-      setError(cause instanceof Error ? cause.message : "Qəbullar yüklənmədi.");
+      if (current !== version.current) return;
+      setBookings([]);
+      setError(cause instanceof Error ? cause.message : errorText);
     }
-  }, [businessId]);
+    setLoadedBusinessId(key);
+  }, [businessId, center, key, errorText]);
   useEffect(() => {
-    if (!businessId) return;
-    let cancelled = false;
-    fetchBookings(businessId)
-      .then((next) => {
-        if (!cancelled) {
-          setBookings(next);
-          setLoadedBusinessId(businessId);
-          setError("");
-        }
-      })
-      .catch((cause) => {
-        if (!cancelled) {
-          setLoadedBusinessId(businessId);
-          setError(cause instanceof Error ? cause.message : "Qəbullar yüklənmədi.");
-        }
-      });
-    return () => {
-      cancelled = true;
+    const cancel = () => {
+      version.current++;
     };
-  }, [businessId]);
+    const timer = setTimeout(() => void refresh(), 0);
+    return () => {
+      clearTimeout(timer);
+      cancel();
+    };
+  }, [refresh]);
   useBookingUpdates(businessId, refresh);
   return {
-    bookings: loadedBusinessId !== businessId ? [] : bookings,
+    bookings: loadedBusinessId !== key ? [] : bookings,
     refresh,
     error,
-    loading: !!businessId && loadedBusinessId !== businessId,
+    loading: !!businessId && loadedBusinessId !== key,
   };
 }

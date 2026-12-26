@@ -12,7 +12,7 @@ interface Props {
   onEditBranch: (branch: Branch) => void;
   onDeleteBranch: (branch: Branch) => void;
   onAddBranch: () => void;
-  onTogglePublication: () => void;
+  onManageProfile: () => void;
 }
 
 const actionButton =
@@ -29,7 +29,7 @@ export default function BusinessDirectoryCard({
   onEditBranch,
   onDeleteBranch,
   onAddBranch,
-  onTogglePublication,
+  onManageProfile,
 }: Props) {
   const t = useCustomerText();
   const isBusiness = business.type === "business";
@@ -46,7 +46,7 @@ export default function BusinessDirectoryCard({
       data-guide-business={business.id}
       className="space-y-3 p-4 transition-colors hover:bg-slate-50/50 sm:p-5"
     >
-      <div className="flex items-start justify-between gap-4 sm:items-center">
+      <div className="flex flex-col gap-3 lg:flex-row lg:justify-between lg:items-center">
         <div className="flex min-w-0 items-center gap-3">
           {!isBusiness && (
             <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-blue-100 bg-blue-50 text-blue-600">
@@ -83,7 +83,13 @@ export default function BusinessDirectoryCard({
             <span
               className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${business.status === "published" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}
             >
-              {t(business.status === "published" ? "ui.publishedInTheCatalog" : "ui.draft")}
+              {t(
+                business.status === "published"
+                  ? "online.live"
+                  : business.status === "suspended"
+                    ? "online.suspended"
+                    : "online.draft",
+              )}
             </span>
             {isBusiness && (
               <button
@@ -102,14 +108,14 @@ export default function BusinessDirectoryCard({
             )}
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             data-guide="business.publish"
-            onClick={onTogglePublication}
-            className="min-h-9 rounded-xl bg-slate-100 px-3 text-xs font-semibold text-slate-800"
+            onClick={onManageProfile}
+            className="min-h-11 rounded-xl bg-brand-primary px-3 text-xs font-semibold text-slate-800"
           >
-            {t(business.status === "published" ? "ui.hideFromCatalog" : "ui.publishInCatalog")}
+            {t(isBusiness && !business.branches.length ? "ui.addBranch" : "online.manage")}
           </button>
           <button
             type="button"

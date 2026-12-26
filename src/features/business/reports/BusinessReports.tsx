@@ -20,11 +20,19 @@ import { useFormatMoney } from "../finance/businessCurrency";
 type Rank = { key: string; name: string; count: number; revenue: number };
 type RevenuePoint = { label: string; services: number; products: number };
 type Report = {
+  cashFlow?: { stockCost: number; profit: number; income: number; expense: number; net: number } | null;
+  previousRevenue: number;
+  previousFrom: string;
+  previousTo: string;
+  cancelled: number;
+  noShows: number;
+  scheduled: number;
   retention?: Stats;
   serviceRevenue: number;
   productRevenue: number;
   paidBookings: number;
   series: RevenuePoint[];
+  commissions?: Rank[];
   staff: Rank[];
   services: Rank[];
 };
@@ -289,14 +297,101 @@ export default function BusinessReports({ session }: { session: BusinessSession 
               iconClassName="bg-slate-100 text-slate-700"
             />
           </section>
+          <Comparison report={report} />
+          {report.cashFlow && (
+            <section className={panel}>
+              <h2 className="font-bold">{t("ops.flow")}</h2>
+              <p className="mt-1 text-xs text-slate-500">{t("ops.flowHint")}</p>
+              <div className="mt-3 grid gap-2 md:grid-cols-3">
+                {(["income", "expense", "net"] as const).map((k) => (
+                  <div
+                    key={k}
+                    className={"min-w-0 rounded-xl p-3 " + (k === "net" ? "bg-lime-100" : "bg-slate-50")}
+                  >
+                    <span className="text-xs">{t("ops." + k)}</span>
+                    <strong className="block break-all text-lg tabular-nums">
+                      {money(report.cashFlow![k])}
+                    </strong>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+          {report.cashFlow?.profit != null && (
+            <section className={panel}>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {(["stockCost", "profit"] as const).map((k) => (
+                  <div key={k} className={k === "profit" ? "rounded-xl bg-lime-100 p-3" : "p-3"}>
+                    <span className="text-sm">{t("ops." + k)}</span>
+                    <strong className="block break-all text-xl">{money(report.cashFlow![k])}</strong>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-slate-500">{t("ops.profitHint")}</p>
+            </section>
+          )}
           <RevenueChart points={report.series} />
           {report.retention && <Retention stats={report.retention} />}
           <div className="grid gap-4 lg:grid-cols-2">
             <Ranking title={t("ui.bySpecialist")} rows={report.staff} />
             <Ranking title={t("ui.byService")} rows={report.services} />
+            {!!report.commissions?.length && (
+              <section className={panel}>
+                <h2 className="font-bold">{t("checkout.commission")}</h2>
+                {report.commissions.map((r) => (
+                  <div
+                    key={r.key}
+                    className="flex flex-wrap justify-between gap-2 border-b border-slate-100 py-3 text-sm"
+                  >
+                    <span className="break-words">{r.name}</span>
+                    <strong>{money(r.revenue)}</strong>
+                  </div>
+                ))}
+              </section>
+            )}
           </div>
         </>
       )}
     </main>
+  );
+}
+
+function Comparison({ report: r }: { report: Report }) {
+  const t = useCustomerText(),
+    money = useFormatMoney();
+  const current = r.serviceRevenue + r.productRevenue;
+  const delta = current - r.previousRevenue;
+  const date = (v: string) => v.split("-").reverse().join(".");
+  return (
+    <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-bold">{t("report.totalRevenue")}</h2>
+        <strong className="break-all text-xl tabular-nums">{money(current)}</strong>
+      </div>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="text-slate-600">
+          {t("report.previous")} · {date(r.previousFrom)} – {date(r.previousTo)}
+          <p className="mt-1 font-semibold">{money(r.previousRevenue)}</p>
+        </div>
+        <span
+          className={
+            "max-w-full break-all rounded-xl px-3 py-2 font-bold " +
+            (delta < 0 ? "bg-rose-50 text-rose-800" : "bg-lime-100 text-slate-900")
+          }
+        >
+          {delta > 0 ? "+" : ""}
+          {r.previousRevenue > 0 ? ((100 * delta) / r.previousRevenue).toFixed(1) + "%" : money(delta)}
+        </span>
+      </div>
+      <h3 className="mt-4 border-t border-slate-100 pt-3 text-sm font-semibold">{t("report.byDate")}</h3>
+      <div className="mt-2 grid gap-2 sm:grid-cols-3">
+        {(["scheduled", "cancelled", "noShows"] as const).map((k) => (
+          <div key={k} className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 p-3 text-xs">
+            <span>{t("report." + k)}</span>
+            <b>{r[k]}</b>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

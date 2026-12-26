@@ -13,7 +13,25 @@ export interface SaleLine {
   price: number;
   total: number;
 }
+export type Refund = {
+  quantity?: number;
+  remaining: number;
+  start: number;
+  priceCents: number;
+  net: number;
+  gross: number;
+  productId: string;
+  name: string;
+  unit: number;
+  amount: number;
+};
 export interface PosSale {
+  receiptStatus?: string;
+  returnedAmount?: number;
+  cardAmount?: number;
+  refunds?: Refund[] | null;
+  serviceMethod?: PaymentMethod;
+  serviceAmount?: number;
   id: string;
   number: string;
   createdAt: string;
@@ -31,6 +49,9 @@ export interface PosSale {
   total: number;
 }
 export interface SaleInput {
+  cardAmount?: number;
+  terminalId?: string;
+  splitTotal?: number;
   cart: CartItem[];
   clientId: string;
   sellerName: string;

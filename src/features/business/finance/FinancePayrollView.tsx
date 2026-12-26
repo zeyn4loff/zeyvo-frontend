@@ -166,6 +166,12 @@ export function FinancePayrollView({
                             {member?.name ?? translateUi("ui.theEmployeeHasBeenDeleted")}
                           </strong>
                           <small className="text-[11px] text-slate-400">{member?.specialization}</small>
+                          {!!item.automaticShare && (
+                            <small className="block font-semibold text-slate-600">
+                              {item.period} · {translateUi("checkout.share")}{" "}
+                              {formatMoney(item.automaticShare)}
+                            </small>
+                          )}
                         </span>
                       </div>
                     </td>

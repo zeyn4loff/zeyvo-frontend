@@ -2,7 +2,9 @@ import { categories, type Salon, type Service, type Specialist } from "./data";
 import { useEffect, useSyncExternalStore } from "react";
 
 let marketplaceRevision = 0;
-interface CatalogBusiness {
+export interface CatalogBusiness {
+  slug?: string;
+  paused?: boolean;
   id: string;
   type: "business" | "individual";
   name: string;
@@ -38,6 +40,7 @@ interface CatalogBusiness {
     workPhotos?: { url: string; staffId: string }[];
   }[];
   staff: {
+    slug?: string;
     id: string;
     branchId: string | null;
     name: string;
@@ -55,7 +58,7 @@ let catalogError = false;
 async function loadPublicCatalog(): Promise<void> {
   try {
     const [response, taxonomyResponse] = await Promise.all([
-      fetch("/api/v1/catalog", { headers: { Accept: "application/json" } }),
+      fetch("/api/v1/catalog?limit=48", { headers: { Accept: "application/json" } }),
       fetch("/api/v1/service-taxonomies", { headers: { Accept: "application/json" } }),
     ]);
     const [payload, taxonomyPayload] = await Promise.all([response.json(), taxonomyResponse.json()]);
@@ -68,7 +71,24 @@ async function loadPublicCatalog(): Promise<void> {
       Array.isArray(taxonomyPayload.data?.categories) &&
       taxonomyPayload.data.categories.length > 0
     ) {
-      serverBusinesses = payload.data.businesses;
+      const rows: CatalogBusiness[] = payload.data.businesses;
+      let after = payload.data.next;
+      while (after) {
+        const response = await fetch("/api/v1/catalog?limit=48&after=" + encodeURIComponent(after), {
+          headers: { Accept: "application/json" },
+        });
+        const page = await response.json();
+        if (
+          !response.ok ||
+          !page.success ||
+          !Array.isArray(page.data?.businesses) ||
+          page.data.next === after
+        )
+          throw new Error("Catalog response is invalid");
+        rows.push(...page.data.businesses);
+        after = page.data.next;
+      }
+      serverBusinesses = rows.sort((a, b) => a.name.localeCompare(b.name, "az"));
       categories.splice(
         0,
         categories.length,
@@ -142,8 +162,8 @@ function personalAvatar(name: string): string {
   return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect width="160" height="160" rx="32" fill="#d0f482"/><text x="80" y="102" text-anchor="middle" font-family="Arial,sans-serif" font-size="58" font-weight="700" fill="#111827">${initials}</text></svg>`)}`;
 }
 
-export function getPublicSalons(): Salon[] {
-  const remote: Salon[] = serverBusinesses.map((business) => {
+export function getPublicSalons(input: CatalogBusiness[] = serverBusinesses): Salon[] {
+  const remote: Salon[] = input.map((business) => {
     const branch = business.branches[0];
     const category = branch?.category?.split("/")[0] || "beauty";
     const id = stableId(`server:${business.id}`);
@@ -159,6 +179,7 @@ export function getPublicSalons(): Salon[] {
     }));
     const publicStaff: Specialist[] = business.staff.map((member) => ({
       id: stableId(`server:${member.id}`),
+      profileSlug: member.slug,
       partnerStaffId: member.id,
       partnerBranchId: member.branchId ?? branch?.id,
       topCategory: category,
@@ -203,6 +224,8 @@ export function getPublicSalons(): Salon[] {
         : publicStaff;
     return {
       id,
+      paused: business.paused,
+      profileSlug: business.slug,
       isIndividual: business.type === "individual",
       partner: { ownerId: "server", businessId: business.id },
       city: branch?.city || "",
@@ -248,4 +271,15 @@ export function getCatalogSalons(): Salon[] {
 
 export function getPublicSpecialists(): Specialist[] {
   return getPublicSalons().flatMap((salon) => salon.specialists ?? []);
+}
+
+export function profileFor(id: number, master: boolean) {
+  for (const b of serverBusinesses) {
+    if (!master && stableId("server:" + b.id) === id) return b.slug;
+    if (master) {
+      if (b.type === "individual" && stableId("server:" + b.id + ":individual") === id) return b.slug;
+      const staff = b.staff.find((m) => stableId("server:" + m.id) === id);
+      if (staff) return staff.slug;
+    }
+  }
 }

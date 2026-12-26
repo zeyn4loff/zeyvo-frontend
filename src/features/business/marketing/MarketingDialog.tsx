@@ -163,6 +163,34 @@ export default function MarketingDialog({
       <form id="marketing-entry-form" onSubmit={save} className="space-y-4 text-xs">
         {kind === "campaign" && "message" in draft && (
           <>
+            {!item && (
+              <Field label={translateUi("ops.template")}>
+                <select
+                  className={control}
+                  value=""
+                  disabled={!!draft.message.trim() || !!draft.name.trim()}
+                  onChange={(e) => {
+                    const target = e.target.value as Campaign["target"];
+                    if (!target) return;
+                    change({
+                      target,
+                      name: translateUi("ops." + target),
+                      message: translateUi("ops." + target + "Text"),
+                      status: "draft",
+                      schedule: "draft",
+                      type: "broadcast",
+                    });
+                  }}
+                >
+                  <option value="">{translateUi("ops.choose")}</option>
+                  {(["risk", "birthdays", "new", "vip", "all"] as const).map((k) => (
+                    <option value={k} key={k}>
+                      {translateUi("ops." + k)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
             <Field label={translateUi("ui.campaignName")}>
               <input
                 className={control}

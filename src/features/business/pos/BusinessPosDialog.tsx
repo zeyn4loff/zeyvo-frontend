@@ -1,3 +1,5 @@
+import CardSplit from "./CardSplit";
+import SaleHistory from "./SaleHistory";
 import ModalCloseButton from "@/components/common/ModalCloseButton";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { Minus, Plus, ShoppingCart } from "lucide-react";
@@ -23,7 +25,13 @@ export default function BusinessPosDialog({
   const formatMoney = useFormatMoney();
   const currencySign = useCurrencySymbol();
   const {
+    portion,
+    setPortion,
+    terminal,
+    setTerminal,
+    terminals,
     activeContext,
+    branchId,
     products,
     clients,
     addingClient,
@@ -355,6 +363,21 @@ export default function BusinessPosDialog({
                         </select>
                       </div>
                     )}
+                    {method === "cash" && (
+                      <CardSplit
+                        amount={portion}
+                        terminalId={terminal}
+                        terminals={terminals}
+                        total={totals.total}
+                        onChange={(v, id) => {
+                          setPortion(v);
+                          setTerminal(id);
+                        }}
+                      />
+                    )}
+                    {activeContext?.businessId && branchId && (
+                      <SaleHistory key={branchId} businessId={activeContext.businessId} branchId={branchId} />
+                    )}{" "}
                     {recentSale && (
                       <p className="text-xs text-slate-500">
                         <LocalizedText value={"ui.lastSale"} /> {recentSale.number}
@@ -389,7 +412,12 @@ export default function BusinessPosDialog({
                     )}
                     <button
                       type="button"
-                      disabled={busy || !checkoutDataReady || !cart.length}
+                      disabled={
+                        busy ||
+                        !checkoutDataReady ||
+                        !cart.length ||
+                        (!!portion && (!(Number(portion) > 0 && Number(portion) < totals.total) || !terminal))
+                      }
                       onClick={submit}
                       className="min-h-12 w-full cursor-pointer rounded-xl bg-brand-primary px-4 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50"
                     >

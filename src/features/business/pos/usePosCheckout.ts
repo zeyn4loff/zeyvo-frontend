@@ -1,3 +1,4 @@
+import { splitFields } from "./splitFields";
 import { useBusinessCurrency } from "../finance/businessCurrency";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { BusinessSession } from "../auth/businessSession";
@@ -42,6 +43,8 @@ export default function usePosCheckout(session: BusinessSession, onClose: () => 
   const [category, setCategory] = useState("all");
   const [clientId, setClientId] = useState("");
   const [method, setMethod] = useState<PaymentMethod>("cash");
+  const [portion, setPortion] = useState(""),
+    [terminal, setTerminal] = useState("");
   const [accountId, setAccountId] = useState(finance.accounts.find((item) => item.type === "cash")?.id ?? "");
   const [error, setError] = useState("");
   const [checkoutDataReady, setCheckoutDataReady] = useState(false);
@@ -171,6 +174,7 @@ export default function usePosCheckout(session: BusinessSession, onClose: () => 
     setError("");
   }
   function changeMethod(next: PaymentMethod) {
+    setPortion("");
     if (next === "deposit" || next === "bonus") return;
     setMethod(next);
     setAccountId(
@@ -243,6 +247,7 @@ export default function usePosCheckout(session: BusinessSession, onClose: () => 
         branchId,
         warehouse.id,
         {
+          ...splitFields(portion, terminal, totals.total),
           cart,
           clientId,
           sellerName: session.ownerName,
@@ -270,11 +275,17 @@ export default function usePosCheckout(session: BusinessSession, onClose: () => 
     }
   }
   function newSale() {
+    setPortion("");
     submitting.current = false;
     setReceipt(null);
     setMobilePane("products");
   }
   return {
+    portion,
+    setPortion,
+    terminal,
+    setTerminal,
+    terminals: finance.accounts.filter((a) => a.type === "pos"),
     activeContext,
     branchId,
     products,
