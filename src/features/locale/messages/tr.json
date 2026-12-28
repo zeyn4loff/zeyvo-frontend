@@ -1,4 +1,10 @@
 {
+  "wa.sendMine": "Numarama WhatsApp test mesajı gönder",
+  "wa.accepted": "İstek kabul edildi",
+  "pos.openFirst": "Ödeme için bu şubenin seçilen kasasında vardiya açın.",
+  "ops.branchFlow": "Yalnızca bu şubeye ait işlemler. Ortak ve şubesi olmayan kayıtlar dahil değildir.",
+  "pos.allStores": "Tüm depolar",
+  "pos.retailHint": "Şube deposuna satış fiyatı olan bir perakende ürün ekleyin. Sarf malzemeleri kasada görünmez.",
   "ops.queue": "Bekleme listesi",
   "ops.person": "Müşteri adı",
   "ops.phone": "Telefon",

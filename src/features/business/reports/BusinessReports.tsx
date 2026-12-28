@@ -301,7 +301,7 @@ export default function BusinessReports({ session }: { session: BusinessSession 
           {report.cashFlow && (
             <section className={panel}>
               <h2 className="font-bold">{t("ops.flow")}</h2>
-              <p className="mt-1 text-xs text-slate-500">{t("ops.flowHint")}</p>
+              <p className="mt-1 text-xs text-slate-500">{t(branchId ? "ops.branchFlow" : "ops.flowHint")}</p>
               <div className="mt-3 grid gap-2 md:grid-cols-3">
                 {(["income", "expense", "net"] as const).map((k) => (
                   <div

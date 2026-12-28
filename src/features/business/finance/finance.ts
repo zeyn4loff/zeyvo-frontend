@@ -4,6 +4,7 @@ export type FinanceTab = "accounts" | "transactions" | "payroll" | "categories";
 export type AccountType = "cash" | "pos" | "bank" | "safe";
 export type FinanceKind = "income" | "expense" | "transfer";
 export interface FinanceAccount {
+  branchId?: string | null;
   id: string;
   name: string;
   type: AccountType;
@@ -17,6 +18,7 @@ export interface FinanceCategory {
   type: "income" | "expense";
 }
 export interface FinanceTransaction {
+  branchId?: string | null;
   id: string;
   date: string;
   time?: string;

@@ -12,6 +12,7 @@ export interface CatalogBusiness {
   rating: number;
   reviewsCount: number;
   branches: {
+    paused?: boolean;
     timeZone?: string;
     id: string;
     name: string;
@@ -243,6 +244,7 @@ export function getPublicSalons(input: CatalogBusiness[] = serverBusinesses): Sa
       slots: [],
       specialists,
       branches: business.branches.map((item) => ({
+        paused: item.paused,
         id: item.id,
         name: item.name,
         address: item.address,

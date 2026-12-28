@@ -73,13 +73,17 @@ export default function BusinessProducts({ session }: { session: BusinessSession
       ? (readBusinesses(session).find((item) => item.id === activeContext.businessId)?.primaryBranchId ??
         activeContext.branchId)
       : activeContext?.branchId;
-  const [tab, setTab] = useState<Tab>("balances");
+  const [tab, setTab] = useState<Tab>(() =>
+    new URLSearchParams(window.location.search).get("new") === "retail" ? "catalog" : "balances",
+  );
   const [search, setSearch] = useState("");
   const [warehouse, setWarehouse] = useState("auto");
   const [category, setCategory] = useState("all");
   const [stockFilter, setStockFilter] = useState("all");
   const [filterOpen, setFilterOpen] = useState(false);
-  const [editingProduct, setEditingProduct] = useState<Product | null | undefined>(undefined);
+  const [editingProduct, setEditingProduct] = useState<Product | null | undefined>(() =>
+    new URLSearchParams(window.location.search).get("new") === "retail" ? null : undefined,
+  );
   const [newProductCategoryId, setNewProductCategoryId] = useState("");
   const [editing, setEditing] = useState<Editing | null>(null);
   const [stockMode, setStockMode] = useState<StockMode | null>(null);

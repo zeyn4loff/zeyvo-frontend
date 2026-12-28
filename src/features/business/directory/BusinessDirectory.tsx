@@ -133,19 +133,21 @@ export default function BusinessDirectory({ session }: { session: BusinessSessio
   }
 
   const navigate = useNavigate();
-  async function openOnlineProfile(business: Business) {
+  async function openOnlineProfile(business: Business, selected?: string) {
     const active = resolveActiveContext(session);
     const branch =
-      active?.businessId === business.id
+      selected ??
+      (active?.businessId === business.id
         ? active.branchId
         : business.type === "individual"
           ? business.id
-          : business.branches[0]?.id;
+          : business.branches[0]?.id);
     if (!branch) {
       setEditingBranch({ businessId: business.id });
       return;
     }
-    if (await selectActiveContext(session, business.id, branch)) navigate(partnerPath("/online-profile"));
+    if (await selectActiveContext(session, business.id, branch))
+      navigate(partnerPath("/online-profile" + (selected ? "?tab=links&branch=" + selected : "")));
     else setSaveError(t("online.error"));
   }
   async function deleteItem() {
@@ -230,7 +232,7 @@ export default function BusinessDirectory({ session }: { session: BusinessSessio
                     setDeleting({ businessId: business.id, branchId: branch.id, name: branch.name })
                   }
                   onAddBranch={() => setEditingBranch({ businessId: business.id })}
-                  onManageProfile={() => void openOnlineProfile(business)}
+                  onManageProfile={(id) => void openOnlineProfile(business, id)}
                 />
               ))}
             </div>

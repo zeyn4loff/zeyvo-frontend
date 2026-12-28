@@ -31,7 +31,7 @@ export default function SalonPage({
   const { id } = useParams();
   const numeric = target ?? Number(id);
   const canonical = direct ? undefined : profileFor(numeric, false);
-  const paused = direct?.paused;
+
   const all = getPublicSalons(direct ? [direct] : undefined);
   const navigate = useNavigate();
   useMarketplaceRevision();
@@ -63,6 +63,7 @@ export default function SalonPage({
 
   const branches = getPublicBranches(salon);
   const selectedBranch = branches.find((branch) => branch.id === branchId) || branches[0];
+  const paused = salon.paused || selectedBranch?.paused;
   const specialists = all
     .flatMap((s) => s.specialists ?? [])
     .filter(

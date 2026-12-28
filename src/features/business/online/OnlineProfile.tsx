@@ -15,6 +15,9 @@ type Item = {
   slug: string;
   kind: string;
   url: string;
+  targetId?: string;
+  branchVisibility?: string;
+  branchPaused?: boolean;
   blocked: boolean;
   converted: number;
   views: number;
@@ -120,7 +123,13 @@ function Workspace({ id }: { id: string }) {
     };
   }, [editing, slug, api]);
   useEffect(() => {
-    if (tab !== "qr" || !chosen || chosen.blocked || !["published", "link"].includes(info?.visibility || ""))
+    if (
+      tab !== "qr" ||
+      !chosen ||
+      chosen.blocked ||
+      ["draft", "suspended"].includes(chosen.branchVisibility || "") ||
+      !["published", "link"].includes(info?.visibility || "")
+    )
       return;
     let live = true;
     partnerPost<{ rows: string[] }>(api, { action: "qr", id: chosen.id })
@@ -149,11 +158,14 @@ function Workspace({ id }: { id: string }) {
       setBusy(false);
     }
   }
-  async function showPreview() {
+  const [previewId, setPreviewId] = useState<string>();
+  async function showPreview(targetId?: string) {
     try {
       const r = await partnerPost<{ business: CatalogBusiness | null }>(api, { action: "preview" });
-      if (r.business) setPreview(r.business);
-      else setError(t("missing"));
+      if (r.business) {
+        setPreviewId(targetId);
+        setPreview(r.business);
+      } else setError(t("missing"));
     } catch (e) {
       fail(e);
     }
@@ -170,13 +182,25 @@ function Workspace({ id }: { id: string }) {
       if ((e as Error).name !== "AbortError") window.prompt(t("copy"), url);
     }
   }
-  if (!info) return <div className="p-5">{error || "…"}</div>;
+  if (!info)
+    return error ? (
+      <p role="alert">{error}</p>
+    ) : (
+      <div aria-busy="true" className="grid gap-4 p-4 motion-safe:animate-pulse">
+        {[1, 2, 3].map((n) => (
+          <div key={n} className="h-32 rounded-2xl bg-slate-100" />
+        ))}
+      </div>
+    );
   const root = info.links.find((l) => l.kind === "business")!;
   const views = info.links.reduce((n, l) => n + Number(l.views), 0),
     converted = info.links.reduce((n, l) => n + Number(l.converted), 0);
   const live = ["published", "link"].includes(info.visibility) && !root.blocked;
   const ready = info.ready.branch && info.ready.services;
   const total = Object.values(info.ready).filter(Boolean).length;
+  function available(l: Item) {
+    return live && !l.blocked && !["draft", "suspended"].includes(l.branchVisibility || "");
+  }
   function card(l: Item) {
     const url = l.url + (source === "direct" ? "" : "?src=" + source);
     return (
@@ -194,12 +218,62 @@ function Workspace({ id }: { id: string }) {
           <span
             className={
               "rounded-full px-3 py-1 text-xs font-semibold " +
-              (live && !l.blocked ? "bg-emerald-50 text-emerald-700" : "bg-slate-100")
+              (available(l) ? "bg-emerald-50 text-emerald-700" : "bg-slate-100")
             }
           >
-            {t(l.blocked ? "inactive" : info!.visibility)}
+            {t(
+              l.blocked
+                ? "inactive"
+                : !live
+                  ? info!.visibility
+                  : l.branchVisibility === "published"
+                    ? info!.visibility
+                    : l.branchVisibility || info!.visibility,
+            )}
           </span>
         </div>
+        {l.kind === "branch" && l.branchVisibility && !l.blocked && l.branchVisibility !== "suspended" && (
+          <form
+            key={l.branchVisibility + String(l.branchPaused)}
+            className="grid min-w-0 gap-3 rounded-xl bg-slate-50 p-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              save({
+                action: "branch",
+                id: l.id,
+                visibility: f.get("visibility"),
+                paused: !f.has("booking"),
+              });
+            }}
+          >
+            <label className="grid min-w-0 gap-1 text-sm font-semibold">
+              {t("branch")} · {l.name}
+              <select className={field} name="visibility" defaultValue={l.branchVisibility}>
+                {["draft", "link", "published"].map((k) => (
+                  <option key={k} value={k}>
+                    {t(k)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                className="size-5 accent-black"
+                type="checkbox"
+                name="booking"
+                defaultChecked={!l.branchPaused}
+              />
+              {t("booking")}
+            </label>
+            <button type="button" className={btn} onClick={() => showPreview(l.targetId)}>
+              {t("preview")}
+            </button>
+            <button className={lime} disabled={busy || info!.visibility === "suspended"}>
+              {t("save")}
+            </button>
+          </form>
+        )}
         <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 pl-3">
           <span className="min-w-0 flex-1 break-all text-sm font-medium">{url.replace("https://", "")}</span>
           <button
@@ -215,7 +289,7 @@ function Workspace({ id }: { id: string }) {
             <Pencil size={16} />
           </button>
         </div>
-        {live && !l.blocked ? (
+        {available(l) ? (
           <div className="flex flex-wrap gap-2">
             <button className={lime + " max-sm:w-full"} onClick={() => copy(url)}>
               <Copy size={16} />
@@ -272,7 +346,7 @@ function Workspace({ id }: { id: string }) {
           <ChevronRight size={16} className="ml-auto" />
         </Link>
       ))}
-      <button className={btn + " mt-4 w-full"} onClick={showPreview}>
+      <button className={btn + " mt-4 w-full"} onClick={() => showPreview()}>
         {t("preview")}
       </button>
     </section>
@@ -342,7 +416,14 @@ function Workspace({ id }: { id: string }) {
               ))}
             </select>
           </label>
-          <div className="grid gap-4 xl:grid-cols-2">{info.links.map(card)}</div>
+          <div className="grid gap-4 xl:grid-cols-2">
+            {[...info.links]
+              .sort(
+                (a, b) =>
+                  Number(b.targetId === params.get("branch")) - Number(a.targetId === params.get("branch")),
+              )
+              .map(card)}
+          </div>
         </>
       )}
       {tab === "settings" && (
@@ -463,7 +544,7 @@ function Workspace({ id }: { id: string }) {
               </option>
             ))}
           </select>
-          {live && !chosen.blocked ? (
+          {available(chosen) ? (
             rows.length ? (
               <Qr rows={rows} item={chosen} scan={t("scan")} print={t("print")} />
             ) : (
@@ -504,7 +585,11 @@ function Workspace({ id }: { id: string }) {
       )}
       {preview && (
         <BusinessFormDialog size="extraWide" title={t("preview")} onClose={() => setPreview(undefined)}>
-          <ProfileBody business={preview} kind="business" target={preview.id} />
+          <ProfileBody
+            business={preview}
+            kind={previewId ? "branch" : "business"}
+            target={previewId || preview.id}
+          />
         </BusinessFormDialog>
       )}
     </main>

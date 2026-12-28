@@ -32,6 +32,7 @@ export interface Salon {
 }
 
 export interface SalonBranch {
+  paused?: boolean;
   timeZone?: string;
   id: string;
   name: string;

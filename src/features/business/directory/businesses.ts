@@ -1,6 +1,8 @@
 import type { BusinessSession } from "../auth/businessSession";
 
 export interface Branch {
+  visibility?: string;
+  bookingPaused?: boolean;
   id: string;
   name: string;
   city: string;

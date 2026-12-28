@@ -62,8 +62,12 @@ export default function BusinessPosDialog({
     error,
     receipt,
     busy,
+    shiftMissing,
     checkoutDataReady,
     recentSale,
+    branchStores,
+    storeId,
+    selectWarehouse,
     sellable,
     visible,
     subtotal,
@@ -141,6 +145,33 @@ export default function BusinessPosDialog({
                     mobilePane === "products" ? "min-h-0 min-w-0 lg:block" : "hidden min-w-0 lg:block"
                   }
                 >
+                  {branchStores.length > 1 && (
+                    <label className="block px-4 pt-3 text-xs font-semibold">
+                      {translateUi("ui.inventoryWarehouse")}
+                      <select
+                        className={field + " mt-1 w-full"}
+                        value={storeId || ""}
+                        disabled={cart.length > 0}
+                        onChange={(e) => {
+                          selectWarehouse(e.target.value);
+                          setCategory("all");
+                          setQuery("");
+                        }}
+                      >
+                        <option value="">{translateUi("pos.allStores")}</option>
+                        {branchStores.map((w) => (
+                          <option value={w.id} key={w.id}>
+                            {w.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  {shiftMissing && (
+                    <p role="status" className="mx-4 mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">
+                      {translateUi("pos.openFirst")}
+                    </p>
+                  )}
                   <PosProductPicker
                     products={products}
                     sellable={sellable}
@@ -414,6 +445,7 @@ export default function BusinessPosDialog({
                       type="button"
                       disabled={
                         busy ||
+                        shiftMissing ||
                         !checkoutDataReady ||
                         !cart.length ||
                         (!!portion && (!(Number(portion) > 0 && Number(portion) < totals.total) || !terminal))

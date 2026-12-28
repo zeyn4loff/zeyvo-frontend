@@ -22,7 +22,7 @@ export default function MasterPage({ direct, target }: { direct?: CatalogBusines
   const { id } = useParams();
   const numeric = target ?? Number(id);
   const canonical = direct ? undefined : profileFor(numeric, true);
-  const paused = direct?.paused;
+
   const all = getPublicSalons(direct ? [direct] : undefined);
   const navigate = useNavigate();
   const master = all.flatMap((s) => s.specialists ?? []).find((item) => item.id === numeric);
@@ -53,6 +53,7 @@ export default function MasterPage({ direct, target }: { direct?: CatalogBusines
   const workplaceBranch = linkedSalon
     ? getPublicBranches(linkedSalon).find((branch) => branch.id === master.partnerBranchId)
     : undefined;
+  const paused = salon?.paused || salon?.branches?.find((b) => b.id === master.partnerBranchId)?.paused;
   const book = (service?: Service) => {
     if (salon && !paused) openBooking(salon, master, service);
   };

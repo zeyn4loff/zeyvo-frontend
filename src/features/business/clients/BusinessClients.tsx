@@ -245,21 +245,23 @@ export default function BusinessClients({ session }: { session: BusinessSession 
         </BusinessHeaderButton>
       </BusinessHeaderPortal>
 
-      <BusinessTabNav label={translateUi("ui.customerGroups")}>
-        {tabs.map((item) => (
-          <BusinessTabButton
-            key={item.id}
-            active={tab === item.id}
-            count={item.count}
-            onClick={() => {
-              setTab(item.id);
-              setPage(1);
-            }}
-          >
-            <LocalizedText value={item.name} />
-          </BusinessTabButton>
-        ))}
-      </BusinessTabNav>
+      <div className="min-w-0 sm:[&_.business-tabs]:w-full sm:[&_.business-tabs]:flex-wrap sm:[&_.business-tabs]:justify-start">
+        <BusinessTabNav label={translateUi("ui.customerGroups")}>
+          {tabs.map((item) => (
+            <BusinessTabButton
+              key={item.id}
+              active={tab === item.id}
+              count={item.count}
+              onClick={() => {
+                setTab(item.id);
+                setPage(1);
+              }}
+            >
+              <LocalizedText value={item.name} />
+            </BusinessTabButton>
+          ))}
+        </BusinessTabNav>
+      </div>
       {(tab === "due" || tab === "inactive") && (
         <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
           {translateUi(

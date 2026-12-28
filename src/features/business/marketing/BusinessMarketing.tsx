@@ -1,3 +1,4 @@
+import { partnerPath } from "../partnerPath";
 import { bakuDate } from "../reports/period";
 import { Automation } from "../Automation";
 import { useWaText } from "../automationText";
@@ -270,7 +271,22 @@ export default function BusinessMarketing({ session }: { session: BusinessSessio
           {wa("automation")}
         </BusinessTabButton>
       </BusinessTabNav>
-      {tab === "automation" && businessId && <Automation key={businessId} id={businessId} marketing />}
+      {tab === "automation" && whatsAppState !== "open" && whatsAppState !== "loading" && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm"
+        >
+          <span className="min-w-0 grow basis-52">
+            {translateUi("ui.connectTheWhatsappLinkForSendingIn")}
+          </span>
+          <a href={partnerPath("/integrations")} className="rounded-xl bg-brand-primary px-4 py-3 font-bold">
+            WhatsApp ↗
+          </a>
+        </div>
+      )}
+      {tab === "automation" && businessId && (
+        <Automation key={businessId} id={businessId} connected={whatsAppState === "open"} marketing />
+      )}
 
       {(tab === "campaigns" || tab === "promocodes") && (
         <>

@@ -76,9 +76,10 @@ export default function usePosCheckout(session: BusinessSession, onClose: () => 
     Promise.all([fetchFinance(businessId), fetchClients(businessId)])
       .then(([nextFinance, nextClients]) => {
         if (!active) return;
-        setFinance(nextFinance);
+        const allowed = nextFinance.accounts.filter((a) => !a.branchId || a.branchId === branchId);
+        setFinance({ ...nextFinance, accounts: allowed });
         setClients(nextClients);
-        setAccountId(nextFinance.accounts.find((item) => item.type === "cash")?.id ?? "");
+        setAccountId(allowed.find((item) => item.type === "cash")?.id ?? "");
         setCheckoutDataReady(true);
       })
       .catch((cause) => {
@@ -88,7 +89,7 @@ export default function usePosCheckout(session: BusinessSession, onClose: () => 
       active = false;
       window.clearTimeout(pending);
     };
-  }, [activeContext?.businessId]);
+  }, [activeContext?.businessId, branchId]);
   const [receipt, setReceipt] = useState<PosSale | null>(null);
   const [busy, setBusy] = useState(false);
   const submitting = useRef(false);
@@ -120,17 +121,23 @@ export default function usePosCheckout(session: BusinessSession, onClose: () => 
     };
   }, [onClose]);
   const client = clients.find((item) => item.id === clientId);
+  const [selectedWarehouse, selectWarehouse] = useState("");
+  const branchStores = products.warehouses.filter((w) => w.branchId === branchId);
+  const storeId = cart.length
+    ? products.products.find((p) => p.id === cart[0].productId)?.warehouseId
+    : branchStores.find((w) => w.id === selectedWarehouse)?.id;
   const sellable = useMemo(
     () =>
       products.products.filter(
         (item) =>
+          (!storeId || storeId === item.warehouseId) &&
           item.kind === "retail" &&
           item.price > 0 &&
           products.warehouses.some(
             (warehouse) => warehouse.id === item.warehouseId && warehouse.branchId === branchId,
           ),
       ),
-    [products, branchId],
+    [products, branchId, storeId],
   );
   const visible = sellable.filter(
     (item) =>
@@ -318,8 +325,19 @@ export default function usePosCheckout(session: BusinessSession, onClose: () => 
     error,
     receipt,
     busy,
+    shiftMissing:
+      !!finance.requireCashShift &&
+      !finance.shifts.some(
+        (s) =>
+          !s.closedAt &&
+          (!s.branchId || s.branchId === branchId) &&
+          (method !== "cash" || s.accountId === accountId),
+      ),
     checkoutDataReady,
     recentSale,
+    branchStores,
+    storeId,
+    selectWarehouse,
     sellable,
     visible,
     subtotal,

@@ -12,7 +12,7 @@ interface Props {
   onEditBranch: (branch: Branch) => void;
   onDeleteBranch: (branch: Branch) => void;
   onAddBranch: () => void;
-  onManageProfile: () => void;
+  onManageProfile: (id?: string) => void;
 }
 
 const actionButton =
@@ -112,7 +112,7 @@ export default function BusinessDirectoryCard({
           <button
             type="button"
             data-guide="business.publish"
-            onClick={onManageProfile}
+            onClick={() => onManageProfile()}
             className="min-h-11 rounded-xl bg-brand-primary px-3 text-xs font-semibold text-slate-800"
           >
             {t(isBusiness && !business.branches.length ? "ui.addBranch" : "online.manage")}
@@ -148,6 +148,16 @@ export default function BusinessDirectoryCard({
                   <span className="size-2 shrink-0 rounded-full bg-amber-400" />
                   <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
                     <strong className="min-w-0 break-words text-xs text-slate-900">{branch.name}</strong>
+                    {branch.visibility && (
+                      <button
+                        type="button"
+                        onClick={() => onManageProfile(branch.id)}
+                        className="min-h-9 rounded-full bg-white px-3 py-1 text-xs font-semibold hover:bg-brand-primary"
+                      >
+                        {t("online." + branch.visibility)}
+                        {branch.bookingPaused ? " · " + t("online.paused") : ""} ↗
+                      </button>
+                    )}
                     {branch.address && (
                       <span className="min-w-0 break-words text-[11px] text-slate-400">
                         • {branch.address}

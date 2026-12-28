@@ -1,3 +1,4 @@
+import { useCustomerText } from "@/features/locale/customerText";
 import { AutomationHistory } from "./AutomationHistory";
 import { useState, useEffect } from "react";
 import { ChevronDown, MessageCircle } from "lucide-react";
@@ -68,7 +69,16 @@ export function Consent({ id, client }: { id: string; client: string }) {
     </>
   );
 }
-export function Automation({ id, marketing = false }: { id: string; marketing?: boolean }) {
+export function Automation({
+  id,
+  marketing = false,
+  connected = false,
+}: {
+  id: string;
+  marketing?: boolean;
+  connected?: boolean;
+}) {
+  const ui = useCustomerText();
   const t = useWaText(),
     { language } = useLanguage(),
     url = businessPath(id, "automation");
@@ -124,6 +134,27 @@ export function Automation({ id, marketing = false }: { id: string; marketing?: 
       <p className="text-xs leading-5 text-slate-500">
         {t("connect")} {marketing && t("hint")}
       </p>
+      {connected && (
+        <button
+          type="button"
+          className="min-h-11 rounded-xl bg-slate-100 px-4 text-sm font-semibold"
+          disabled={busy}
+          onClick={async () => {
+            if (!window.confirm(ui("wa.sendMine"))) return;
+            lock(true);
+            try {
+              await partnerPost(businessPath(id, "integrations", "whatsapp") + "/test", {});
+              say(ui("wa.accepted"));
+            } catch {
+              say(t("error"));
+            } finally {
+              lock(false);
+            }
+          }}
+        >
+          {ui("wa.sendMine")}
+        </button>
+      )}
       <AutomationHistory key={url} url={url} />
       {!!data.failed && (
         <p className="text-amber-800">
@@ -211,9 +242,21 @@ export function Automation({ id, marketing = false }: { id: string; marketing?: 
                   rows={4}
                   maxLength={800}
                   className={input + " w-full py-2"}
-                  value={s.templates[k] ?? data.defaults[s.language][k]}
+                  value={s.templates[k] ?? data.defaults[s.language]?.[k] ?? ""}
                   onChange={(e) => update({ templates: { ...s.templates, [k]: e.target.value } })}
                 />
+                <details className="rounded-xl bg-slate-50 p-3">
+                  <summary className="cursor-pointer text-sm font-semibold">{ui("online.preview")}</summary>
+                  <p className="mt-2 whitespace-pre-wrap break-words rounded-xl bg-lime-50 p-3 text-sm">
+                    {(s.templates[k] ?? data.defaults[s.language]?.[k] ?? "")
+                      .replaceAll("{client_name}", "Aysel")
+                      .replaceAll("{business_name}", "Zeyvo Studio")
+                      .replaceAll("{service_name}", "Manikür")
+                      .replaceAll("{date}", "12.05")
+                      .replaceAll("{time}", "14:00")
+                      .replaceAll("{link}", "zeyvo.app/…")}
+                  </p>
+                </details>
                 <div className="flex flex-wrap gap-1">
                   {[
                     "{client_name}",
@@ -229,7 +272,7 @@ export function Automation({ id, marketing = false }: { id: string; marketing?: 
                         update({
                           templates: {
                             ...s.templates,
-                            [k]: (s.templates[k] ?? data.defaults[s.language][k]) + " " + token,
+                            [k]: (s.templates[k] ?? data.defaults[s.language]?.[k] ?? "") + " " + token,
                           },
                         })
                       }

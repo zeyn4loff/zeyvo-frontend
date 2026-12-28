@@ -1,4 +1,10 @@
 {
+  "wa.sendMine": "Öz nömrəmə WhatsApp test mesajı göndər",
+  "wa.accepted": "Sorğu qəbul edildi",
+  "pos.openFirst": "Ödəniş üçün seçilmiş filialda uyğun kassa növbəsini açın.",
+  "ops.branchFlow": "Yalnız bu filiala aid əməliyyatlar. Ümumi və filialsız əməliyyatlar daxil deyil.",
+  "pos.allStores": "Bütün anbarlar",
+  "pos.retailHint": "Bu filialın anbarına satış qiyməti olan pərakəndə məhsul əlavə edin. Sərfiyyat materialları kassada görünmür.",
   "ops.queue": "Gözləmə siyahısı",
   "ops.person": "Müştərinin adı",
   "ops.phone": "Telefon",

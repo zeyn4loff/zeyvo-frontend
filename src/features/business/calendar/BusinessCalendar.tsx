@@ -478,7 +478,7 @@ export default function BusinessCalendar({
             <BookingCheckoutDialog
               session={session}
               booking={pendingCheckout}
-              accounts={financeData.accounts}
+              accounts={financeData.accounts.filter((a) => !a.branchId || a.branchId === branchId)}
               clients={clients}
               initialMethod={checkoutMethod}
               onClose={() => setPendingCheckout(null)}

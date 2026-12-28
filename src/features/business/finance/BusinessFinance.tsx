@@ -41,6 +41,7 @@ import {
 } from "./FinanceViews";
 import { useFinance } from "./useFinance";
 import { deleteFinanceRecord, runFinanceAction, saveFinanceRecord } from "./financeApi";
+import { readBusinesses } from "../directory/businesses";
 import { useActiveBusinessContext } from "../directory/activeContext";
 import { useCustomerText } from "../../locale/customerText";
 const tabs: { id: FinanceTab; label: string }[] = [
@@ -54,6 +55,10 @@ export default function BusinessFinance({ session }: { session: BusinessSession 
   const { data, update, loading, error: loadError, refresh } = useFinance(session);
   const context = useActiveBusinessContext(session);
   const reportBusinessId = context?.businessId;
+  const financeBranchId =
+    context?.type === "individual"
+      ? readBusinesses(session).find((item) => item.id === context.businessId)?.primaryBranchId
+      : context?.branchId;
   const [register, setRegister] = useState("");
   const { openPos } = useContext(BusinessHeaderContext);
   const { data: staffData } = useStaff(session);
@@ -78,8 +83,11 @@ export default function BusinessFinance({ session }: { session: BusinessSession 
   const [monthFilter, setMonthFilter] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const registers = data.accounts.filter((a) => a.type === "cash");
-  const openShift = data.shifts.find((s) => !s.closedAt && (!s.branchId || s.branchId === context?.branchId));
+  const [branchOnly, setBranchOnly] = useState(false);
+  const registers = data.accounts.filter(
+    (a) => a.type === "cash" && (!a.branchId || a.branchId === financeBranchId),
+  );
+  const openShift = data.shifts.find((s) => !s.closedAt && (!s.branchId || s.branchId === financeBranchId));
   const cashAccount = registers.find((a) => a.id === (openShift?.accountId || register)) ?? registers[0];
   const today = localDate();
   const todayTxs = data.transactions.filter((x) => x.date === today);
@@ -87,6 +95,7 @@ export default function BusinessFinance({ session }: { session: BusinessSession 
   const transactions = [...data.transactions]
     .filter(
       (x) =>
+        (!branchOnly || x.branchId === financeBranchId) &&
         (typeFilter === "all" || x.type === typeFilter) &&
         (accountFilter === "all" || x.accountId === accountFilter || x.toAccountId === accountFilter) &&
         (categoryFilter === "all" || x.categoryId === categoryFilter) &&
@@ -137,7 +146,10 @@ export default function BusinessFinance({ session }: { session: BusinessSession 
           id,
           "accounts",
           data.accounts.some((account) => account.id === item.id) ? item.id : null,
-          { ...item },
+          {
+            ...item,
+            branchId: data.accounts.some((a) => a.id === item.id) ? item.branchId : financeBranchId,
+          },
         ),
       "Kassa yadda saxlanıldı.",
     );
@@ -256,7 +268,7 @@ export default function BusinessFinance({ session }: { session: BusinessSession 
         number,
         cashier: values.cashier.trim(),
         accountId: cashAccount.id,
-        branchId: context?.branchId,
+        branchId: financeBranchId,
         openedAt: new Date().toISOString(),
         openingCash: roundMoney(values.openingCash),
         closedAt: "",
@@ -459,6 +471,20 @@ export default function BusinessFinance({ session }: { session: BusinessSession 
           />
         </>
       )}
+      {tab === "transactions" && financeBranchId && (
+        <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
+          <input
+            className="size-5 accent-black"
+            type="checkbox"
+            checked={branchOnly}
+            onChange={(e) => {
+              setBranchOnly(e.target.checked);
+              setPage(1);
+            }}
+          />
+          {t("online.branch")} · {context?.branchName}
+        </label>
+      )}
       {tab === "transactions" && (
         <FinanceTransactionsView
           data={data}
@@ -525,6 +551,7 @@ export default function BusinessFinance({ session }: { session: BusinessSession 
       )}
       {accountDialog !== undefined && (
         <AccountDialog
+          branchName={context?.branchName}
           key={accountDialog?.id ?? "new-account"}
           account={accountDialog}
           data={data}

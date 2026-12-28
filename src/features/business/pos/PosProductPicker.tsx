@@ -1,3 +1,4 @@
+import { partnerPath } from "../partnerPath";
 import { ScanSku } from "../products/ScanSku";
 import { useFormatMoney } from "../finance/businessCurrency";
 import EmptyState from "../../../components/common/EmptyState";
@@ -110,7 +111,19 @@ export default function PosProductPicker({
       ) : (
         <EmptyState
           title={translateUi("ui.noProductsAvailableForSale")}
-          description={translateUi("ui.chooseAnotherWarehouseOrChangeTheSearch")}
+          description={translateUi(
+            sellable.length ? "ui.chooseAnotherWarehouseOrChangeTheSearch" : "pos.retailHint",
+          )}
+          action={
+            !sellable.length && !cart.length ? (
+              <a
+                className="inline-flex min-h-11 items-center rounded-xl bg-brand-primary px-4 font-semibold"
+                href={partnerPath("/products?new=retail")}
+              >
+                {translateUi("ui.addProduct2")}
+              </a>
+            ) : undefined
+          }
           icon={Package}
           compact
           className="mt-4"

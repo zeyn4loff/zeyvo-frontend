@@ -7,6 +7,7 @@ import LocalizedText from "@/features/locale/LocalizedText";
 import { useCustomerText } from "@/features/locale/customerText";
 
 type Props = {
+  branchName?: string | null;
   account: FinanceAccount | null;
   data: FinanceData;
   onClose: () => void;
@@ -20,7 +21,7 @@ const accountTypeOptions: { value: FinanceAccount["type"]; label: string }[] = [
   { value: "safe", label: "Daxili seyf (Rezerv)" },
 ];
 
-export function AccountDialog({ account, data, onClose, onSave }: Props) {
+export function AccountDialog({ branchName, account, data, onClose, onSave }: Props) {
   const translateUi = useCustomerText();
   const formatMoney = useFormatMoney();
   const [draft, setDraft] = useState<FinanceAccount>(
@@ -41,7 +42,11 @@ export function AccountDialog({ account, data, onClose, onSave }: Props) {
   return (
     <Frame
       title={account ? translateUi("ui.checkoutEditAccount") : "Yeni kassa / hesab"}
-      description={translateUi("ui.enteringAccountDetails")}
+      description={
+        !account && branchName
+          ? translateUi("online.branch") + " · " + branchName
+          : translateUi("ui.enteringAccountDetails")
+      }
       onClose={onClose}
     >
       <form onSubmit={submit} className="space-y-4">

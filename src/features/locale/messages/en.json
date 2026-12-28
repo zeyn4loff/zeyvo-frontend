@@ -1,4 +1,10 @@
 {
+  "wa.sendMine": "Send a WhatsApp test to my number",
+  "wa.accepted": "Request accepted",
+  "pos.openFirst": "Open a shift at the selected branch register before payment.",
+  "ops.branchFlow": "Only transactions assigned to this branch. Shared and unassigned entries are excluded.",
+  "pos.allStores": "All warehouses",
+  "pos.retailHint": "Add a retail product with a sale price to this branch’s warehouse. Internal supplies are hidden at checkout.",
   "ops.queue": "Waiting list",
   "ops.person": "Client name",
   "ops.phone": "Phone",
