@@ -1,5 +1,12 @@
 import { useLanguage } from "@/features/locale/language";
 const words: Record<string, string[]> = {
+  messageText: ["Mesaj mətni", "Текст сообщения", "Mesaj metni", "Message text"],
+  "{client_name}": ["Müştəri", "Клиент", "Müşteri", "Client"],
+  "{business_name}": ["Biznes", "Бизнес", "İşletme", "Business"],
+  "{link}": ["Link", "Ссылка", "Bağlantı", "Link"],
+  "{service_name}": ["Xidmət", "Услуга", "Hizmet", "Service"],
+  "{date}": ["Tarix", "Дата", "Tarih", "Date"],
+  "{time}": ["Saat", "Время", "Saat", "Time"],
   history: ["WhatsApp tarixçəsi", "История WhatsApp", "WhatsApp geçmişi", "WhatsApp history"],
   any: ["Bütün statuslar", "Все статусы", "Tüm durumlar", "All statuses"],
   pending: ["Gözləyir", "Ожидает", "Bekliyor", "Pending"],

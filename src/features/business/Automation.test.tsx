@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, screen, fireEvent, render, waitFor } from "@testing-library/react";
+import { cleanup, within, screen, fireEvent, render, waitFor } from "@testing-library/react";
 import { Automation, Consent, Retention } from "./Automation";
 import { partnerPost } from "./api/client";
 const lang = vi.hoisted(() => ({ language: "az" }));
@@ -41,12 +41,21 @@ it.each([
   fireEvent.click(toggle);
   fireEvent.click(screen.getByText(label));
   fireEvent.change(screen.getByLabelText("Manikür"), { target: { value: "21" } });
+  const clientLabel = { az: "Müştəri", ru: "Клиент", tr: "Müşteri", en: "Client" }[language];
+  const editor = within(screen.getByText(label).closest("details")!);
+  fireEvent.click(editor.getByRole("button", { name: clientLabel }));
+  expect(screen.getByText("Aysel")).toBeTruthy();
   const buttons = screen.getAllByRole("button");
   fireEvent.click(buttons[buttons.length - 1]);
   await waitFor(() =>
     expect(partnerPost).toHaveBeenCalledWith(
       "/automation",
-      expect.objectContaining({ language, enabled: { return: true }, days: { s: 21 } }),
+      expect.objectContaining({
+        language,
+        enabled: { return: true },
+        days: { s: 21 },
+        templates: { return: expect.stringContaining("{client_name}") },
+      }),
     ),
   );
   fireEvent.click(screen.getByRole("checkbox"));

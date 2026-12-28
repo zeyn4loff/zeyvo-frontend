@@ -1,7 +1,7 @@
 import { useCustomerText } from "@/features/locale/customerText";
 import { AutomationHistory } from "./AutomationHistory";
 import { useState, useEffect } from "react";
-import { ChevronDown, MessageCircle } from "lucide-react";
+import { ChevronDown, MessageCircle, RotateCcw, Plus } from "lucide-react";
 import { partnerGet, partnerPost, businessPath, PartnerApiError } from "./api/client";
 import { useWaText } from "./automationText";
 import { useLanguage } from "@/features/locale/language";
@@ -126,13 +126,15 @@ export function Automation({
     ? ["return", "birthday", "inactive", "offer"]
     : ["created", "confirmed", "changed", "cancelled", "staff", "day", "soon", "service", "review"];
   return (
-    <section className="col-span-full min-w-0 space-y-3 rounded-2xl border border-slate-200 bg-white p-3 text-sm text-slate-900 sm:p-5">
+    <section className="col-span-full min-w-0 space-y-3 rounded-2xl border border-slate-200 bg-white p-3 text-sm text-slate-900 shadow-sm sm:p-5">
       <h3 className="flex items-center gap-2 text-base font-bold">
-        <MessageCircle size={20} />
+        <span className="grid size-10 place-items-center rounded-xl bg-brand-primary">
+          <MessageCircle size={19} />
+        </span>
         {t(marketing ? "automation" : "notice")}
       </h3>
       <p className="text-xs leading-5 text-slate-500">
-        {t("connect")} {marketing && t("hint")}
+        {!connected && t("connect")} {marketing && t("hint")}
       </p>
       {connected && (
         <button
@@ -162,7 +164,7 @@ export function Automation({
         </p>
       )}
       <fieldset disabled={busy} className="min-w-0 space-y-2">
-        <label className="flex flex-wrap items-center justify-between gap-2 font-semibold">
+        <label className="flex flex-wrap items-center gap-3 py-1 font-semibold">
           {t("lang")}
           <select className={input} value={s.language} onChange={(e) => update({ language: e.target.value })}>
             {["az", "ru", "tr", "en"].map((l) => (
@@ -173,7 +175,7 @@ export function Automation({
           </select>
         </label>
         {kinds.map((k) => (
-          <div key={k} className="relative rounded-2xl border border-slate-200">
+          <div key={k} className="relative rounded-2xl border border-slate-200 has-[[open]]:shadow-sm">
             <button
               type="button"
               role="switch"
@@ -198,31 +200,33 @@ export function Automation({
                 <ChevronDown size={16} className="shrink-0 group-open:rotate-180" />
                 {t(k)}
               </summary>
-              <div className="space-y-2 px-3 pb-3">
+              <div className="space-y-4 border-t border-slate-100 p-3 sm:p-4">
                 {k === "return" && (
-                  <>
-                    <p>{t("days")}</p>
-                    {data.services.map((v) => (
-                      <label key={v.id} className="flex items-center justify-between gap-2">
-                        <span className="min-w-0 wrap-anywhere">{v.name}</span>
-                        <input
-                          className={input + " w-24 shrink-0"}
-                          type="number"
-                          min={1}
-                          max={365}
-                          inputMode="numeric"
-                          placeholder={t("none")}
-                          value={s.days[v.id] ?? ""}
-                          onChange={(e) => {
-                            const days = { ...s.days };
-                            if (e.target.value) days[v.id] = +e.target.value;
-                            else delete days[v.id];
-                            update({ days });
-                          }}
-                        />
-                      </label>
-                    ))}
-                  </>
+                  <div className="max-w-2xl">
+                    <p className="mb-2 text-xs font-semibold text-slate-600">{t("days")}</p>
+                    <div className="divide-y divide-slate-100">
+                      {data.services.map((v) => (
+                        <label key={v.id} className="flex flex-wrap items-center gap-2 py-2">
+                          <span className="min-w-0 flex-1 basis-36 wrap-anywhere font-medium">{v.name}</span>
+                          <input
+                            className={input + " w-full sm:w-40 sm:text-sm"}
+                            type="number"
+                            min={1}
+                            max={365}
+                            inputMode="numeric"
+                            placeholder={t("none")}
+                            value={s.days[v.id] ?? ""}
+                            onChange={(e) => {
+                              const days = { ...s.days };
+                              if (e.target.value) days[v.id] = +e.target.value;
+                              else delete days[v.id];
+                              update({ days });
+                            }}
+                          />
+                        </label>
+                      ))}
+                    </div>
+                  </div>
                 )}
                 {k === "inactive" && (
                   <label className="flex flex-wrap items-center justify-between gap-2">
@@ -237,61 +241,70 @@ export function Automation({
                     />
                   </label>
                 )}
-                <textarea
-                  aria-label={t(k)}
-                  rows={4}
-                  maxLength={800}
-                  className={input + " w-full py-2"}
-                  value={s.templates[k] ?? data.defaults[s.language]?.[k] ?? ""}
-                  onChange={(e) => update({ templates: { ...s.templates, [k]: e.target.value } })}
-                />
-                <details className="rounded-xl bg-slate-50 p-3">
-                  <summary className="cursor-pointer text-sm font-semibold">{ui("online.preview")}</summary>
-                  <p className="mt-2 whitespace-pre-wrap break-words rounded-xl bg-lime-50 p-3 text-sm">
-                    {(s.templates[k] ?? data.defaults[s.language]?.[k] ?? "")
-                      .replaceAll("{client_name}", "Aysel")
-                      .replaceAll("{business_name}", "Zeyvo Studio")
-                      .replaceAll("{service_name}", "Manikür")
-                      .replaceAll("{date}", "12.05")
-                      .replaceAll("{time}", "14:00")
-                      .replaceAll("{link}", "zeyvo.app/…")}
-                  </p>
-                </details>
-                <div className="flex flex-wrap gap-1">
-                  {[
-                    "{client_name}",
-                    "{business_name}",
-                    "{link}",
-                    ...(!marketing || k === "return" ? ["{service_name}", "{date}", "{time}"] : []),
-                  ].map((token) => (
+                <div className="grid min-w-0 items-start gap-4 lg:grid-cols-2">
+                  <div className="min-w-0 space-y-2">
+                    <h4 className="font-semibold">{t("messageText")}</h4>{" "}
+                    <textarea
+                      aria-label={t(k)}
+                      rows={5}
+                      maxLength={800}
+                      className={input + " w-full py-2"}
+                      value={s.templates[k] ?? data.defaults[s.language]?.[k] ?? ""}
+                      onChange={(e) => update({ templates: { ...s.templates, [k]: e.target.value } })}
+                    />
+                    <div className="flex flex-wrap gap-1">
+                      {[
+                        "{client_name}",
+                        "{business_name}",
+                        "{link}",
+                        ...(!marketing || k === "return" ? ["{service_name}", "{date}", "{time}"] : []),
+                      ].map((token) => (
+                        <button
+                          type="button"
+                          key={token}
+                          className="inline-flex min-h-10 items-center gap-1 rounded-xl bg-slate-100 px-2.5 text-xs font-semibold text-slate-700 hover:bg-lime-100"
+                          onClick={() =>
+                            update({
+                              templates: {
+                                ...s.templates,
+                                [k]: (s.templates[k] ?? data.defaults[s.language]?.[k] ?? "") + " " + token,
+                              },
+                            })
+                          }
+                        >
+                          <Plus size={13} />
+                          {t(token)}
+                        </button>
+                      ))}
+                    </div>
                     <button
                       type="button"
-                      key={token}
-                      className="min-h-10 rounded-xl bg-slate-50 px-2 text-xs"
-                      onClick={() =>
-                        update({
-                          templates: {
-                            ...s.templates,
-                            [k]: (s.templates[k] ?? data.defaults[s.language]?.[k] ?? "") + " " + token,
-                          },
-                        })
-                      }
+                      className="inline-flex min-h-10 items-center gap-2 text-xs font-semibold text-slate-600 hover:text-slate-950"
+                      onClick={() => {
+                        const templates = { ...s.templates };
+                        delete templates[k];
+                        update({ templates });
+                      }}
                     >
-                      {token}
+                      <RotateCcw size={14} />
+                      {t("reset")}
                     </button>
-                  ))}
+                  </div>{" "}
+                  <aside className="min-w-0 rounded-2xl bg-slate-50 p-3 sm:p-4">
+                    <h4 className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+                      <MessageCircle size={16} /> WhatsApp · {ui("online.preview")}
+                    </h4>
+                    <p className="mt-3 whitespace-pre-wrap wrap-anywhere rounded-2xl rounded-tl-sm bg-white p-3 text-sm leading-6 shadow-sm">
+                      {(s.templates[k] ?? data.defaults[s.language]?.[k] ?? "")
+                        .replaceAll("{client_name}", "Aysel")
+                        .replaceAll("{business_name}", "Zeyvo Studio")
+                        .replaceAll("{service_name}", data.services[0]?.name ?? "Manikür")
+                        .replaceAll("{date}", "12.05")
+                        .replaceAll("{time}", "14:00")
+                        .replaceAll("{link}", "zeyvo.app/…")}
+                    </p>
+                  </aside>
                 </div>
-                <button
-                  type="button"
-                  className="min-h-10 font-semibold underline"
-                  onClick={() => {
-                    const templates = { ...s.templates };
-                    delete templates[k];
-                    update({ templates });
-                  }}
-                >
-                  {t("reset")}
-                </button>
               </div>
             </details>
           </div>

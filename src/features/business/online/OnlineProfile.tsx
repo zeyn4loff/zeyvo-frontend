@@ -8,6 +8,7 @@ import { useActiveBusinessContext } from "../directory/activeContext";
 import type { BusinessSession } from "../auth/businessSession";
 import type { CatalogBusiness } from "@/features/marketplace/publicCatalog";
 import { ProfileBody } from "@/pages/online/PublicProfile";
+import { BusinessTabButton, BusinessTabNav } from "../components/BusinessTabs";
 import BusinessFormDialog from "../components/BusinessFormDialog";
 
 type Item = {
@@ -353,26 +354,15 @@ function Workspace({ id }: { id: string }) {
   );
   return (
     <main className="mx-auto max-w-6xl space-y-4 p-3 text-slate-900 sm:p-6">
-      <select
-        data-guide="online-profile.sections"
-        className={field + " lg:hidden"}
-        aria-label={t("profile")}
-        value={tab}
-        onChange={(e) => go(e.target.value)}
-      >
-        {tabs.map((k) => (
-          <option key={k} value={k}>
-            {t(k)}
-          </option>
-        ))}
-      </select>
-      <nav data-guide="online-profile.sections" className="hidden flex-wrap gap-2 lg:flex">
-        {tabs.map((k) => (
-          <button className={k === tab ? lime : btn} key={k} onClick={() => go(k)}>
-            {t(k)}
-          </button>
-        ))}
-      </nav>
+      <div data-guide="online-profile.sections" className="min-w-0">
+        <BusinessTabNav label={t("profile")}>
+          {tabs.map((k) => (
+            <BusinessTabButton key={k} active={k === tab} onClick={() => go(k)}>
+              {t(k)}
+            </BusinessTabButton>
+          ))}
+        </BusinessTabNav>
+      </div>
       {(info.pending || info.reason || (info.review && !live && tab === "settings")) && (
         <div role="status" className="rounded-2xl border border-lime-200 bg-lime-50 p-4 text-sm break-words">
           <b>{t(info.pending ? "pending" : info.reason ? "rejected" : "review")}</b> {info.reason}

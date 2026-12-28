@@ -1,3 +1,4 @@
+import { ChevronDown, History as HistoryIcon } from "lucide-react";
 import { useState, useEffect } from "react";
 import { partnerGet, partnerPost } from "./api/client";
 import { useWaText } from "./automationText";
@@ -19,11 +20,13 @@ export function AutomationHistory({ url }: { url: string }) {
     <div className="min-w-0">
       <button
         type="button"
-        className={button + " w-full text-left"}
+        className={button + " inline-flex max-w-full items-center gap-2 text-left"}
         aria-expanded={open}
         onClick={() => toggle(!open)}
       >
-        {t("history")} {open ? "−" : "+"}
+        <HistoryIcon size={16} />
+        {t("history")}
+        <ChevronDown size={16} className={open ? "rotate-180" : ""} />
       </button>
       {open && <History url={url} />}
     </div>
