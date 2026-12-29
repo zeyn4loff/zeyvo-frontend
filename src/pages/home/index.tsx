@@ -1,3 +1,4 @@
+import NextVisit from "@/features/customer/NextVisit";
 import EmptyState from "@/components/common/EmptyState";
 import { useCustomerText } from "@/features/locale/customerText";
 import { useState } from "react";
@@ -22,7 +23,15 @@ export default function Home() {
   const [searchParams, setSearchParams] = useSearchParams();
   const query = (searchParams.get("q") || "").trim().toLocaleLowerCase("az");
   const ct = useCustomerText();
-  const category = categories.find((item) => item.id === selectedCategoryId) || categories[0];
+  const localSalons = getPublicSalons().filter((s) => (s.city || "Bakı") === city && s.services.length);
+  const populated = categories.filter((item) => localSalons.some((s) => s.topCategory === item.id));
+  const available = populated.length ? populated : categories;
+  const category = available.find((item) => item.id === selectedCategoryId) || available[0];
+  const subcategories =
+    category?.subcategories.filter((item) =>
+      localSalons.some((s) => s.topCategory === category.id && s.category === item.id),
+    ) ?? [];
+  const sub = subcategories.some((item) => item.id === selectedSubcategoryId) ? selectedSubcategoryId : null;
 
   if (!category) return <EmptyState className="mx-4 my-8" title={ct("ui.noResultsFound")} />;
   const visibleSalons = (() => {
@@ -30,7 +39,7 @@ export default function Home() {
       (salon) =>
         (salon.city || "Bakı") === city &&
         salon.topCategory === category.id &&
-        (!selectedSubcategoryId || salon.category === selectedSubcategoryId) &&
+        (!sub || salon.category === sub) &&
         (!query ||
           [salon.name, salon.tag, salon.location, ...salon.services.map((service) => service.name)].some(
             (value) => value.toLocaleLowerCase("az").includes(query),
@@ -47,7 +56,9 @@ export default function Home() {
 
   return (
     <div className="container mx-auto my-5 px-4 sm:my-12">
+      <NextVisit />
       <CategoryTabMenu
+        categories={available}
         activeId={category.id}
         onSelect={(id) => {
           setSelectedCategoryId(id);
@@ -55,8 +66,11 @@ export default function Home() {
         }}
       />
       <BeautyCategories
-        category={category}
-        selectedId={selectedSubcategoryId}
+        category={{
+          ...category,
+          subcategories: subcategories.length ? subcategories : category.subcategories,
+        }}
+        selectedId={sub}
         onSelect={(id) => {
           setSelectedSubcategoryId(!id || id === selectedSubcategoryId ? null : id);
           document.getElementById("salons")?.scrollIntoView({ behavior: "smooth" });

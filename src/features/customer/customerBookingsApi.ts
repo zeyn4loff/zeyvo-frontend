@@ -3,6 +3,10 @@ import type { Booking } from "./CustomerContext";
 import { customerCsrfToken } from "./customerAuthApi";
 
 interface ServerBooking {
+  startsAt?: string;
+  updatedAt?: string;
+  reviewed?: boolean;
+  canChange?: boolean;
   id: string;
   businessId: string;
   branchId: string;
@@ -18,11 +22,13 @@ interface ServerBooking {
   createdAt: string;
 }
 
-async function request<T>(path: string, method: "GET" | "POST" = "GET"): Promise<T> {
+async function request<T>(path: string, method: "GET" | "POST" = "GET", body?: object): Promise<T> {
   const response = await fetch(`/api/v1/customer/bookings${path}`, {
     method,
+    body: body ? JSON.stringify(body) : undefined,
     credentials: "include",
     headers: {
+      ...(body ? { "Content-Type": "application/json" } : {}),
       Accept: "application/json",
       "Accept-Language": currentLanguage(),
       ...(method === "POST" ? { "X-CSRF-TOKEN": await customerCsrfToken() } : {}),
@@ -42,6 +48,10 @@ export async function fetchCustomerBookings(): Promise<Booking[]> {
   const { bookings } = await request<{ bookings: ServerBooking[] }>("");
   return bookings.map((item) => ({
     id: item.id,
+    startsAt: item.startsAt,
+    updatedAt: item.updatedAt,
+    reviewed: item.reviewed,
+    canChange: item.canChange,
     salonId: 0,
     salonName: item.businessName,
     branchName: item.branchName,
@@ -65,4 +75,7 @@ export async function fetchCustomerBookings(): Promise<Booking[]> {
 
 export async function cancelCustomerBooking(id: string): Promise<void> {
   await request(`/${encodeURIComponent(id)}/cancel`, "POST");
+}
+export async function rescheduleCustomerBooking(id: string, date: string, time: string, original: string) {
+  await request("/" + encodeURIComponent(id) + "/reschedule", "POST", { date, time, original });
 }

@@ -32,10 +32,15 @@ export default function ServiceList({ services, onBook, title = "Xidmətlər və
             )}
             <div className="divide-y divide-slate-100">
               {group.services.map((service) => (
-                <div key={service.id} className="flex min-w-0 items-center justify-between gap-3 py-3">
-                  <div className="min-w-0">
+                <div
+                  key={service.id}
+                  className="flex min-w-0 flex-wrap items-center justify-between gap-3 py-3"
+                >
+                  <div className="min-w-0 flex-1 basis-36">
                     <p className="text-sm font-semibold break-words">{service.name}</p>
-                    <p className="text-xs text-slate-500">{service.duration}</p>
+                    <p className="text-xs text-slate-500">
+                      {service.duration.replace(/dəq$/, ct("ui.min5"))}
+                    </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2 sm:gap-3">
                     <span className="whitespace-nowrap font-semibold">{service.price} ₼</span>
@@ -43,7 +48,7 @@ export default function ServiceList({ services, onBook, title = "Xidmətlər və
                       <button
                         type="button"
                         onClick={() => onBook(service)}
-                        className="rounded-lg bg-brand-primary px-3 py-2 text-xs font-semibold"
+                        className="min-h-10 rounded-xl bg-brand-primary px-3 py-2 text-xs font-semibold"
                       >
                         {ct("ui.book3")}
                       </button>

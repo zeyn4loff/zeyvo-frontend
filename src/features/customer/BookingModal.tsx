@@ -50,7 +50,19 @@ export default function BookingModal() {
     const timer = window.setTimeout(() => setSeconds(seconds - 1), 1000);
     return () => window.clearTimeout(timer);
   }, [seconds]);
-  const [step, setStep] = useState(0);
+  const [initialMaster] = useState(selectedSpecialist);
+  const [step, setStep] = useState(() => {
+    if (!selectedService || !selectedSalon) return 0;
+    return !initialMaster &&
+      getSpecialistsForSalon(selectedSalon).some(
+        (item) =>
+          (!item.partnerBranchId ||
+            item.partnerBranchId === (selectedBranch ?? selectedSalon.branches?.[0])?.id) &&
+          offersService(item, selectedService),
+      )
+      ? 1
+      : 2;
+  });
   const [revision, refreshSlots] = useState(0);
   const [service, setService] = useState<number | null>(null);
   const [date, setDate] = useState<string | null>(null);
@@ -158,11 +170,13 @@ export default function BookingModal() {
     closeModal();
   }
 
-  const services = selectedSalon.services;
+  const services = initialMaster
+    ? selectedSalon.services.filter((item) => offersService(initialMaster, item))
+    : selectedSalon.services;
   const specialists = getSpecialistsForSalon(selectedSalon)
     .filter((item) => !item.partnerBranchId || !activeBranch || item.partnerBranchId === activeBranch.id)
     .filter((item) => offersService(item, chosenService));
-  const visibleSteps = specialists.length ? [0, 1, 2, 3] : [0, 2, 3];
+  const visibleSteps = !initialMaster && specialists.length ? [0, 1, 2, 3] : [0, 2, 3];
   const progressIndex = visibleSteps.indexOf(step);
   const chosenSpecialist = specialists.find((item) => item.id === selectedSpecialist?.id) ?? null;
   const availableDates = dates;
@@ -326,7 +340,7 @@ export default function BookingModal() {
           </DialogHeader>
           <div
             className="shrink-0 border-b border-slate-100 px-4 py-3 sm:px-6"
-            aria-label={`Addım ${progressIndex + 1} / ${visibleSteps.length}: ${ct(bookingStepTitles[step])}`}
+            aria-label={`${ct("clientNav.step")} ${progressIndex + 1} / ${visibleSteps.length}: ${ct(bookingStepTitles[step])}`}
           >
             <div className="mb-2 flex justify-between text-sm font-semibold">
               <span>{ct(bookingStepTitles[step])}</span>
@@ -334,14 +348,29 @@ export default function BookingModal() {
                 {progressIndex + 1} / {visibleSteps.length}
               </span>
             </div>
-            <div className="flex gap-1.5" aria-hidden="true">
+            <ol className="flex gap-1.5">
               {visibleSteps.map((value, index) => (
-                <span
+                <li
+                  className="min-w-0 flex-1"
                   key={value}
-                  className={`h-1.5 flex-1 rounded-full ${index <= progressIndex ? "bg-brand-primary" : "bg-slate-100"}`}
-                />
+                  aria-current={index === progressIndex ? "step" : undefined}
+                >
+                  <div
+                    className={
+                      "h-1.5 rounded-full " + (index <= progressIndex ? "bg-brand-primary" : "bg-slate-100")
+                    }
+                  />
+                  <span
+                    className={
+                      "mt-1 block text-center text-[10px] [overflow-wrap:anywhere] " +
+                      (index === progressIndex ? "font-bold text-slate-900" : "text-slate-500")
+                    }
+                  >
+                    {ct(bookingStepTitles[value])}
+                  </span>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
           <form
             onSubmit={(event) => {
@@ -397,9 +426,16 @@ export default function BookingModal() {
               )}
               {step === 3 && !pending && (
                 <fieldset disabled={busy} className="min-w-0">
+                  {user && (
+                    <div className="flex flex-wrap justify-between gap-2 rounded-xl bg-slate-50 p-3 text-sm">
+                      <strong className="break-all">{user.name}</strong>
+                      <span dir="ltr">••• ••• {user.phone?.slice(-4)}</span>
+                    </div>
+                  )}
                   <BookingContactStep
                     signedIn={!!user}
                     service={chosenService?.name || ""}
+                    minutes={parseInt(chosenService?.duration ?? "", 10)}
                     price={chosenService?.price ?? 0}
                     specialist={chosenSpecialist?.name || ct("booking.any")}
                     date={chosenDate}
@@ -492,7 +528,10 @@ export default function BookingModal() {
               <button
                 type="submit"
                 disabled={
-                  busy || (step === 3 && !user && (pending ? code.length !== 6 : !terms || seconds > 0))
+                  busy ||
+                  (step === 0 && !chosenService) ||
+                  (step === 2 && (!chosenTime || loadingSlots)) ||
+                  (step === 3 && !user && (pending ? code.length !== 6 : !terms || seconds > 0))
                 }
                 className="disabled:opacity-50 min-h-11 cursor-pointer rounded-xl bg-brand-primary px-2 text-sm font-bold"
               >

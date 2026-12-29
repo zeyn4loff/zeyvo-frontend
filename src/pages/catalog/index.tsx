@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useLayoutEffect } from "react";
 import { Search, X } from "lucide-react";
-import { useNavigate, useParams, useSearchParams } from "react-router";
+import { useLocation, useNavigationType, useNavigate, useParams, useSearchParams } from "react-router";
 import CatalogCategoryRail from "./CatalogCategoryRail";
 import Breadcrumbs from "@/features/marketplace/components/Breadcrumbs";
 import { categories } from "@/features/marketplace/data";
@@ -14,16 +14,46 @@ import type { ResultType, SortOrder } from "./catalogTypes";
 import { categoryName, useTranslations } from "@/features/locale/language";
 import { useCustomerText } from "@/features/locale/customerText";
 
+const positions = new Map<string, number>();
 export default function CatalogPage() {
   const translateUi = useCustomerText();
   const { category: categoryId, subcategory: subcategoryId } = useParams();
   const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const [resultType, setResultType] = useState<ResultType>(() =>
-    params.get("type") === "masters" ? "masters" : "all",
-  );
-  const [sort, setSort] = useState<SortOrder>("popular");
-  const [visibleCount, setVisibleCount] = useState(12);
+  const [params, setParams] = useSearchParams();
+  const { key } = useLocation(),
+    action = useNavigationType();
+  const type = params.get("type"),
+    order = params.get("sort");
+  const resultType: ResultType = type === "masters" || type === "salons" ? type : "all";
+  const sort: SortOrder = order === "rating" || order === "price" ? order : "popular";
+  const visibleCount = Math.min(12000, Math.max(12, Number.parseInt(params.get("limit") || "", 10) || 12));
+  function change(values: Record<string, string>) {
+    const next = new URLSearchParams(params);
+    for (const [name, value] of Object.entries(values)) next.set(name, value);
+    setParams(next, { replace: true, preventScrollReset: true });
+  }
+  useLayoutEffect(() => {
+    const position = positions.get(key);
+    if (action === "POP" && position) {
+      const restore = () => window.scrollTo({ top: position, behavior: "instant" });
+      restore();
+      const observer = new ResizeObserver(() => {
+        restore();
+        if (Math.abs(window.scrollY - position) < 2) observer.disconnect();
+      });
+      observer.observe(document.body);
+      const timeout = setTimeout(() => observer.disconnect(), 1200);
+      return () => {
+        observer.disconnect();
+        clearTimeout(timeout);
+        positions.set(key, window.scrollY);
+      };
+    }
+    return () => {
+      if (positions.size > 50) positions.clear();
+      positions.set(key, window.scrollY);
+    };
+  }, [key, action]);
   const { city } = useLocationCity();
   const { language, t } = useTranslations();
   useMarketplaceRevision();
@@ -46,8 +76,10 @@ export default function CatalogPage() {
       : t("catalog");
 
   function updateQuery(value: string) {
-    setVisibleCount(12);
-    navigate(value ? `/catalog?q=${encodeURIComponent(value)}` : "/catalog", { replace: true });
+    navigate(
+      { pathname: "/catalog", search: new URLSearchParams({ q: value, type: resultType, sort }).toString() },
+      { replace: true },
+    );
   }
 
   return (
@@ -78,13 +110,7 @@ export default function CatalogPage() {
           </button>
         )}
       </div>
-      <CatalogCategoryRail
-        activeId={category?.id}
-        onSelect={() => {
-          setVisibleCount(12);
-          setResultType("all");
-        }}
-      />
+      <CatalogCategoryRail activeId={category?.id} />
       <div className="hidden sm:block">
         <Breadcrumbs
           items={[
@@ -107,30 +133,24 @@ export default function CatalogPage() {
         title={title}
         resultCount={results.length}
         resultType={resultType}
-        onSubcategoryChange={() => {
-          setVisibleCount(12);
-          setResultType("all");
-        }}
       />
       <div className="grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_250px] lg:gap-6 xl:grid-cols-[minmax(0,1fr)_260px]">
         <CatalogResults
           results={results}
           visibleCount={visibleCount}
           city={city}
-          onLoadMore={() => setVisibleCount((count) => count + 12)}
+          onLoadMore={() => change({ limit: String(visibleCount + 12) })}
           onClearFilters={() => {
-            updateQuery("");
-            setResultType("all");
+            navigate("/catalog", { replace: true });
           }}
         />
         <CatalogFilters
           sort={sort}
           resultType={resultType}
           categoryTitle={category ? categoryName(language, category.id, category.azName) : undefined}
-          onSortChange={setSort}
+          onSortChange={(value) => change({ sort: value, limit: "12" })}
           onResultTypeChange={(value) => {
-            setResultType(value);
-            setVisibleCount(12);
+            change({ type: value, limit: "12" });
           }}
         />
       </div>

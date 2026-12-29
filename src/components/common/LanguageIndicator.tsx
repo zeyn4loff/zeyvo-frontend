@@ -22,7 +22,7 @@ export default function LanguageIndicator() {
         className="h-9 shrink-0 cursor-pointer gap-1 rounded-xl border-0 px-1.5 text-xs font-semibold text-primary hover:bg-black/10 focus-visible:ring-2 focus-visible:ring-black/30 data-[size=default]:h-9 sm:px-2.5"
       >
         <img src={current.flagUrl} alt="" className={flagClass} />
-        {language.toUpperCase()}
+        <span className="max-[370px]:hidden">{language.toUpperCase()}</span>
       </SelectTrigger>
       <SelectContent align="end" alignItemWithTrigger={false} className="min-w-40">
         {languageOptions.map(({ code, label, flagUrl }) => (

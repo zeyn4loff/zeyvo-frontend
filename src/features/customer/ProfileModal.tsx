@@ -1,3 +1,4 @@
+import NextVisit from "./NextVisit";
 import { showToast as setNotice } from "../../components/common/toast";
 import ModalCloseButton from "@/components/common/ModalCloseButton";
 import { useState, type ChangeEvent, type FormEvent } from "react";
@@ -7,13 +8,14 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { getPublicSalons, getPublicSpecialists } from "@/features/marketplace/publicCatalog";
 import { usePublicCities } from "@/features/location/usePublicCities";
 import { useCustomer } from "./useCustomer";
-import { ProfileBookings, ProfileFavorites } from "./ProfileSections";
+import { VisitList } from "./BookingsModal";
+import { ProfileFavorites } from "./ProfileSections";
 import { useCustomerText } from "@/features/locale/customerText";
 import LocalizedText from "@/features/locale/LocalizedText";
 
-type Tab = "info" | "bookings" | "favorites";
+type Tab = "notices" | "info" | "bookings" | "favorites";
 const inputClass =
-  "mt-1 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-900 outline-none focus:border-slate-900 focus:bg-white focus:ring-2 focus:ring-brand-primary/40";
+  "mt-1 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-900 outline-none focus:border-slate-900 focus:bg-white focus:ring-2 focus:ring-brand-primary/40";
 
 export default function ProfileModal() {
   const ct = useCustomerText();
@@ -27,12 +29,34 @@ export default function ProfileModal() {
     bookings,
     favoriteSalonIds,
     favoriteMasterIds,
-    cancelBooking,
+
     toggleSalonFavorite,
     toggleMasterFavorite,
     openBooking,
   } = useCustomer();
   const navigate = useNavigate();
+  const [seen, setSeen] = useState<Record<string, string>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem("zeyvo.visitReads") || "{}") || {};
+    } catch {
+      return {};
+    }
+  });
+  function markRead(id: string, version: string) {
+    const next = Object.fromEntries([
+      ...Object.entries(seen)
+        .filter(([key]) => key !== id)
+        .slice(-199),
+      [id, version],
+    ]);
+    setSeen(next);
+    try {
+      localStorage.setItem("zeyvo.visitReads", JSON.stringify(next));
+    } catch {
+      /* Storage may be disabled. */
+    }
+  }
+  const unread = bookings.filter((b) => seen[b.id] !== (b.updatedAt || b.createdAt)).length;
   const [tab, setTab] = useState<Tab>("info");
   const [gender, setGender] = useState<"female" | "male" | null>(null);
   const [error, setError] = useState("");
@@ -85,6 +109,7 @@ export default function ProfileModal() {
   const tabs: { id: Tab; label: string }[] = [
     { id: "info", label: ct("booking.details") },
     { id: "bookings", label: `${ct("ui.myBookings2")} (${bookings.length})` },
+    { id: "notices", label: ct("visits.notices") + (unread ? " (" + unread + ")" : "") },
     { id: "favorites", label: `${ct("ui.favorites")} (${favoriteCount})` },
   ];
 
@@ -152,7 +177,7 @@ export default function ProfileModal() {
                 <strong className="truncate text-base font-black">{user.name}</strong>
                 {user.gender && (
                   <span
-                    className={`rounded px-1.5 py-0.5 text-[10px] font-black ${user.gender === "female" ? "bg-pink-500/80" : "bg-blue-500/80"}`}
+                    className={`rounded px-1.5 py-0.5 text-[10px] font-black bg-brand-primary text-slate-900`}
                   >
                     {ct(user.gender === "female" ? "ui.woman" : "ui.man")}
                   </span>
@@ -165,7 +190,7 @@ export default function ProfileModal() {
             <div
               role="tablist"
               aria-label={ct("ui.profileSections")}
-              className="mx-auto grid grid-cols-3 sm:flex sm:w-max gap-1 rounded-xl bg-slate-100 p-1"
+              className="mx-auto grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1"
             >
               {tabs.map((item) => (
                 <button
@@ -178,7 +203,7 @@ export default function ProfileModal() {
                     setError("");
                     setNotice("");
                   }}
-                  className={`min-w-0 min-h-11 [overflow-wrap:anywhere] sm:min-w-max rounded-lg px-1 sm:px-3 py-2 text-xs transition ${tab === item.id ? "bg-white font-black text-slate-900 shadow-sm" : "font-bold text-slate-500 hover:text-slate-900"}`}
+                  className={`min-w-0 min-h-11 [overflow-wrap:anywhere] sm:min-w-0 rounded-lg px-1 sm:px-1 py-2 text-xs transition ${tab === item.id ? "bg-white font-black text-slate-900 shadow-sm" : "font-bold text-slate-500 hover:text-slate-900"}`}
                 >
                   <LocalizedText value={item.label} />
                 </button>
@@ -190,6 +215,7 @@ export default function ProfileModal() {
               <LocalizedText value={error} />
             </p>
           )}
+          {tab === "info" && <NextVisit onOpen={() => setTab("bookings")} />}
           {tab === "info" && (
             <form id="profile-info-form" key={user.phone} onSubmit={submit} className="space-y-3">
               <fieldset>
@@ -201,7 +227,7 @@ export default function ProfileModal() {
                       type="button"
                       aria-pressed={selectedGender === value}
                       onClick={() => setGender(value)}
-                      className={`h-10 rounded-xl px-3 text-xs font-bold transition ${selectedGender === value ? (value === "female" ? "border-2 border-pink-500 bg-pink-50 text-pink-700" : "border-2 border-blue-600 bg-blue-50 text-blue-700") : "border border-slate-200 bg-slate-50 text-slate-600"}`}
+                      className={`h-10 rounded-xl px-3 text-xs font-bold transition ${selectedGender === value ? "border border-brand-primary bg-brand-primary text-slate-900" : "border border-slate-200 bg-slate-50 text-slate-600"}`}
                     >
                       {ct(value === "female" ? "ui.woman" : "ui.man")}
                     </button>
@@ -245,16 +271,8 @@ export default function ProfileModal() {
               </button>
             </form>
           )}
-          {tab === "bookings" && (
-            <ProfileBookings
-              bookings={bookings}
-              onCancel={cancelBooking}
-              onExplore={() => {
-                close();
-                navigate("/catalog");
-              }}
-            />
-          )}
+          {tab === "bookings" && <VisitList />}
+          {tab === "notices" && <VisitList notices seen={seen} onRead={markRead} />}
           {tab === "favorites" && (
             <ProfileFavorites
               salons={favoriteSalons}

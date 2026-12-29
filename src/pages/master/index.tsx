@@ -1,3 +1,4 @@
+import NearbySlots from "./NearbySlots";
 import { profileFor, type CatalogBusiness } from "@/features/marketplace/publicCatalog";
 import { Navigate as RedirectToProfile } from "react-router";
 import { Link, useNavigate, useParams } from "react-router";
@@ -77,11 +78,12 @@ export default function MasterPage({ direct, target }: { direct?: CatalogBusines
         salon={linkedSalon}
         location={workplaceBranch?.address || (salon?.isIndividual ? salon.location : undefined)}
         hasBooking={!!salon && !paused}
-        hasSlots={!paused && !!linkedSalon?.services.length}
+
         isFavorite={favoriteMasterIds.includes(master.id)}
         onToggleFavorite={() => toggleMasterFavorite(master.id)}
-        onBook={book}
+        onBook={() => book()}
       />
+      {salon && !paused && <NearbySlots key={master.id} salon={salon} master={master} />}
       <div className="grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-5">
           {(master.bio || !salon?.isIndividual) && (

@@ -118,15 +118,18 @@ export function MasterCard({
           >
             <LocalizedText value={"ui.viewProfile"} />
           </Link>
-          {salon && !salon.paused && specialist && (
-            <button
-              type="button"
-              onClick={() => openBooking(salon, specialist)}
-              className="rounded-xl bg-brand-primary px-3 py-2 text-xs font-bold"
-            >
-              <LocalizedText value={"ui.book2"} />
-            </button>
-          )}
+          {salon &&
+            !salon.paused &&
+            specialist &&
+            !salon.branches?.find((b) => b.id === specialist.partnerBranchId)?.paused && (
+              <button
+                type="button"
+                onClick={() => openBooking(salon, specialist)}
+                className="rounded-xl bg-brand-primary px-3 py-2 text-xs font-bold"
+              >
+                <LocalizedText value={"ui.book2"} />
+              </button>
+            )}
         </div>
       </article>
     );
@@ -172,15 +175,18 @@ export function MasterCard({
           >
             <LocalizedText value={"ui.viewProfile"} />
           </Link>
-          {salon && !salon.paused && specialist && (
-            <button
-              type="button"
-              onClick={() => openBooking(salon, specialist)}
-              className="text-slate-900 hover:underline"
-            >
-              <LocalizedText value={"ui.makeAnAppointment"} />
-            </button>
-          )}
+          {salon &&
+            !salon.paused &&
+            specialist &&
+            !salon.branches?.find((b) => b.id === specialist.partnerBranchId)?.paused && (
+              <button
+                type="button"
+                onClick={() => openBooking(salon, specialist)}
+                className="text-slate-900 hover:underline"
+              >
+                <LocalizedText value={"ui.makeAnAppointment"} />
+              </button>
+            )}
         </div>
       </div>
     </article>

@@ -1,9 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Customer, CustomerContextValue } from "./CustomerContext";
 import { useCustomerText } from "@/features/locale/customerText";
 import { showToast } from "@/components/common/toast";
 import { SlotUnavailable, createServerOnlineBooking } from "./onlineBookingApi";
-import { cancelCustomerBooking, fetchCustomerBookings } from "./customerBookingsApi";
+import {
+  rescheduleCustomerBooking,
+  cancelCustomerBooking,
+  fetchCustomerBookings,
+} from "./customerBookingsApi";
 import type { Booking } from "./CustomerContext";
 export function useCustomerBookings(
   user: Customer | null,
@@ -12,27 +16,26 @@ export function useCustomerBookings(
 ) {
   const ct = useCustomerText();
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const revision = useRef(0);
   useEffect(() => {
     if (!user) return;
     let active = true;
     const refresh = async () => {
       try {
+        const version = ++revision.current;
         const server = await fetchCustomerBookings();
-        if (!active) return;
+        if (!active || version !== revision.current) return;
         setBookings(server);
       } catch {
         if (active && modal === "bookings") showToast(ct("sync.failed"));
       }
     };
     void refresh();
-    if (modal !== "bookings" && modal !== "profile")
-      return () => {
-        active = false;
-      };
+
     const resume = () => {
       if (!document.hidden) void refresh();
     };
-    const timer = window.setInterval(resume, 15000);
+    const timer = window.setInterval(resume, modal === "profile" || modal === "bookings" ? 15000 : 60000);
     document.addEventListener("visibilitychange", resume);
     window.addEventListener("online", resume);
     return () => {
@@ -78,11 +81,38 @@ export function useCustomerBookings(
     } catch (error) {
       return error instanceof Error ? error.message : ct("ui.couldNotCancelTheBooking");
     }
-    const next = bookings.map((booking) =>
-      booking.id === id ? { ...booking, status: "Ləğv edildi" as const } : booking,
+    revision.current++;
+    setBookings((current) =>
+      current.map((booking) =>
+        booking.id === id ? { ...booking, status: "Ləğv edildi" as const } : booking,
+      ),
     );
-    setBookings(next);
     return null;
   }
-  return { bookings, setBookings, addBooking, cancelBooking };
+  async function rescheduleBooking(id: string, date: string, time: string, original: string) {
+    await rescheduleCustomerBooking(id, date, time, original);
+    const version = ++revision.current;
+    setBookings((current) =>
+      current.map((b) =>
+        b.id === id
+          ? {
+              ...b,
+              date,
+              time,
+              startsAt: undefined,
+              canChange: false,
+              status: "Gözlənilir",
+              updatedAt: new Date().toISOString(),
+            }
+          : b,
+      ),
+    );
+    try {
+      const list = await fetchCustomerBookings();
+      if (version === revision.current) setBookings(list);
+    } catch {
+      /* Polling retries the refresh. */
+    }
+  }
+  return { bookings, setBookings, addBooking, cancelBooking, rescheduleBooking };
 }

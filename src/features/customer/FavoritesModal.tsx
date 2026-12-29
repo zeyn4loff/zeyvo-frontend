@@ -1,12 +1,18 @@
+import { useNavigate } from "react-router";
+import { ProfileFavorites } from "./ProfileSections";
 import { useState } from "react";
-import { Heart } from "lucide-react";
+
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useCustomer } from "./useCustomer";
 import { useCustomerText } from "@/features/locale/customerText";
 import { getPublicSalons, getPublicSpecialists } from "@/features/marketplace/publicCatalog";
-import LocalizedText from "@/features/locale/LocalizedText";
 
 export default function FavoritesModal() {
+  const navigate = useNavigate();
+  function go(url: string) {
+    closeModal();
+    navigate(url);
+  }
   const ct = useCustomerText();
   const {
     modal,
@@ -38,7 +44,7 @@ export default function FavoritesModal() {
               key={value}
               type="button"
               onClick={() => setFilter(value)}
-              className={`flex-1 rounded-lg py-2 text-xs font-semibold ${filter === value ? "bg-white shadow-sm" : ""}`}
+              className={`min-w-0 min-h-11 [overflow-wrap:anywhere] flex-1 rounded-lg py-2 text-xs font-semibold ${filter === value ? "bg-white shadow-sm" : ""}`}
             >
               {value === "all" ? ct("ui.all") : value === "salons" ? ct("ui.places") : ct("ui.specialists2")}{" "}
               (
@@ -52,57 +58,15 @@ export default function FavoritesModal() {
           ))}
         </div>
         <div className="min-h-0 flex-1 space-y-2 overflow-y-auto">
-          {(filter === "all" || filter === "salons") &&
-            favoriteSalons.map((item) => (
-              <div key={`s${item.id}`} className="flex items-center gap-3 rounded-xl border p-2">
-                <img src={item.image} alt="" className="size-12 rounded-lg object-cover" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{item.name}</p>
-                  <p className="text-xs text-slate-500">{item.tag}</p>
-                </div>
-                <button
-                  type="button"
-                  hidden={item.paused}
-                  onClick={() => openBooking(item)}
-                  className="text-xs font-semibold underline"
-                >
-                  {ct("ui.book3")}
-                </button>
-                <button
-                  type="button"
-                  aria-label={`${item.name} sil`}
-                  onClick={() => toggleSalonFavorite(item.id)}
-                  className="text-rose-500"
-                >
-                  <Heart size={17} fill="currentColor" />
-                </button>
-              </div>
-            ))}
-          {(filter === "all" || filter === "masters") &&
-            favoriteMasters.map((item) => (
-              <div key={`m${item.id}`} className="flex items-center gap-3 rounded-xl border p-2">
-                <img src={item.photo} alt="" className="size-12 rounded-lg object-cover" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{item.name}</p>
-                  <p className="text-xs text-slate-500">
-                    <LocalizedText value={item.title} />
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  aria-label={`${item.name} sil`}
-                  onClick={() => toggleMasterFavorite(item.id)}
-                  className="text-rose-500"
-                >
-                  <Heart size={17} fill="currentColor" />
-                </button>
-              </div>
-            ))}
-          {((filter === "salons" && !favoriteSalons.length) ||
-            (filter === "masters" && !favoriteMasters.length) ||
-            (filter === "all" && !favoriteSalons.length && !favoriteMasters.length)) && (
-            <p className="py-10 text-center text-sm text-slate-500">{ct("ui.yourFavoritesListIsEmpty")}</p>
-          )}
+          <ProfileFavorites
+            salons={filter === "masters" ? [] : favoriteSalons}
+            masters={filter === "salons" ? [] : favoriteMasters}
+            onOpenSalon={(id) => go("/salon/" + id)}
+            onOpenMaster={(id) => go("/master/" + id)}
+            onBook={openBooking}
+            onRemoveSalon={toggleSalonFavorite}
+            onRemoveMaster={toggleMasterFavorite}
+          />
         </div>
       </DialogContent>
     </Dialog>

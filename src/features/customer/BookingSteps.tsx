@@ -32,7 +32,7 @@ export function BookingServiceStep({
             {group.services.map((item) => (
               <label
                 key={item.id}
-                className={`mb-2 flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl border p-3 transition-colors ${selected === item.id ? "border-slate-900 bg-amber-50/60" : "border-slate-200 hover:border-slate-400"}`}
+                className={`mb-2 flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl border p-3 transition-colors ${selected === item.id ? "border-slate-900 bg-brand-primary/20" : "border-slate-200 hover:border-slate-400"}`}
               >
                 <input
                   type="radio"
@@ -43,7 +43,9 @@ export function BookingServiceStep({
                 />
                 <span className="min-w-0 flex-1">
                   <strong className="block break-words text-sm">{item.name}</strong>
-                  <span className="text-xs text-slate-500">{item.duration}</span>
+                  <span className="text-xs text-slate-500">
+                    {item.duration.replace(/dəq$/, ct("ui.min5"))}
+                  </span>
                 </span>
                 <strong className="shrink-0 text-sm">{item.price} ₼</strong>
               </label>
@@ -74,7 +76,7 @@ export function BookingMasterStep({
           return (
             <label
               key={specialist?.id ?? "any"}
-              className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3 transition-colors ${active ? "border-slate-900 bg-amber-50/60" : "border-slate-200 hover:border-slate-400"}`}
+              className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3 transition-colors ${active ? "border-slate-900 bg-brand-primary/20" : "border-slate-200 hover:border-slate-400"}`}
             >
               <input
                 type="radio"
@@ -87,7 +89,7 @@ export function BookingMasterStep({
                 className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-slate-100 text-sm font-bold"
                 aria-hidden="true"
               >
-                {specialist?.name.charAt(0) || "★"}
+                <span className="absolute">{specialist?.name.charAt(0) || "★"}</span>
                 {specialist?.photo && (
                   <img
                     key={specialist.photo}
@@ -96,7 +98,7 @@ export function BookingMasterStep({
                     onError={(event) => {
                       event.currentTarget.hidden = true;
                     }}
-                    className="absolute inset-0 size-full object-cover"
+                    className="absolute inset-0 z-10 size-full bg-white object-cover"
                   />
                 )}
               </span>
@@ -211,6 +213,7 @@ export function BookingTimeStep({
 
 export function BookingContactStep({
   service,
+  minutes,
   price,
   specialist,
   date,
@@ -222,6 +225,7 @@ export function BookingContactStep({
   onPhone,
 }: {
   service: string;
+  minutes?: number;
   price: number;
   specialist: string;
   date: string;
@@ -233,6 +237,9 @@ export function BookingContactStep({
   onPhone: (value: string) => void;
 }) {
   const ct = useCustomerText();
+  const [hour, minute] = time.split(":").map(Number);
+  const end =
+    minutes && time ? new Date(Date.UTC(2000, 0, 1, hour, minute + minutes)).toISOString().slice(11, 16) : "";
   const displayDate = date ? date.split("-").reverse().join(".") : "";
   return (
     <fieldset className="min-w-0 space-y-4">
@@ -252,7 +259,18 @@ export function BookingContactStep({
         </div>
         <div>
           <dt className="text-xs text-slate-500">{ct("ui.time2")}</dt>
-          <dd className="font-semibold">{time}</dd>
+          <dd className="font-semibold">
+            {time}
+            {end && (
+              <>
+                {" "}
+                – {end}
+                <span className="block text-xs font-medium text-slate-600">
+                  {minutes} {ct("ui.min5")}
+                </span>
+              </>
+            )}
+          </dd>
         </div>
         <div className="col-span-2 flex items-center justify-between gap-2 border-t border-slate-200 pt-2">
           <dt className="text-xs text-slate-500">{ct("booking.price")}</dt>

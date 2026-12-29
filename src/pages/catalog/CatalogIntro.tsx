@@ -10,17 +10,9 @@ interface Props {
   title: string;
   resultCount: number;
   resultType?: "all" | "salons" | "masters";
-  onSubcategoryChange: () => void;
 }
 
-export default function CatalogIntro({
-  category,
-  subcategoryId,
-  title,
-  resultCount,
-  resultType,
-  onSubcategoryChange,
-}: Props) {
+export default function CatalogIntro({ category, subcategoryId, title, resultCount, resultType }: Props) {
   const translateUi = useCustomerText();
   const { language, t } = useTranslations();
   const russianCount = new Intl.PluralRules("ru").select(resultCount);
@@ -42,7 +34,6 @@ export default function CatalogIntro({
           <div className="flex w-max min-w-full gap-2" aria-label={translateUi("ui.subcategories")}>
             <Link
               to={`/catalog/${category.id}`}
-              onClick={onSubcategoryChange}
               aria-current={!subcategoryId ? "page" : undefined}
               className={`inline-flex min-h-10 shrink-0 items-center rounded-full border px-4 text-xs font-semibold transition ${!subcategoryId ? "border-primary bg-primary text-white" : "border-slate-200 bg-white text-slate-600 hover:border-slate-400"}`}
             >
@@ -52,7 +43,6 @@ export default function CatalogIntro({
               <Link
                 key={item.id}
                 to={`/catalog/${category.id}/${item.id}`}
-                onClick={onSubcategoryChange}
                 aria-current={subcategoryId === item.id ? "page" : undefined}
                 className={`inline-flex min-h-10 shrink-0 items-center rounded-full border px-4 text-xs font-semibold transition ${subcategoryId === item.id ? "border-primary bg-primary text-white" : "border-slate-200 bg-white text-slate-600 hover:border-slate-400"}`}
               >

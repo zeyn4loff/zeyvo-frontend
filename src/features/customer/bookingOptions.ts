@@ -2,6 +2,8 @@ import type { Service, Specialist } from "../marketplace/data";
 
 export function offersService(master: Specialist, service?: Service) {
   if (!service) return true;
+  if (!master.partnerStaffId && master.services)
+    return master.services.some((item) => item.id === service.id);
   if (service.staffIds)
     return (
       !service.staffIds.length ||

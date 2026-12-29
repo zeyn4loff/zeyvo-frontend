@@ -16,6 +16,10 @@ export interface Customer {
   avatar?: string;
 }
 export interface Booking {
+  startsAt?: string;
+  updatedAt?: string;
+  reviewed?: boolean;
+  canChange?: boolean;
   id: string;
   salonId: number;
   salonName: string;
@@ -66,6 +70,7 @@ export interface CustomerContextValue {
   toggleSalonFavorite: (id: number) => void;
   toggleMasterFavorite: (id: number) => void;
   addBooking: (booking: Omit<Booking, "id" | "createdAt">) => Promise<string | null>;
+  rescheduleBooking: (id: string, date: string, time: string, original: string) => Promise<void>;
   cancelBooking: (id: string) => Promise<string | null>;
 }
 
@@ -92,15 +97,19 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
     toggleSalonFavorite,
     toggleMasterFavorite,
   } = useCustomerFavorites(user, () => setModal("auth"));
-  const { bookings, setBookings, addBooking, cancelBooking } = useCustomerBookings(user, modal, () => {
-    setSelectedSalon(null);
-    setSelectedSpecialist(null);
-    setSelectedService(null);
-    setSelectedTime(null);
-    setSelectedDate(null);
-    setSelectedBranch(null);
-    setModal("bookings");
-  });
+  const { bookings, setBookings, addBooking, rescheduleBooking, cancelBooking } = useCustomerBookings(
+    user,
+    modal,
+    () => {
+      setSelectedSalon(null);
+      setSelectedSpecialist(null);
+      setSelectedService(null);
+      setSelectedTime(null);
+      setSelectedDate(null);
+      setSelectedBranch(null);
+      setModal("bookings");
+    },
+  );
   function login(next: Customer) {
     setFavoriteSalonIds([]);
     setFavoriteMasterIds([]);
@@ -194,7 +203,15 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
           setReviewAfterLogin(false);
         },
         openBooking: (salon, specialist, service, time, branch, date) => {
-          if (salon.paused) return;
+          if (
+            salon.paused ||
+            (
+              branch ??
+              salon.branches?.find((item) => item.id === specialist?.partnerBranchId) ??
+              salon.branches?.[0]
+            )?.paused
+          )
+            return;
           setSelectedSalon(salon);
           setSelectedSpecialist(specialist || null);
           setSelectedService(service || null);
@@ -216,6 +233,7 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
         toggleSalonFavorite,
         toggleMasterFavorite,
         addBooking,
+        rescheduleBooking,
         cancelBooking,
       }}
     >

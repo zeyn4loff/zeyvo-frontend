@@ -1,12 +1,14 @@
 import EmptyState from "../../components/common/EmptyState";
-import { useState } from "react";
-import { CalendarDays, Clock3, MapPin, Scissors, UserRound, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ChevronDown, CalendarDays, Clock3, MapPin, Scissors, UserRound, Bell } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useCustomer } from "./useCustomer";
 import { useCustomerText } from "@/features/locale/customerText";
-import { showToast } from "@/components/common/toast";
+
 import type { Booking } from "./CustomerContext";
-import LocalizedText from "@/features/locale/LocalizedText";
+import CatalogButton from "./CatalogButton";
+import { groupVisit, visitTime } from "./visits";
+import VisitActions from "./VisitActions";
 
 const statusStyle: Record<NonNullable<Booking["status"]>, string> = {
   Gözlənilir: "bg-lime-50 text-lime-800 ring-lime-200",
@@ -15,13 +17,13 @@ const statusStyle: Record<NonNullable<Booking["status"]>, string> = {
   "Ləğv edildi": "bg-rose-50 text-rose-700 ring-rose-200",
 };
 
-function BookingCard({ booking, onCancel }: { booking: Booking; onCancel: (id: string) => void }) {
+function BookingCard({ booking, now }: { booking: Booking; now: number }) {
   const ct = useCustomerText();
   const status = booking.status ?? "Gözlənilir";
   const date = booking.date ? booking.date.split("-").reverse().join(".") : ct("ui.dateNotSelected");
-  const canCancel = status !== "Ləğv edildi" && status !== "Tamamlandı";
+  const expired = groupVisit(booking, now) === "history" && status !== "Tamamlandı";
   return (
-    <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <article className="[overflow-wrap:anywhere] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="h-1 bg-brand-primary" />
       <div className="space-y-4 p-4 sm:p-5">
         <div className="flex min-w-0 items-start gap-3">
@@ -38,9 +40,9 @@ function BookingCard({ booking, onCancel }: { booking: Booking; onCancel: (id: s
             )}
           </div>
           <span
-            className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ring-1 ${statusStyle[status]}`}
+            className={`max-w-[43%] break-words rounded-full px-2.5 py-1 text-[10px] font-bold ring-1 ${statusStyle[status]}`}
           >
-            {ct(status)}
+            {expired ? ct("visits.past") : ct(status)}
           </span>
         </div>
         <div className="rounded-xl bg-slate-50 p-3 text-xs text-slate-700">
@@ -65,43 +67,116 @@ function BookingCard({ booking, onCancel }: { booking: Booking; onCancel: (id: s
             {booking.time || "—"}
           </span>
         </div>
-        {canCancel && (
-          <div className="border-t border-slate-100 pt-3">
-            <button
-              type="button"
-              onClick={() => onCancel(booking.id)}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-rose-700 transition hover:bg-rose-50"
-            >
-              <X size={15} />
-              {ct("ui.cancelBooking")}
-            </button>
-          </div>
-        )}
+        <VisitActions now={now} booking={booking} group={groupVisit(booking, now)} />
       </div>
     </article>
   );
 }
 
+const groups = ["upcoming", "history", "cancelled"] as const;
+export function VisitList({
+  notices = false,
+  seen = {},
+  onRead,
+}: {
+  notices?: boolean;
+  seen?: Record<string, string>;
+  onRead?: (id: string, version: string) => void;
+}) {
+  const [expanded, setExpanded] = useState("");
+  const ct = useCustomerText(),
+    { bookings } = useCustomer();
+  const [tab, setTab] = useState<(typeof groups)[number]>("upcoming");
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 10000);
+    return () => clearInterval(timer);
+  }, []);
+  const items = notices
+    ? [...bookings].sort(
+        (a, b) => Date.parse(b.updatedAt || b.createdAt) - Date.parse(a.updatedAt || a.createdAt),
+      )
+    : bookings
+        .filter((b) => groupVisit(b, now) === tab)
+        .sort((a, b) => (visitTime(a) - visitTime(b)) * (tab === "upcoming" ? 1 : -1));
+  return (
+    <div className="space-y-3">
+      {notices ? (
+        <p className="text-xs text-slate-500">{ct("visits.latest")}</p>
+      ) : (
+        <div className="grid grid-cols-3 rounded-2xl bg-slate-100 p-1">
+          {groups.map((key) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={tab === key}
+              onClick={() => setTab(key)}
+              className={
+                "min-h-11 min-w-0 rounded-xl px-1 text-xs font-bold [overflow-wrap:anywhere] " +
+                (tab === key ? "bg-white shadow-sm" : "text-slate-500")
+              }
+            >
+              {ct("visits." + key)} ({bookings.filter((b) => groupVisit(b, now) === key).length})
+            </button>
+          ))}
+        </div>
+      )}
+      {!items.length && (
+        <EmptyState title={ct("visits.empty")} action={<CatalogButton />} icon={CalendarDays} compact />
+      )}
+      {items.map((b) =>
+        notices ? (
+          <div key={b.id} className="space-y-2">
+            <button
+              type="button"
+              aria-expanded={expanded === b.id}
+              onClick={() => {
+                onRead?.(b.id, b.updatedAt || b.createdAt);
+                setExpanded(expanded === b.id ? "" : b.id);
+              }}
+              className="flex w-full items-center gap-3 rounded-2xl border border-slate-200 p-3 text-left text-sm [overflow-wrap:anywhere]"
+            >
+              <Bell
+                className={
+                  "shrink-0 rounded-lg p-1 " +
+                  (seen[b.id] === (b.updatedAt || b.createdAt) ? "bg-slate-100" : "bg-brand-primary")
+                }
+                size={26}
+              />
+              <span className="min-w-0 flex-1">
+                <strong>
+                  {b.salonName} · {ct(b.status ?? "Gözlənilir")}
+                </strong>
+                <span className="block">
+                  {b.service} · {b.date.split("-").reverse().join(".")} · {b.time}
+                </span>
+              </span>
+              {seen[b.id] !== (b.updatedAt || b.createdAt) && (
+                <span
+                  className="size-2 shrink-0 rounded-full bg-lime-500"
+                  role="img"
+                  aria-label={ct("clientNav.unread")}
+                />
+              )}
+              <ChevronDown size={16} className={expanded === b.id ? "rotate-180" : ""} />
+            </button>
+            {expanded === b.id && <BookingCard booking={b} now={now} />}
+          </div>
+        ) : (
+          <BookingCard key={b.id} booking={b} now={now} />
+        ),
+      )}
+    </div>
+  );
+}
 export default function BookingsModal() {
-  const ct = useCustomerText();
-  const { modal, closeModal, bookings, cancelBooking } = useCustomer();
-  const [error, setError] = useState("");
-  const activeCount = bookings.filter(
-    (booking) => booking.status !== "Ləğv edildi" && booking.status !== "Tamamlandı",
-  ).length;
-  async function cancel(id: string) {
-    const issue = await cancelBooking(id);
-    setError(issue ?? "");
-    if (!issue) showToast(ct("ui.bookingCancelled"));
-  }
+  const ct = useCustomerText(),
+    { modal, closeModal } = useCustomer();
   return (
     <Dialog
       open={modal === "bookings"}
       onOpenChange={(open) => {
-        if (!open) {
-          setError("");
-          closeModal();
-        }
+        if (!open) closeModal();
       }}
     >
       <DialogContent className="customer-drawer" overlayClassName="customer-overlay">
@@ -114,29 +189,8 @@ export default function BookingsModal() {
           </div>
           <p className="text-xs text-slate-500">{ct("ui.trackYourBookingsAndTheirStatus")}</p>
         </DialogHeader>
-        {error && (
-          <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
-            <LocalizedText value={error} />
-          </p>
-        )}
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pb-2">
-          {bookings.length ? (
-            <>
-              <p className="text-xs font-semibold text-slate-500">
-                {activeCount} {ct("ui.activeBookings")} · {bookings.length} {ct("ui.total5")}
-              </p>
-              {bookings.map((booking) => (
-                <BookingCard key={booking.id} booking={booking} onCancel={cancel} />
-              ))}
-            </>
-          ) : (
-            <EmptyState
-              title={ct("ui.youHaveNoBookingsYet")}
-              description={ct("ui.yourNewBookingsWillAppearHere")}
-              icon={CalendarDays}
-              compact
-            />
-          )}
+        <div className="min-h-0 flex-1 overflow-y-auto pb-2">
+          <VisitList />
         </div>
       </DialogContent>
     </Dialog>

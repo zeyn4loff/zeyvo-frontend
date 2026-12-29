@@ -21,14 +21,14 @@ export default function Header() {
     <header className={`bg-brand-primary overflow-hidden relative ${isHome ? "min-h-62.5" : "min-h-16"}`}>
       <div className="absolute -right-24 -top-36 w-105 h-105 rounded-full border-60 border-black/3 pointer-events-none"></div>
       <div className="relative overflow-hidden container mx-auto py-0!">
-        <div className="max-w-305 mx-auto flex h-16 items-center justify-between border-b border-black/10">
+        <div className="max-w-305 mx-auto flex h-16 gap-1 items-center justify-between border-b border-black/10">
           <div className="flex min-w-0 items-center gap-1.5 max-h-16 sm:gap-5">
             {branding?.logo_url && (
               <Link to="/" className="shrink-0">
                 <img
                   src={branding.logo_url}
                   alt="zeyvo"
-                  className="h-7 w-auto max-w-20 object-contain sm:h-9 sm:max-w-28"
+                  className="h-7 w-auto max-w-20 max-[370px]:max-w-16 object-contain sm:h-9 sm:max-w-28"
                 />
               </Link>
             )}
@@ -37,13 +37,13 @@ export default function Header() {
               type="button"
               variant="default"
               onClick={openCityPicker}
-              className="h-9! min-w-0 gap-1 rounded-xl bg-black/[0.07] px-2 text-xs! font-bold leading-none text-primary hover:bg-black/10 sm:px-2.5"
+              className="h-9! min-w-0! gap-1 rounded-xl bg-black/[0.07] px-2 text-xs! font-bold leading-none text-primary hover:bg-black/10 sm:px-2.5"
             >
-              <MapPin size={12} />
+              <MapPin size={12} className="max-[370px]:hidden" />
 
-              <span className="text-xs leading-none">{selectedCity}</span>
+              <span className="truncate text-xs leading-none">{selectedCity}</span>
 
-              <ChevronDown size={12} />
+              <ChevronDown size={12} className="max-[370px]:hidden" />
             </Button>
           </div>
 
@@ -92,9 +92,9 @@ export default function Header() {
               type="button"
               size="sm"
               onClick={() => openModal(user ? "profile" : "auth")}
-              className="h-9 max-w-24 truncate rounded-xl bg-[#191919] px-2.5 text-xs font-semibold text-white hover:bg-[#333] sm:max-w-none sm:px-4"
+              className="h-9 min-w-0 max-w-24 max-[370px]:max-w-16 truncate rounded-xl bg-[#191919] px-2.5 text-xs font-semibold text-white hover:bg-[#333] sm:max-w-none sm:px-4"
             >
-              {user ? user.name : t("login")}
+              <span className="truncate">{user ? user.name : t("login")}</span>
             </Button>
           </div>
         </div>

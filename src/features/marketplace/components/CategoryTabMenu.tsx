@@ -1,15 +1,16 @@
-import { categories } from "@/features/marketplace/data";
+import { categories as allCategories } from "@/features/marketplace/data";
 import { Grid3X3 } from "lucide-react";
 import { useState } from "react";
 import { categories as categoryIcons } from "@/consts";
 import { categoryName, useTranslations } from "@/features/locale/language";
 
 interface Props {
+  categories?: typeof allCategories;
   activeId: string;
   onSelect: (id: string) => void;
 }
 
-export default function CategoryTabMenu({ activeId, onSelect }: Props) {
+export default function CategoryTabMenu({ activeId, onSelect, categories = allCategories }: Props) {
   const [expanded, setExpanded] = useState(false);
   const { language, t } = useTranslations();
 
@@ -17,7 +18,7 @@ export default function CategoryTabMenu({ activeId, onSelect }: Props) {
     `flex min-h-24 sm:min-h-25 w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border p-2 text-center shadow-sm transition-[background-color,border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 disabled:cursor-default motion-reduce:transition-none ${active ? "border-brand-primary bg-brand-primary" : "border-slate-200 bg-white"}`;
   const categoryCard = (index: number) => {
     const category = categories[index];
-    const Icon = categoryIcons[index]?.icon;
+    const Icon = categoryIcons[allCategories.indexOf(category)]?.icon;
     return (
       <button
         key={category.id}
