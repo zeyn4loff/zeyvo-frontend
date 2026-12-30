@@ -15,7 +15,20 @@ export default function NextVisit({ onOpen }: { onOpen?: () => void }) {
   const next = bookings
     .filter((b) => groupVisit(b, now) === "upcoming")
     .sort((a, b) => visitTime(a) - visitTime(b))[0];
-  if (!user || !next) return null;
+  const offer = bookings.find((b) => b.correction?.state === "available" && b.correction.online);
+  if (!user) return null;
+  if (!next && offer)
+    return (
+      <button
+        type="button"
+        className="mb-3 flex min-h-14 w-full flex-wrap items-center gap-2 rounded-2xl bg-lime-50 p-3 text-left text-sm font-bold"
+        onClick={() => openModal("bookings")}
+      >
+        <CalendarDays size={18} />
+        {ct("corr.title")} · {offer.service} · {ct("corr.choose")} <ChevronRight size={16} />
+      </button>
+    );
+  if (!next) return null;
   return (
     <button
       className="mb-3 flex min-h-16 w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-left shadow-sm hover:border-lime-400"

@@ -1,3 +1,4 @@
+import Corrections from "./Corrections";
 import { Waitlist } from "./Waitlist";
 import BusinessFormDialog from "../components/BusinessFormDialog";
 import PosReceipt from "../pos/PosReceipt";
@@ -47,7 +48,10 @@ export default function BusinessCalendar({
     refresh: refreshBookings,
     loading: bookingsLoading,
     error: bookingsError,
-  } = useBookings(session, view === "pending" || editing || pendingTarget ? undefined : date);
+  } = useBookings(
+    session,
+    view === "pending" || view === "corrections" || editing || pendingTarget ? undefined : date,
+  );
   const { clients, refresh: refreshClients } = useClients(session);
   const { data: financeData } = useFinance(session);
   const { data: serviceData } = useServices(session);
@@ -165,7 +169,8 @@ export default function BusinessCalendar({
       return t("ui.aSeparateCashAdjustmentIsRequiredTo");
     if (!activeBusiness) return t("ui.selectABusinessFirst");
     try {
-      const completed = next.status === "Tamamlandı" && !previous?.paymentMethod;
+      const completed =
+        next.status === "Tamamlandı" && previous?.status !== "Tamamlandı" && !previous?.paymentMethod;
       const branchId =
         activeBusiness.type === "individual"
           ? (readBusinesses(session).find((item) => item.id === activeBusiness.businessId)?.primaryBranchId ??
@@ -175,7 +180,7 @@ export default function BusinessCalendar({
         activeBusiness.businessId,
         {
           ...next,
-          branchId: previous?.paymentMethod ? previous.branchId : branchId,
+          branchId: previous?.paymentMethod || previous?.correctionOf ? previous.branchId : branchId,
           status: completed ? (previous?.status ?? "Təsdiqləndi") : next.status,
         },
         Boolean(previous),
@@ -200,6 +205,7 @@ export default function BusinessCalendar({
   async function setBookingStatus(id: string, next: BookingStatus) {
     const booking = bookings.find((item) => item.id === id);
     if (!booking) return;
+    if (booking.correctionOf && booking.status === "Tamamlandı") return;
     if (next === "Tamamlandı" && !booking.paymentMethod) {
       setCheckoutMethod("cash");
       setPendingCheckout(booking);
@@ -278,6 +284,7 @@ export default function BusinessCalendar({
       }
       void Promise.allSettled([refreshBookings(), refreshClients()]);
       setDate(saved.date);
+      if (saved.correction?.state === "available" && !sale) editBooking(saved);
       setPendingCheckout(null);
       setActionError("");
       showToast(t("ui.bookingAndPaymentRecorded"));
@@ -293,7 +300,9 @@ export default function BusinessCalendar({
         data-guide="calendar.toolbar"
         className="flex flex-col gap-2 sm:gap-3 xl:flex-row xl:items-center xl:justify-between"
       >
-        <div className={`min-w-0 items-center gap-2 ${view === "pending" ? "hidden" : "flex"}`}>
+        <div
+          className={`min-w-0 items-center gap-2 ${view === "pending" || view === "corrections" ? "hidden" : "flex"}`}
+        >
           <div className="flex shrink-0 items-center rounded-xl bg-slate-100 p-0.5 sm:p-1">
             <button
               type="button"
@@ -330,6 +339,7 @@ export default function BusinessCalendar({
                 [
                   { value: "daily", label: t("ui.dailySpecialists") },
                   { value: "weekly", label: t("ui.weekly") },
+                  { value: "corrections", label: t("corr.list") },
                   {
                     value: "pending",
                     label: `${t("ui.onlineRequests")}${pendingCount ? ` (${pendingCount})` : ""}`,
@@ -396,6 +406,15 @@ export default function BusinessCalendar({
       )}
       {!bookingsLoading && (
         <>
+          {view === "corrections" && activeBusiness && (
+            <Corrections
+              items={scopedBookings}
+              master={master}
+              business={activeBusiness.businessId}
+              edit={editBooking}
+              refresh={refreshBookings}
+            />
+          )}
           {view === "daily" && (
             <DailyView
               labels={labels}
@@ -437,6 +456,11 @@ export default function BusinessCalendar({
                 setPendingCheckout(booking);
               }}
               key={editing.booking?.id ?? `${editing.date}-${editing.time}-${editing.staffId}`}
+              onCorrectionRefresh={async () => {
+                setEditing(null);
+                setView("corrections");
+                await refreshBookings();
+              }}
               initial={editing.booking}
               waiting={editing.waiting}
               repeat={editing.repeat}

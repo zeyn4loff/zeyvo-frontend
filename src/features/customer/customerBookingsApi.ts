@@ -3,6 +3,8 @@ import type { Booking } from "./CustomerContext";
 import { customerCsrfToken } from "./customerAuthApi";
 
 interface ServerBooking {
+  correction?: import("../CorrectionPicker").Terms | null;
+  correctionOf?: string | null;
   startsAt?: string;
   updatedAt?: string;
   reviewed?: boolean;
@@ -48,6 +50,8 @@ export async function fetchCustomerBookings(): Promise<Booking[]> {
   const { bookings } = await request<{ bookings: ServerBooking[] }>("");
   return bookings.map((item) => ({
     id: item.id,
+    correction: item.correction,
+    correctionOf: item.correctionOf,
     startsAt: item.startsAt,
     updatedAt: item.updatedAt,
     reviewed: item.reviewed,
@@ -78,4 +82,11 @@ export async function cancelCustomerBooking(id: string): Promise<void> {
 }
 export async function rescheduleCustomerBooking(id: string, date: string, time: string, original: string) {
   await request("/" + encodeURIComponent(id) + "/reschedule", "POST", { date, time, original });
+}
+export function customerCorrection(id: string, date: string, time?: string, staffId?: string) {
+  return request<import("../CorrectionPicker").Options>(
+    "/" + encodeURIComponent(id) + "/correction",
+    "POST",
+    { date, time, staffId },
+  );
 }

@@ -49,7 +49,20 @@ function AssignedService({ service, memberId }: { service: Service; memberId?: s
           )}
         </div>
       </div>
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {memberId && (
+          <a
+            className="inline-flex min-h-11 items-center rounded-xl bg-violet-50 px-3 text-xs font-semibold text-violet-900"
+            href={partnerPath(
+              "/services?edit=" +
+                encodeURIComponent(service.id) +
+                "&correctionStaff=" +
+                encodeURIComponent(memberId),
+            )}
+          >
+            {translateUi("corr.title")}
+          </a>
+        )}
         <span className="rounded-md border border-emerald-200/80 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
           <LocalizedText value={"ui.appointed"} />
         </span>

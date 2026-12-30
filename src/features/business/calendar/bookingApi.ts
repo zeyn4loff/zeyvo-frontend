@@ -60,3 +60,21 @@ export async function checkoutBookingRecord(
 export async function deleteBookingRecord(businessId: string, id: string): Promise<void> {
   await partnerDelete(`${path(businessId)}/${id}`);
 }
+export function partnerCorrection(
+  business: string,
+  id: string,
+  date: string,
+  time?: string,
+  staffId?: string,
+  moveId?: string,
+) {
+  return partnerPost<import("../../CorrectionPicker").Options>(path(business) + "/" + id + "/correction", {
+    date,
+    time,
+    staffId,
+    moveId,
+  });
+}
+export function extendCorrection(business: string, id: string, until: string, reason: string) {
+  return partnerPost(path(business) + "/" + id + "/correction/extend", { until, reason });
+}

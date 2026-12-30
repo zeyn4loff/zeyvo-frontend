@@ -20,6 +20,7 @@ export function useCustomerBookings(
   useEffect(() => {
     if (!user) return;
     let active = true;
+    const revisionRef = revision;
     const refresh = async () => {
       try {
         const version = ++revision.current;
@@ -40,6 +41,7 @@ export function useCustomerBookings(
     window.addEventListener("online", resume);
     return () => {
       active = false;
+      revisionRef.current++;
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", resume);
       window.removeEventListener("online", resume);
@@ -114,5 +116,10 @@ export function useCustomerBookings(
       /* Polling retries the refresh. */
     }
   }
-  return { bookings, setBookings, addBooking, cancelBooking, rescheduleBooking };
+  async function refreshVisits() {
+    const current = ++revision.current;
+    const data = await fetchCustomerBookings();
+    if (current === revision.current) setBookings(data);
+  }
+  return { bookings, setBookings, refreshVisits, addBooking, cancelBooking, rescheduleBooking };
 }

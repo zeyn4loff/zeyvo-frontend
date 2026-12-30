@@ -21,6 +21,7 @@ type Rank = { key: string; name: string; count: number; revenue: number };
 type RevenuePoint = { label: string; services: number; products: number };
 type Report = {
   cashFlow?: { stockCost: number; profit: number; income: number; expense: number; net: number } | null;
+  corrections?: { count: number; minutes: number; revenue: number };
   previousRevenue: number;
   previousFrom: string;
   previousTo: string;
@@ -270,6 +271,12 @@ export default function BusinessReports({ session }: { session: BusinessSession 
       )}
       {validPeriod && report && (
         <>
+          {!!report.corrections?.count && (
+            <div className="rounded-2xl bg-violet-50 p-4 font-semibold">
+              {t("corr.list")} · {report.corrections.count} · {report.corrections.minutes} {t("corr.min")} ·{" "}
+              {money(report.corrections.revenue)}
+            </div>
+          )}
           <section
             className="grid gap-3 sm:grid-cols-3"
             data-guide="reports.summary"

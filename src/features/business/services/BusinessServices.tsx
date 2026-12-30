@@ -287,7 +287,11 @@ export default function BusinessServices({ session }: { session: BusinessSession
         <ServiceDialog
           key={visibleEditingService?.id ?? "new"}
           initial={visibleEditingService ?? undefined}
-          initialTab={initialServiceTab}
+          initialTab={
+            editingService === undefined && new URLSearchParams(location.search).has("correctionStaff")
+              ? "notifications"
+              : initialServiceTab
+          }
           businessId={businessId}
           defaultCategoryId={defaultCategoryId}
           data={{ ...data, services: scopedServices }}

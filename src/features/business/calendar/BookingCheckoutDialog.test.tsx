@@ -40,3 +40,18 @@ it.each([true, false])("charges only unpaid lines, existing payment %s", async (
   });
   expect(!!onConfirm.mock.calls[0][2].checkoutToken).toBe(paid);
 });
+it("completes a free correction without a payment account", async () => {
+  const onConfirm = vi.fn().mockResolvedValue(null);
+  const props = {
+    session: {},
+    booking: { branchId: "b", price: 0, correctionOf: "original" },
+    accounts: [],
+    clients: [],
+    onClose: () => {},
+    onConfirm,
+  } as unknown as ComponentProps<typeof BookingCheckoutDialog>;
+  render(<BookingCheckoutDialog {...props} />);
+  fireEvent.click(screen.getByText("corr.done"));
+  await waitFor(() => expect(onConfirm).toHaveBeenCalledOnce());
+  expect(onConfirm.mock.calls[0][2]).toBeUndefined();
+});

@@ -1,3 +1,4 @@
+import TouchUpInfo from "../marketplace/components/TouchUpInfo";
 import { useEffect, useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { getSpecialistsForSalon } from "@/features/marketplace/data";
@@ -372,6 +373,17 @@ export default function BookingModal() {
               ))}
             </ol>
           </div>
+          {step > 0 && (
+            <div className="mx-3">
+              <TouchUpInfo
+                rules={chosenService?.corrections}
+                staffId={
+                  availableSlots.find((x) => x.time === chosenTime)?.staffId ??
+                  chosenSpecialist?.partnerStaffId
+                }
+              />
+            </div>
+          )}
           <form
             onSubmit={(event) => {
               event.preventDefault();

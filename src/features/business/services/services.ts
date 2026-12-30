@@ -18,7 +18,24 @@ export interface ServiceWorkPhoto {
   url: string;
   staffId: string;
 }
+export interface CorrectionRule {
+  staffId: string;
+  enabled: boolean;
+  price: number;
+  duration: number;
+  start: number;
+  end: number;
+  limit: number;
+  online: boolean;
+  notify: boolean;
+  restore: boolean;
+  alternate?: boolean;
+  notifyDay?: number | null;
+  template?: string;
+  commission: boolean;
+}
 export interface ServiceOnlineSettings {
+  corrections?: CorrectionRule[];
   slotInterval?: number;
   minAdvanceHours: number;
   maxAdvanceDays: number;

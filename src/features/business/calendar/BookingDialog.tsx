@@ -1,3 +1,5 @@
+import CorrectionPicker from "../../CorrectionPicker";
+import { extendCorrection, partnerCorrection } from "./bookingApi";
 import { businessLabelClass } from "../components/BusinessField";
 import { useState, type FormEvent } from "react";
 import { CalendarDays, Check, ChevronDown, Scissors, Search, UserRound, Wallet } from "lucide-react";
@@ -34,6 +36,7 @@ export default function BookingDialog({
   onRetail,
   onClose,
   onSave,
+  onCorrectionRefresh,
   onDelete,
 }: {
   initial?: Booking;
@@ -53,6 +56,7 @@ export default function BookingDialog({
   onRetail?: (booking: Booking) => void;
   onClose: () => void;
   onSave: (booking: Booking, method?: PaymentMethod) => Promise<string | null> | string | null;
+  onCorrectionRefresh?: () => Promise<void>;
   onDelete: (id: string) => Promise<string | null> | string | null;
 }) {
   const translateUi = useCustomerText();
@@ -118,7 +122,8 @@ export default function BookingDialog({
   );
   const [status, setStatus] = useState<BookingStatus>(initial?.status ?? "Təsdiqləndi");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(initial?.paymentMethod ?? "cash");
-  const showPayment = status === "Tamamlandı";
+  const freeCorrection = !!initial?.correctionOf && initial.price === 0;
+  const showPayment = status === "Tamamlandı" && !freeCorrection;
   const startMinutes = (value: string) => {
     const [hours, minutes] = value.split(":").map(Number);
     return hours * 60 + minutes;
@@ -180,7 +185,7 @@ export default function BookingDialog({
     event.preventDefault();
     if (confirmDelete || busy) return;
     const data = new FormData(event.currentTarget);
-    if (initial?.paymentMethod) {
+    if (initial?.paymentMethod || (initial?.correctionOf && initial.status === "Tamamlandı")) {
       setBusy(true);
       try {
         const issue = await onSave({ ...initial, note: String(data.get("note") ?? "").trim() });
@@ -214,7 +219,7 @@ export default function BookingDialog({
       masterName: selectedMaster,
       date: String(data.get("date") || ""),
       time: String(data.get("time") || ""),
-      durationMinutes: Number(data.get("durationMinutes")),
+      durationMinutes: initial?.correctionOf ? initial.durationMinutes : Number(data.get("durationMinutes")),
       price: Number(data.get("price")),
       status: String(data.get("status")) as BookingStatus,
       source: initial?.source ?? "manual",
@@ -229,7 +234,7 @@ export default function BookingDialog({
     }
   }
 
-  if (initial?.paymentMethod)
+  if (initial?.paymentMethod || (initial?.correctionOf && initial.status === "Tamamlandı"))
     return (
       <BusinessFormDialog
         title={translateUi("ui.admissionInformationAndManagement")}
@@ -238,10 +243,38 @@ export default function BookingDialog({
         size="large"
       >
         <form onSubmit={submit} className="space-y-4 text-sm">
+          {initial.correction && initial.businessId && onCorrectionRefresh && (
+            <CorrectionPicker
+              terms={initial.correction}
+              partner
+              extend={(until, reason) => extendCorrection(initial.businessId!, initial.id, until, reason)}
+              request={(date, time, staffId) =>
+                partnerCorrection(
+                  initial.businessId!,
+                  initial.id,
+                  date,
+                  time,
+                  staffId,
+                  initial.correction?.appointment ?? undefined,
+                )
+              }
+              refresh={onCorrectionRefresh}
+            />
+          )}
           <p>
+            {initial.correction?.state === "available" && (
+              <button
+                type="button"
+                className="mr-2 min-h-11 rounded-xl bg-slate-100 px-3 font-semibold"
+                onClick={onClose}
+              >
+                {translateUi("corr.later")}
+              </button>
+            )}
+            {initial.correctionOf && translateUi("corr.title") + " · "}
             {initial.service} · {initial.masterName} · {initial.price.toFixed(2)} ₼
           </p>
-          {onRepeat && (
+          {!initial.correctionOf && onRepeat && (
             <button
               type="button"
               disabled={busy}
@@ -305,6 +338,7 @@ export default function BookingDialog({
           <span className="min-w-0 flex-1">
             <span className="block text-xs text-slate-300">{translateUi("ui.selectedSpecialist")}</span>
             <select
+              disabled={!!initial?.correctionOf}
               aria-label={translateUi("ui.selectedSpecialist")}
               className="mt-1 min-h-11 w-full min-w-0 rounded-xl bg-white px-2 text-base text-slate-900"
               value={selectedId ?? ""}
@@ -345,136 +379,152 @@ export default function BookingDialog({
             {availableServices.length} {translateUi("ui.service")}
           </span>
         </div>
-        <section className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="flex items-center gap-2 font-bold text-slate-900">
-              <span className="flex size-8 items-center justify-center rounded-lg bg-white text-slate-700 shadow-sm">
-                <UserRound size={17} />
-              </span>
-              <LocalizedText value={"ui.customer2"} />
-            </span>
-            <div className="inline-flex max-w-full rounded-xl bg-slate-200 p-1 text-xs font-semibold">
-              <button
-                type="button"
-                onClick={() => setClientMode("existing")}
-                className={`min-h-9 rounded-lg px-2.5 sm:px-3 ${clientMode === "existing" ? "bg-white shadow-sm" : "text-slate-600"}`}
-              >
-                <LocalizedText value={"ui.existingCustomer"} />
-              </button>
-              <button
-                type="button"
-                onClick={chooseNewClient}
-                className={`min-h-9 rounded-lg px-2.5 sm:px-3 ${clientMode === "new" ? "bg-white shadow-sm" : "text-slate-600"}`}
-              >
-                <LocalizedText value={"ui.newCustomer"} />
-              </button>
-            </div>
-          </div>
-          {clientMode === "existing" ? (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  setClientQuery("");
-                  setClientPickerOpen(true);
-                }}
-                className={`${inputClass} flex items-center justify-between gap-3 text-left hover:border-slate-400`}
-              >
-                <span className="min-w-0 flex-1 truncate">
-                  {clientId
-                    ? clientName
-                    : `${translateUi("ui.selectACustomerFromTheList2")} (${clients.length})`}
+        {initial?.correctionOf ? (
+          <>
+            <p className="rounded-2xl bg-violet-50 p-3 font-bold">
+              {translateUi("corr.title")} · {initial.service} · {initial.durationMinutes}{" "}
+              {translateUi("ui.min5")} · {initial.clientName}
+            </p>
+            <input type="hidden" name="clientName" value={initial.clientName} />
+            <input type="hidden" name="phone" value={initial.phone ?? ""} />
+            <input type="hidden" name="service" value={initial.service} />
+          </>
+        ) : (
+          <>
+            <section className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="flex items-center gap-2 font-bold text-slate-900">
+                  <span className="flex size-8 items-center justify-center rounded-lg bg-white text-slate-700 shadow-sm">
+                    <UserRound size={17} />
+                  </span>
+                  <LocalizedText value={"ui.customer2"} />
                 </span>
-                <ChevronDown size={18} className="shrink-0 text-slate-500" />
-              </button>
-              {clientId && (
-                <div className="flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-white p-2.5 text-xs">
-                  <span className="rounded-md bg-slate-100 px-2 py-1 font-semibold">
-                    {phone || translateUi("ui.noNumber")}
+                <div className="inline-flex max-w-full rounded-xl bg-slate-200 p-1 text-xs font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => setClientMode("existing")}
+                    className={`min-h-9 rounded-lg px-2.5 sm:px-3 ${clientMode === "existing" ? "bg-white shadow-sm" : "text-slate-600"}`}
+                  >
+                    <LocalizedText value={"ui.existingCustomer"} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={chooseNewClient}
+                    className={`min-h-9 rounded-lg px-2.5 sm:px-3 ${clientMode === "new" ? "bg-white shadow-sm" : "text-slate-600"}`}
+                  >
+                    <LocalizedText value={"ui.newCustomer"} />
+                  </button>
+                </div>
+              </div>
+              {clientMode === "existing" ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setClientQuery("");
+                      setClientPickerOpen(true);
+                    }}
+                    className={`${inputClass} flex items-center justify-between gap-3 text-left hover:border-slate-400`}
+                  >
+                    <span className="min-w-0 flex-1 truncate">
+                      {clientId
+                        ? clientName
+                        : `${translateUi("ui.selectACustomerFromTheList2")} (${clients.length})`}
+                    </span>
+                    <ChevronDown size={18} className="shrink-0 text-slate-500" />
+                  </button>
+                  {clientId && (
+                    <div className="flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-white p-2.5 text-xs">
+                      <span className="rounded-md bg-slate-100 px-2 py-1 font-semibold">
+                        {phone || translateUi("ui.noNumber")}
+                      </span>
+                      <span className="rounded-md bg-emerald-50 px-2 py-1 font-semibold text-emerald-700">
+                        {translateUi("ui.deposit2")}{" "}
+                        {Math.max(
+                          0,
+                          clients
+                            .find((item) => item.id === clientId)
+                            ?.ledger.filter((item) => item.account === "deposit")
+                            .reduce((sum, item) => sum + item.amount, 0) ?? 0,
+                        ).toFixed(2)}{" "}
+                        ₼
+                      </span>
+                      <span className="rounded-md bg-amber-50 px-2 py-1 font-semibold text-amber-700">
+                        <LocalizedText value={"ui.cashback2"} />{" "}
+                        {Math.max(
+                          0,
+                          clients
+                            .find((item) => item.id === clientId)
+                            ?.ledger.filter((item) => item.account === "cashback")
+                            .reduce((sum, item) => sum + item.amount, 0) ?? 0,
+                        ).toFixed(2)}{" "}
+                        ₼
+                      </span>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className={businessLabelClass}>
+                    <LocalizedText value={"ui.customerSFirstAndLastName"} />
+                    <input
+                      required
+                      maxLength={100}
+                      autoFocus
+                      value={clientName}
+                      onChange={(event) => setClientName(event.target.value)}
+                      placeholder={translateUi("ui.eGAyselMammadova")}
+                      className={inputClass}
+                    />
+                  </label>
+                  <label className={businessLabelClass}>
+                    <LocalizedText value={"ui.contactNumber"} />
+                    <AzPhoneInput value={phone} onValueChange={setPhone} />
+                  </label>
+                </div>
+              )}
+              <input type="hidden" name="clientName" value={clientName} />
+              <input type="hidden" name="phone" value={phone} />
+            </section>
+            <section className="space-y-3 rounded-2xl border border-slate-200 p-3.5 sm:p-4">
+              <h3 className="flex items-center gap-2 font-bold text-slate-900">
+                <span className="flex size-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+                  <Scissors size={17} />
+                </span>
+                {translateUi("booking.service")}
+              </h3>
+              <div className={businessLabelClass}>
+                <LocalizedText value={"ui.service2"} />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setServiceQuery("");
+                    setServiceCategory("all");
+                    setServicePickerOpen(true);
+                  }}
+                  className={`${inputClass} flex items-center justify-between gap-3 text-left hover:border-slate-400`}
+                >
+                  <span className="min-w-0 flex-1 truncate">
+                    {serviceName || translateUi("ui.selectAService2")}
                   </span>
-                  <span className="rounded-md bg-emerald-50 px-2 py-1 font-semibold text-emerald-700">
-                    {translateUi("ui.deposit2")}{" "}
-                    {Math.max(
-                      0,
-                      clients
-                        .find((item) => item.id === clientId)
-                        ?.ledger.filter((item) => item.account === "deposit")
-                        .reduce((sum, item) => sum + item.amount, 0) ?? 0,
-                    ).toFixed(2)}{" "}
-                    ₼
+                  <ChevronDown size={18} className="shrink-0 text-slate-500" />
+                </button>
+                <input type="hidden" name="service" value={serviceName} />
+                <input type="hidden" name="masterName" value={selectedMaster} />
+              </div>
+              {selectedService && (
+                <div className="flex flex-wrap gap-2 text-xs font-medium text-slate-600">
+                  <span className="rounded-lg bg-slate-100 px-2.5 py-1.5">
+                    {serviceDuration(selectedService)} {translateUi("ui.min5")}
                   </span>
-                  <span className="rounded-md bg-amber-50 px-2 py-1 font-semibold text-amber-700">
-                    <LocalizedText value={"ui.cashback2"} />{" "}
-                    {Math.max(
-                      0,
-                      clients
-                        .find((item) => item.id === clientId)
-                        ?.ledger.filter((item) => item.account === "cashback")
-                        .reduce((sum, item) => sum + item.amount, 0) ?? 0,
-                    ).toFixed(2)}{" "}
-                    ₼
+                  <span className="rounded-lg bg-slate-100 px-2.5 py-1.5">
+                    {servicePrice(selectedService)} ₼
                   </span>
                 </div>
               )}
-            </>
-          ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className={businessLabelClass}>
-                <LocalizedText value={"ui.customerSFirstAndLastName"} />
-                <input
-                  required
-                  maxLength={100}
-                  autoFocus
-                  value={clientName}
-                  onChange={(event) => setClientName(event.target.value)}
-                  placeholder={translateUi("ui.eGAyselMammadova")}
-                  className={inputClass}
-                />
-              </label>
-              <label className={businessLabelClass}>
-                <LocalizedText value={"ui.contactNumber"} />
-                <AzPhoneInput value={phone} onValueChange={setPhone} />
-              </label>
-            </div>
-          )}
-          <input type="hidden" name="clientName" value={clientName} />
-          <input type="hidden" name="phone" value={phone} />
-        </section>
-        <section className="space-y-3 rounded-2xl border border-slate-200 p-3.5 sm:p-4">
-          <h3 className="flex items-center gap-2 font-bold text-slate-900">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
-              <Scissors size={17} />
-            </span>
-            {translateUi("booking.service")}
-          </h3>
-          <div className={businessLabelClass}>
-            <LocalizedText value={"ui.service2"} />
-            <button
-              type="button"
-              onClick={() => {
-                setServiceQuery("");
-                setServiceCategory("all");
-                setServicePickerOpen(true);
-              }}
-              className={`${inputClass} flex items-center justify-between gap-3 text-left hover:border-slate-400`}
-            >
-              <span className="min-w-0 flex-1 truncate">
-                {serviceName || translateUi("ui.selectAService2")}
-              </span>
-              <ChevronDown size={18} className="shrink-0 text-slate-500" />
-            </button>
-            <input type="hidden" name="service" value={serviceName} />
-            <input type="hidden" name="masterName" value={selectedMaster} />
-          </div>
-          {selectedService && (
-            <div className="flex flex-wrap gap-2 text-xs font-medium text-slate-600">
-              <span className="rounded-lg bg-slate-100 px-2.5 py-1.5">
-                {serviceDuration(selectedService)} {translateUi("ui.min5")}
-              </span>
-              <span className="rounded-lg bg-slate-100 px-2.5 py-1.5">{servicePrice(selectedService)} ₼</span>
-            </div>
-          )}
-        </section>
+            </section>
+          </>
+        )}
         <section className="space-y-3 rounded-2xl border border-slate-200 p-3.5 sm:p-4">
           <h3 className="flex items-center gap-2 font-bold text-slate-900">
             <span className="flex size-8 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
@@ -521,6 +571,7 @@ export default function BookingDialog({
               <LocalizedText value={"ui.durationMin"} />
               <select
                 name="durationMinutes"
+                disabled={!!initial?.correctionOf}
                 required
                 value={duration || ""}
                 onChange={(event) => setDuration(Number(event.target.value))}
@@ -556,6 +607,7 @@ export default function BookingDialog({
               <LocalizedText value={"ui.servicePrice"} />
               <input
                 name="price"
+                readOnly={!!initial?.correctionOf}
                 required
                 type="number"
                 min="0"
@@ -623,7 +675,7 @@ export default function BookingDialog({
                 }}
                 className="cursor-pointer font-semibold text-amber-700 underline"
               >
-                <LocalizedText value={"ui.completeServiceAndTakePayment"} />
+                {translateUi(freeCorrection ? "corr.done" : "ui.completeServiceAndTakePayment")}
               </button>
             </div>
           )}
@@ -688,6 +740,7 @@ export default function BookingDialog({
         )}
         <div className="sticky -bottom-4 z-10 -mx-4 grid grid-cols-2 gap-2 border-t border-slate-100 bg-white px-4 max-sm:[&>button]:px-2 max-sm:[&>button:last-child:nth-child(odd)]:col-span-2 sm:bottom-0 sm:flex py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.04)] sm:-mx-7 sm:flex-row sm:flex-wrap sm:justify-end sm:px-7">
           {initial &&
+            !initial.correctionOf &&
             (confirmDelete ? (
               <button
                 type="button"

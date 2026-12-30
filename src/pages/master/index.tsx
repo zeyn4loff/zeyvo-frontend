@@ -129,7 +129,11 @@ export default function MasterPage({ direct, target }: { direct?: CatalogBusines
             </>
           )}
           {salon && (
-            <ServiceList services={master.services ?? salon.services} onBook={paused ? undefined : book} />
+            <ServiceList
+              staffId={master.partnerStaffId}
+              services={master.services ?? salon.services}
+              onBook={paused ? undefined : book}
+            />
           )}
           {portfolio.length > 0 && (
             <div>

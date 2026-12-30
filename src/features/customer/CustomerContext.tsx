@@ -16,6 +16,8 @@ export interface Customer {
   avatar?: string;
 }
 export interface Booking {
+  correction?: import("../CorrectionPicker").Terms | null;
+  correctionOf?: string | null;
   startsAt?: string;
   updatedAt?: string;
   reviewed?: boolean;
@@ -51,6 +53,7 @@ export interface CustomerContextValue {
   favoriteSalonIds: number[];
   favoriteMasterIds: number[];
   bookings: Booking[];
+  refreshVisits: () => Promise<void>;
   openModal: (modal: Exclude<Modal, null>) => void;
   openReviewAuth: () => void;
   closeModal: () => void;
@@ -76,7 +79,9 @@ export interface CustomerContextValue {
 
 export function CustomerProvider({ children }: { children: ReactNode }) {
   const { user, setUser, signOut, updateProfile, updateAvatar } = useCustomerAuth();
-  const [modal, setModal] = useState<Modal>(null);
+  const [modal, setModal] = useState<Modal>(() =>
+    new URLSearchParams(location.search).has("corrections") ? (user ? "bookings" : "auth") : null,
+  );
   const [selectedSalon, setSelectedSalon] = useState<Salon | null>(null);
   const [selectedSpecialist, setSelectedSpecialist] = useState<Specialist | null>(null);
   const [selectedService, setSelectedService] = useState<Service | null>(null);
@@ -84,7 +89,9 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedBranch, setSelectedBranch] = useState<SalonBranch | null>(null);
   const [favoritesAfterLogin, setFavoritesAfterLogin] = useState(false);
-  const [bookingsAfterLogin, setBookingsAfterLogin] = useState(false);
+  const [bookingsAfterLogin, setBookingsAfterLogin] = useState(() =>
+    new URLSearchParams(location.search).has("corrections"),
+  );
   const [reviewAfterLogin, setReviewAfterLogin] = useState(false);
   const {
     favoriteSalonIds,
@@ -97,10 +104,8 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
     toggleSalonFavorite,
     toggleMasterFavorite,
   } = useCustomerFavorites(user, () => setModal("auth"));
-  const { bookings, setBookings, addBooking, rescheduleBooking, cancelBooking } = useCustomerBookings(
-    user,
-    modal,
-    () => {
+  const { bookings, setBookings, refreshVisits, addBooking, rescheduleBooking, cancelBooking } =
+    useCustomerBookings(user, modal, () => {
       setSelectedSalon(null);
       setSelectedSpecialist(null);
       setSelectedService(null);
@@ -108,8 +113,7 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
       setSelectedDate(null);
       setSelectedBranch(null);
       setModal("bookings");
-    },
-  );
+    });
   function login(next: Customer) {
     setFavoriteSalonIds([]);
     setFavoriteMasterIds([]);
@@ -168,6 +172,7 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
         favoriteSalonIds,
         favoriteMasterIds,
         bookings,
+        refreshVisits,
         openModal: (next) => {
           if (next === "favorites" && !user) {
             setFavoritesAfterLogin(true);

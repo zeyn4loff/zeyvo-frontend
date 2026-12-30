@@ -1,3 +1,5 @@
+import CorrectionPicker from "../CorrectionPicker";
+import { customerCorrection } from "./customerBookingsApi";
 import { useEffect, useState } from "react";
 import { useCustomer } from "./useCustomer";
 import type { Booking } from "./CustomerContext";
@@ -20,7 +22,7 @@ export default function VisitActions({
   now: number;
   group: string;
 }) {
-  const { openBooking, cancelBooking, rescheduleBooking } = useCustomer(),
+  const { refreshVisits, openBooking, cancelBooking, rescheduleBooking } = useCustomer(),
     ct = useCustomerText();
   const [mode, setMode] = useState(""),
     [busy, setBusy] = useState(false),
@@ -37,7 +39,10 @@ export default function VisitActions({
   useEffect(() => {
     if (mode !== "move" || !date || !businessId || !branchId || !partnerServiceId || !staffId) return;
     let active = true;
-    fetchAvailableSlots(businessId, branchId, partnerServiceId, date, staffId)
+    (b.correctionOf
+      ? customerCorrection(b.id, date).then((res) => (res.slots ?? []).map((time) => ({ staffId, time })))
+      : fetchAvailableSlots(businessId, branchId, partnerServiceId, date, staffId)
+    )
       .then((list) => {
         if (active)
           setSlots(
@@ -52,7 +57,7 @@ export default function VisitActions({
     return () => {
       active = false;
     };
-  }, [b.date, b.time, mode, date, businessId, branchId, partnerServiceId, staffId, ct]);
+  }, [b.id, b.correctionOf, b.date, b.time, mode, date, businessId, branchId, partnerServiceId, staffId, ct]);
   function select(next: string) {
     setError("");
     setMode(next);
@@ -105,6 +110,15 @@ export default function VisitActions({
   }
   return (
     <div className="flex flex-wrap gap-2">
+      {b.correctionOf && <strong className="rounded-xl bg-violet-100 px-3 py-2">{ct("corr.title")}</strong>}
+      {b.correction && b.correction.state !== "pending" && (
+        <CorrectionPicker
+          key={b.id}
+          terms={b.correction}
+          request={(date, time, staffId) => customerCorrection(b.id, date, time, staffId)}
+          refresh={refreshVisits}
+        />
+      )}
       {!mode && (
         <>
           {canMove && (
@@ -117,7 +131,7 @@ export default function VisitActions({
               {ct("ui.cancelBooking")}
             </button>
           )}
-          {group !== "upcoming" && (
+          {!b.correctionOf && group !== "upcoming" && (
             <button type="button" className={primary} onClick={repeat}>
               {ct("visits.repeat")}
             </button>

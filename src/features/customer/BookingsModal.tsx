@@ -73,7 +73,7 @@ function BookingCard({ booking, now }: { booking: Booking; now: number }) {
   );
 }
 
-const groups = ["upcoming", "history", "cancelled"] as const;
+const groups = ["upcoming", "history", "cancelled", "corrections"] as const;
 export function VisitList({
   notices = false,
   seen = {},
@@ -86,7 +86,14 @@ export function VisitList({
   const [expanded, setExpanded] = useState("");
   const ct = useCustomerText(),
     { bookings } = useCustomer();
-  const [tab, setTab] = useState<(typeof groups)[number]>("upcoming");
+  const [tab, setTab] = useState<(typeof groups)[number]>(() =>
+    new URLSearchParams(location.search).has("corrections") ||
+    (!notices &&
+      bookings.some((b) => b.correction?.state === "available") &&
+      !bookings.some((b) => groupVisit(b, Date.now()) === "upcoming"))
+      ? "corrections"
+      : "upcoming",
+  );
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 10000);
@@ -97,14 +104,18 @@ export function VisitList({
         (a, b) => Date.parse(b.updatedAt || b.createdAt) - Date.parse(a.updatedAt || a.createdAt),
       )
     : bookings
-        .filter((b) => groupVisit(b, now) === tab)
+        .filter((b) =>
+          tab === "corrections"
+            ? b.correctionOf || b.correction?.state === "available"
+            : groupVisit(b, now) === tab,
+        )
         .sort((a, b) => (visitTime(a) - visitTime(b)) * (tab === "upcoming" ? 1 : -1));
   return (
     <div className="space-y-3">
       {notices ? (
         <p className="text-xs text-slate-500">{ct("visits.latest")}</p>
       ) : (
-        <div className="grid grid-cols-3 rounded-2xl bg-slate-100 p-1">
+        <div className="grid grid-cols-2 sm:grid-cols-4 rounded-2xl bg-slate-100 p-1">
           {groups.map((key) => (
             <button
               key={key}
@@ -116,7 +127,15 @@ export function VisitList({
                 (tab === key ? "bg-white shadow-sm" : "text-slate-500")
               }
             >
-              {ct("visits." + key)} ({bookings.filter((b) => groupVisit(b, now) === key).length})
+              {key === "corrections" ? ct("corr.list") : ct("visits." + key)} (
+              {
+                bookings.filter((b) =>
+                  key === "corrections"
+                    ? b.correctionOf || b.correction?.state === "available"
+                    : groupVisit(b, now) === key,
+                ).length
+              }
+              )
             </button>
           ))}
         </div>

@@ -1,3 +1,4 @@
+import CorrectionSettings from "./CorrectionSettings";
 import { businessControlClass, businessLabelClass } from "../components/BusinessField";
 import { useState, type FormEvent } from "react";
 import BusinessFormDialog from "../components/BusinessFormDialog";
@@ -155,7 +156,7 @@ export function ServiceDialog({
   onSave,
 }: {
   initial?: Service;
-  initialTab?: "general" | "team";
+  initialTab?: "general" | "team" | "notifications";
   businessId: string;
   defaultCategoryId?: string;
   data: ServiceData;
@@ -291,6 +292,19 @@ export function ServiceDialog({
     }
     if (
       (onlineSettings.reminderEnabled && onlineSettings.reminderHours < 1) ||
+      onlineSettings.corrections?.some(
+        (r) =>
+          r.enabled &&
+          (![r.start, r.end, r.duration, r.limit, r.price].every(Number.isFinite) ||
+            r.start < 1 ||
+            r.end < r.start ||
+            r.end > 365 ||
+            r.price < 0 ||
+            r.duration < 5 ||
+            r.duration > 600 ||
+            r.limit < 1 ||
+            r.limit > 10),
+      ) ||
       (onlineSettings.repeatReminderEnabled && (onlineSettings.repeatReminderDays ?? 0) < 1)
     ) {
       setTab("notifications");
@@ -326,6 +340,29 @@ export function ServiceDialog({
         staffOverrides: staffAvailable ? staffOverrides : {},
         onlineSettings: {
           ...onlineSettings,
+          corrections: onlineSettings.corrections
+            ?.filter((r) => r.staffId === "all" || staff.some((s) => s.id === r.staffId))
+            .map((r) =>
+              r.enabled
+                ? {
+                    ...r,
+                    notifyDay:
+                      r.notifyDay && r.notifyDay >= r.start && r.notifyDay <= r.end ? r.notifyDay : null,
+                  }
+                : {
+                    staffId: r.staffId,
+                    enabled: false,
+                    price: 0,
+                    duration: 30,
+                    start: 7,
+                    end: 14,
+                    limit: 1,
+                    online: true,
+                    notify: false,
+                    restore: true,
+                    commission: true,
+                  },
+            ),
           workPhotos: (onlineSettings.workPhotos ?? []).filter((photo) => staffIds.includes(photo.staffId)),
         },
         translations,
@@ -467,6 +504,11 @@ export function ServiceDialog({
             <ServiceTranslations value={translations} onChange={setTranslations} />
           </div>
           <div className={tab === "notifications" ? "space-y-3" : "hidden"}>
+            <CorrectionSettings
+              rules={onlineSettings.corrections ?? []}
+              staff={staffAvailable ? staff.filter((x) => !staffIds.length || staffIds.includes(x.id)) : []}
+              onChange={(corrections) => setOnlineSettings({ ...onlineSettings, corrections })}
+            />
             <ServiceNotifications value={onlineSettings} onChange={setOnlineSettings} />
           </div>
         </div>

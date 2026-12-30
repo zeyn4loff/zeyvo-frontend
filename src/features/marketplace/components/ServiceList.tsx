@@ -1,15 +1,17 @@
+import TouchUpInfo from "./TouchUpInfo";
 import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router";
 import { groupServices, type Service } from "@/features/marketplace/data";
 import { useCustomerText } from "@/features/locale/customerText";
 
 interface Props {
+  staffId?: string;
   services: Service[];
   onBook?: (service: Service) => void;
   title?: string;
 }
 
-export default function ServiceList({ services, onBook, title = "Xidmətlər və qiymətlər" }: Props) {
+export default function ServiceList({ staffId, services, onBook, title = "Xidmətlər və qiymətlər" }: Props) {
   const ct = useCustomerText();
   const [params] = useSearchParams();
   const selected = Number(params.get("service"));
@@ -41,6 +43,7 @@ export default function ServiceList({ services, onBook, title = "Xidmətlər və
                     <p className="text-xs text-slate-500">
                       {service.duration.replace(/dəq$/, ct("ui.min5"))}
                     </p>
+                    <TouchUpInfo rules={service.corrections} staffId={staffId} />
                   </div>
                   <div className="flex shrink-0 items-center gap-2 sm:gap-3">
                     <span className="whitespace-nowrap font-semibold">{service.price} ₼</span>

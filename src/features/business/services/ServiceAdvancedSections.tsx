@@ -617,7 +617,7 @@ export function ServiceNotifications({
         <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
           <span>
             <strong className="block text-xs text-slate-900">
-              <LocalizedText value={"ui.revisitOrCorrectionReminder"} />{" "}
+              <LocalizedText value={"corr.repeat"} />{" "}
               <span className="ml-1 rounded-md bg-brand-primary px-2 py-0.5 text-[10px]">
                 <LocalizedText value={"ui.useful"} />
               </span>

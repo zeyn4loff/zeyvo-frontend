@@ -3,6 +3,8 @@ export type BookingStatus =
 export type BookingSource = "online" | "manual";
 
 export interface Booking {
+  correction?: import("../../CorrectionPicker").Terms | null;
+  correctionOf?: string | null;
   id: string;
   clientId?: string;
   serviceId?: string;

@@ -53,6 +53,10 @@ export interface SalonBranch {
 
 export interface Service {
   maxAdvanceDays?: number;
+  corrections?: Pick<
+    import("../business/services/services").CorrectionRule,
+    "staffId" | "enabled" | "price" | "duration" | "start" | "end" | "online"
+  >[];
   staffIds?: string[];
   id: number;
   partnerServiceId?: string;

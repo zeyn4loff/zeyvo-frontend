@@ -32,6 +32,10 @@ export interface CatalogBusiness {
   }[];
   services: {
     maxAdvanceDays?: number;
+    corrections?: Pick<
+      import("../business/services/services").CorrectionRule,
+      "staffId" | "enabled" | "price" | "duration" | "start" | "end" | "online"
+    >[];
     id: string;
     name: string;
     category: string;
@@ -172,6 +176,7 @@ export function getPublicSalons(input: CatalogBusiness[] = serverBusinesses): Sa
       id: stableId(`server:${service.id}`),
       partnerServiceId: service.id,
       maxAdvanceDays: service.maxAdvanceDays,
+      corrections: service.corrections,
       staffIds: service.staffIds,
       name: service.name,
       category: service.category,

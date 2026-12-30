@@ -10,7 +10,7 @@ import type { StaffMember, StaffRole } from "../staff/staff";
 import { useCustomerText } from "@/features/locale/customerText";
 import LocalizedText from "@/features/locale/LocalizedText";
 
-export type CalendarView = "daily" | "weekly" | "pending";
+export type CalendarView = "daily" | "weekly" | "pending" | "corrections";
 export type EditingBooking = {
   waitId?: string;
   waiting?: { clientName: string; phone: string; clientId?: string };
@@ -50,6 +50,9 @@ function BookingCard({ booking, onEdit, onStatus }: { booking: Booking } & Booki
             <BusinessStatusBadge tone={statusTone[booking.status]}>{booking.status}</BusinessStatusBadge>
           </div>
           <p className="mt-1 break-words text-xs text-slate-600">
+            {booking.correctionOf && (
+              <span className="rounded-md bg-violet-100 px-1 text-violet-900">{t("corr.title")} </span>
+            )}
             {booking.service} · {booking.masterName}
           </p>
           <p className="mt-1 text-xs font-semibold text-slate-600">
@@ -234,7 +237,14 @@ export function DailyView({
                       <strong className="block truncate">
                         {booking.time} {booking.clientName}
                       </strong>
-                      <span className="block truncate">{booking.service}</span>
+                      <span className="block truncate">
+                        {booking.correctionOf && (
+                          <span className="rounded-md bg-violet-100 px-1 text-violet-900">
+                            {t("corr.title")}{" "}
+                          </span>
+                        )}
+                        {booking.service}
+                      </span>
                     </button>
                   ))}
               </div>
@@ -307,7 +317,14 @@ export function WeeklyView({
                         <strong className="truncate">{booking.clientName}</strong>
                         <b className="shrink-0 font-mono">{booking.price} ₼</b>
                       </span>
-                      <span className="mt-1 block truncate text-slate-600">{booking.service}</span>
+                      <span className="mt-1 block truncate text-slate-600">
+                        {booking.correctionOf && (
+                          <span className="rounded-md bg-violet-100 px-1 text-violet-900">
+                            {t("corr.title")}{" "}
+                          </span>
+                        )}
+                        {booking.service}
+                      </span>
                       <span className="mt-1 block truncate border-t border-slate-200 pt-1 text-slate-500">
                         {booking.phone || booking.masterName}
                       </span>
@@ -346,7 +363,12 @@ function PendingBookingRow({ booking, onEdit, onStatus }: { booking: Booking } &
         </a>
       </td>
       <td data-label={t("ui.serviceSpecialist")} className={cell}>
-        <strong>{booking.service}</strong>
+        <strong>
+          {booking.correctionOf && (
+            <span className="rounded-md bg-violet-100 px-1 text-violet-900">{t("corr.title")} </span>
+          )}
+          {booking.service}
+        </strong>
         <span className="block text-slate-500">
           {t("booking.staff")}: {booking.masterName || t("booking.any")}
         </span>
